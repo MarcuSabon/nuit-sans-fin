@@ -130,19 +130,43 @@ export const EMPLACEMENTS_MACHINES = RANGEES.flatMap((r) =>
 export const PLACE_JACKPOT = EMPLACEMENTS_MACHINES[2]
 export const MACHINES_DECOR = EMPLACEMENTS_MACHINES.filter((m) => m !== PLACE_JACKPOT)
 
-// Personnages (décor) : hôtesse, croupiers, barman, garde et directeur.
+// Personnages (décor) : hôtesse, croupiers, barman, garde et directrice.
+// modele : personnage du kit Kenney (voir modeles.js). Tous regardent vers le sud (rotation 0).
 export const PERSONNAGES = [
-  { nom: 'Claire, hôtesse', x: 1100, y: 1345, tenue: 'rouge', chapeau: false },
-  { nom: 'Marc, croupier', x: 455, y: 1005, tenue: 'tapis', chapeau: true },
-  { nom: 'Thomas, croupier', x: 305, y: 805, tenue: 'tapis', chapeau: true },
-  { nom: 'Lucas, croupier', x: 625, y: 805, tenue: 'tapis', chapeau: true },
-  { nom: 'Sofia, croupière', x: 1675, y: 985, tenue: 'or', chapeau: true },
-  { nom: 'Hugo, croupier', x: 1580, y: 785, tenue: 'or', chapeau: true },
-  { nom: 'Julian, barman', x: 1100, y: 805, tenue: 'violet', chapeau: false },
-  { nom: 'Le garde du salon VIP', x: 950, y: 535, tenue: 'fond', chapeau: false },
-  { nom: 'La directrice du casino', x: 1240, y: 170, tenue: 'or', chapeau: true },
-].map(({ x, y, ...p }) => ({ ...p, x: X(x), z: Z(y) }))
-export const RAYON_PERSONNAGE = 0.35
+  { nom: 'Claire, hôtesse', x: 1100, y: 1345, modele: 'female-b' },
+  { nom: 'Marc, croupier', x: 455, y: 1005, modele: 'male-c' },
+  { nom: 'Thomas, croupier', x: 305, y: 805, modele: 'male-e' },
+  { nom: 'Lucas, croupier', x: 625, y: 805, modele: 'male-a' },
+  { nom: 'Sofia, croupière', x: 1675, y: 985, modele: 'female-d' },
+  { nom: 'Hugo, croupier', x: 1580, y: 785, modele: 'male-b' },
+  { nom: 'Julian, barman', x: 1100, y: 805, modele: 'male-f' },
+  { nom: 'Le garde du salon VIP', x: 950, y: 535, modele: 'male-g' },
+  { nom: 'La directrice du casino', x: 1240, y: 170, modele: 'female-e' },
+].map(({ x, y, ...p }) => ({ ...p, x: X(x), z: Z(y), rotation: 0 }))
+export const RAYON_PERSONNAGE = 0.5
+
+// Petits objets de décor (modèles Kenney) : boissons sur le bar, caisse de l'accueil, plantes,
+// canapés du salon VIP.
+export const BOISSONS = [
+  { modele: 'cocktail', x: -2.2 },
+  { modele: 'verreVin', x: -1.3 },
+  { modele: 'bouteille', x: 0.4 },
+  { modele: 'soda', x: 1.4 },
+  { modele: 'cocktail', x: 2.3 },
+].map((b) => ({ ...b, z: Z(862) }))
+export const CAISSE = { x: X(1160), z: Z(1407), rotation: Math.PI }
+export const PLANTES = [
+  { x: X(160), z: Z(820) },
+  { x: X(160), z: Z(1660) },
+  { x: X(2040), z: Z(820) },
+  { x: X(2040), z: Z(1660) },
+  { x: X(790), z: Z(1660) },
+  { x: X(1410), z: Z(1660) },
+]
+export const CANAPES = [
+  { x: X(790), z: Z(400), rotation: Math.PI / 2 },
+  { x: X(1410), z: Z(400), rotation: -Math.PI / 2 },
+]
 
 // Emplacements des machines jouables (lus par les index.js des machines).
 export const PLACES = {
@@ -163,7 +187,11 @@ export const BOITES = [
   ...TABLES_VIP,
   ...RANGEES,
 ]
-export const CERCLES = PERSONNAGES.map(({ x, z }) => ({ x, z, rayon: RAYON_PERSONNAGE }))
+export const CERCLES = [
+  ...PERSONNAGES.map(({ x, z }) => ({ x, z, rayon: RAYON_PERSONNAGE })),
+  ...PLANTES.map(({ x, z }) => ({ x, z, rayon: 0.4 })),
+  ...CANAPES.map(({ x, z }) => ({ x, z, rayon: 0.9 })),
+]
 
 // Départ : à la porte d'entrée, face au nord.
 export const DEPART_PLAN = { x: X(1100), z: Z(1580), cap: Math.PI }

@@ -86,6 +86,7 @@ src/
     Visiteur.jsx           Caméra à la première personne : regard, marche, saut, accroupi
     deplacement.js         Touches, collisions, machine visée (fonctions pures)
     Etiquette.jsx          Panneaux 3D qui s'effacent quand on s'approche
+    modeles.js             Modèles low-poly (kits Kenney) : useModele(nom), teintés à la charte
     machines/
       registre.js          Liste des machines actives (une ligne par machine)
       _modele/             Machine vide à copier pour en créer une
@@ -241,8 +242,11 @@ La progression (jetons, découvertes) est stockée dans le navigateur (`localSto
 - **Modifier le plan** (murs, meubles, zones) : uniquement `src/casino/plan.js` ; l'affichage,
   les collisions et la mini-carte suivent tout seuls.
 - **Ajouter une invention** : une entrée dans `src/data/inventions.js`, avec une source.
-- **Ajouter un modèle 3D** : fichier `.glb` compressé dans `public/modeles/`, licence notée
-  dans `public/modeles/CREDITS.md` (privilégier CC0, par exemple les kits de Kenney).
+- **Ajouter un modèle 3D** : fichier `.glb` dans `public/modeles/<kit>/` (style low-poly, kits
+  Kenney CC0 en priorité pour garder un seul style), licence notée dans
+  `public/modeles/CREDITS.md`, une entrée dans `MODELES` (`src/casino/modeles.js`, avec son
+  échelle), puis `useModele(nom)`. Les couleurs de sa palette sont adaptées à la charte
+  automatiquement.
 - **Bonus casino visés** : 404 « Rien ne va plus » et mode aléatoire « Faites vos jeux »
   (faits sur `dev`), sons, avatars-jetons, code Konami → jackpot, favicon en jeton.
 

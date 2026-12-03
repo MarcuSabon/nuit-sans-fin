@@ -6,12 +6,16 @@ import { Suspense } from 'react'
 import { MACHINES } from './machines/registre'
 import { DEPART, HAUTEUR_YEUX } from './deplacement'
 import Decor from './Decor'
+import { prechargerModeles } from './modeles'
 import Etiquette from './Etiquette'
 import Salle from './Salle'
 import Visiteur from './Visiteur'
 import { useCouleursCasino } from './useCouleursCasino'
 
 // Une machine dans la salle. Elle s'illumine quand le visiteur la vise (survol) ou y joue (actif).
+// Les modèles se téléchargent dès l'ouverture de la 3D, en parallèle.
+prechargerModeles()
+
 function MachineDansLaSalle({ machine, actif, survol }) {
   const c = useCouleursCasino()
   const { Modele } = machine
@@ -59,7 +63,9 @@ export default function Casino({
         <color attach="background" args={[c.fond]} />
         <fog attach="fog" args={[c.fond, 22, 48]} />
         <Salle />
-        <Decor />
+        <Suspense fallback={null}>
+          <Decor />
+        </Suspense>
         {MACHINES.map((m) => (
           <MachineDansLaSalle
             key={m.id}
