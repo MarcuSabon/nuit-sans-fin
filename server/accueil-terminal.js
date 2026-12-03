@@ -1,6 +1,7 @@
 import { INVENTIONS, formaterAnnee, getInvention } from '../src/data/inventions.js'
 import { ZONES } from '../src/casino/plan.js'
-import { VUES_SALLES, contenuPalais, dessinerPalais } from './plan-terminal.js'
+import { MACHINES, VUES_SALLES, contenuPalais, dessinerPalais } from './plan-terminal.js'
+import { creerJeux } from './jeux-terminal.js'
 
 // Or, néon et tapis rouge reprennent les couleurs de la salle 3D dans theme.css.
 const OR = '48;2;20;12;16;38;2;212;175;55'
@@ -40,6 +41,7 @@ ${peindre(NEON, ' Commandes disponibles ')}
   Définissez URL avec l’adresse du site avant de copier une commande.
   curl -sL --max-time 10 "$URL/"                 Accueil
   curl -sL --max-time 10 "$URL/palais"           Plan et visites
+  curl -sL --max-time 10 "$URL/jeux"             Machines jouables
   curl -sL --max-time 10 "$URL/inventions"       Catalogue
   curl -sL --max-time 10 "$URL/inventions/webb"  Exemple de fiche
   curl -sL --max-time 10 "$URL/souvenirs"        Mur des souvenirs
@@ -67,7 +69,7 @@ function repondre(res, corps, statut = 200, json = false) {
   res.end(corps)
 }
 
-async function epingler(req, res, souvenirs) {
+async function lireFormulaire(req, res) {
   if (req.headers['content-type']?.split(';')[0] !== 'application/x-www-form-urlencoded') {
     return repondre(res, 'Envoyez un formulaire id=...\n', 415)
   }
@@ -76,7 +78,13 @@ async function epingler(req, res, souvenirs) {
     corps += bloc
     if (corps.length > 1024) return repondre(res, 'Formulaire trop long.\n', 413)
   }
-  const id = new URLSearchParams(corps).get('id')
+  return new URLSearchParams(corps)
+}
+
+async function epingler(req, res, souvenirs) {
+  const formulaire = await lireFormulaire(req, res)
+  if (!formulaire) return
+  const id = formulaire.get('id')
   const invention = getInvention(id)
   if (!invention) return repondre(res, 'Invention introuvable.\n', 404)
   const nouveau = !souvenirs.has(id)
@@ -93,8 +101,51 @@ async function epingler(req, res, souvenirs) {
   repondre(res, action, nouveau ? 201 : 200)
 }
 
-function accueilTerminal(req, res, next, souvenirs) {
+const ART_JEUX = {
+  jackpot: VUES_SALLES.bar,
+  cartes: VUES_SALLES.blackjack,
+  roulette: VUES_SALLES.roulette,
+  roue: VUES_SALLES.vip,
+  navette: [
+    '        COQUELLES                        FOLKESTONE',
+    '        [FR]====\\_____[= NAVETTE =]_____/====[UK]',
+  ],
+}
+
+async function repondreJeu(req, res, id, consulter) {
+  const formulaire = req.method === 'POST' ? await lireFormulaire(req, res) : null
+  if (req.method === 'POST' && !formulaire) return
+  const partie = consulter(id, formulaire)
+  if (!partie) return repondre(res, 'Machine introuvable.\nMachines : /jeux\n', 404)
+  const texte = ecran(
+    MACHINES[id][1],
+    [
+      ...partie.lignes,
+      '',
+      ...partie.choix.flatMap(([action, libelle]) => [
+        libelle,
+        `  curl -sL -d 'action=${action}&manche=${partie.manche}' "$URL/jeux/${id}"`,
+      ]),
+      '',
+      'Machines : /jeux   Plan : /palais   Mur : /souvenirs',
+    ],
+    ART_JEUX[id],
+  )
+  const json = req.headers.accept?.split(',').some((type) => type.trim() === 'application/json')
+  repondre(res, json ? JSON.stringify({ ...partie, texte }) : texte, partie.statut, json)
+}
+
+function accueilTerminal(req, res, next, souvenirs, consulter) {
   const chemin = req.url?.split('?', 1)[0]
+  const machine = /^\/jeux\/([\w-]+)$/.exec(chemin)
+  if (
+    machine &&
+    (req.method === 'POST' ||
+      (['GET', 'HEAD'].includes(req.method) && req.headers.accept === 'application/json'))
+  ) {
+    void repondreJeu(req, res, machine[1], consulter).catch(next)
+    return
+  }
   if (chemin === '/souvenirs' && req.method === 'POST') {
     void epingler(req, res, souvenirs).catch(next)
     return
@@ -103,7 +154,12 @@ function accueilTerminal(req, res, next, souvenirs) {
   if (chemin === '/api/souvenirs') return repondre(res, JSON.stringify([...souvenirs]), 200, true)
   const fiche = /^\/inventions\/([\w-]+)$/.exec(chemin)
   const salle = /^\/palais\/([\w-]+)$/.exec(chemin)
-  if (!fiche && !salle && !['/', '/palais', '/inventions', '/souvenirs'].includes(chemin))
+  if (
+    !fiche &&
+    !salle &&
+    !machine &&
+    !['/', '/palais', '/jeux', '/inventions', '/souvenirs'].includes(chemin)
+  )
     return next()
 
   res.setHeader('Vary', 'Accept, User-Agent')
@@ -122,7 +178,21 @@ function accueilTerminal(req, res, next, souvenirs) {
   const texte = accept.get('text/plain') ?? (curl && (accept.get('text/*') ?? accept.get('*/*')))
   if (accept.get('text/html') || !texte) return next()
 
+  if (machine) {
+    void repondreJeu(req, res, machine[1], consulter).catch(next)
+    return
+  }
+
   let corps = ACCUEIL
+  if (chemin === '/jeux') {
+    corps = ecran(
+      'Les machines du Grand Palais',
+      Object.entries(MACHINES).map(
+        ([id, [symbole, titre]]) => `${symbole}  ${titre}   /jeux/${id}`,
+      ),
+      VUES_SALLES.bar,
+    )
+  }
   if (chemin === '/palais' || salle) {
     const zone = ZONES.find(({ id }) => id === salle?.[1])
     if (salle && !zone) return repondre(res, 'Salle introuvable.\nPlan : /palais\n', 404)
@@ -198,7 +268,8 @@ function accueilTerminal(req, res, next, souvenirs) {
 function installerAccueilTerminal(server) {
   // shortcut: stocké en mémoire jusqu’au redémarrage, utiliser Firestore pour le déploiement.
   const souvenirs = new Set()
-  server.middlewares.use((req, res, next) => accueilTerminal(req, res, next, souvenirs))
+  const consulter = creerJeux(souvenirs)
+  server.middlewares.use((req, res, next) => accueilTerminal(req, res, next, souvenirs, consulter))
 }
 
 export default {

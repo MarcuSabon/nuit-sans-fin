@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { stripVTControlCharacters } from 'node:util'
 import { createServer } from 'vite'
+import { INVENTIONS } from '../src/data/inventions.js'
 
 test('la racine sert le terminal à curl et le casino au navigateur', async (t) => {
   const cacheDir = await mkdtemp(join(tmpdir(), 'othila-vite-'))
@@ -114,4 +115,44 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
   assert.match(await mur.text(), /Le World Wide Web/)
   const api = await fetch(new URL('api/souvenirs', url))
   assert.deepEqual(await api.json(), ['web'])
+
+  for (const id of ['jackpot', 'cartes', 'roulette', 'roue', 'navette']) {
+    const chemin = new URL(`jeux/${id}`, url)
+    const entree = await fetch(chemin, { headers: curl })
+    assert.equal(entree.status, 200)
+    assert.match(await entree.text(), /action=jouer/)
+    const partie = await fetch(chemin, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: new URLSearchParams({ action: 'jouer', manche: '0' }),
+    })
+    const enCours = await partie.json()
+    assert.ok(enCours.choix.length >= 2)
+    let [action] = enCours.choix[0]
+    const invention =
+      id === 'roulette' &&
+      INVENTIONS.find((item) => enCours.lignes.includes(`Invention tirée : ${item.nom}`))
+    if (invention) action = String(invention.annee < 2006 ? 1 : invention.annee <= 2026 ? 2 : 3)
+    const reponse = await fetch(chemin, {
+      method: 'POST',
+      headers: curl,
+      body: new URLSearchParams({ action, manche: String(enCours.manche) }),
+    })
+    assert.equal(reponse.status, 200)
+    const rendu = stripVTControlCharacters(await reponse.text())
+    assert.match(rendu, /Résultat/)
+    assert.ok(rendu.split('\n').every((ligne) => [...ligne].length <= 80))
+    if (invention) {
+      assert.match(rendu, /Bonne réponse/)
+      const partage = await fetch(new URL('api/souvenirs', url))
+      assert.ok((await partage.json()).includes(invention.id))
+    }
+    const doublon = await fetch(chemin, {
+      method: 'POST',
+      headers: curl,
+      body: new URLSearchParams({ action, manche: String(enCours.manche) }),
+    })
+    assert.equal(doublon.status, 409)
+    await doublon.text()
+  }
 })
