@@ -175,12 +175,14 @@ export default function Jeu() {
                 <Traduit as="strong" valeur={ti.nom} /> — {ti.annee},{' '}
                 <Traduit valeur={ti.inventeur} /> (<Traduit valeur={ti.lieu} />
                 ). <Traduit valeur={ti.resume} />{' '}
-                <a href={inv.source} target="_blank" rel="noreferrer">
-                  {t('jackpot.enSavoirPlus')}
-                  <span className="visually-hidden">
-                    {t('jackpot.enSavoirPlusSur', { nom: ti.nom.texte })}
-                  </span>
-                </a>
+                {inv.source && (
+                  <a href={inv.source} target="_blank" rel="noreferrer">
+                    {t('jackpot.enSavoirPlus')}
+                    <span className="visually-hidden">
+                      {t('jackpot.enSavoirPlusSur', { nom: ti.nom.texte })}
+                    </span>
+                  </a>
+                )}
               </li>
             )
           })}

@@ -11,7 +11,11 @@ import { ID_LISTE_MACHINES } from './ListeMachines'
 // Le tableau de bord de la traversée n'est téléchargé qu'à la première ouverture.
 const RegieTraversee = lazy(() => import('../traversee/RegieTraversee'))
 
-const liens = [{ to: '/', cle: 'layout.lienCasino' }]
+const liens = [
+  { to: '/', cle: 'layout.lienCasino' },
+  { to: '/inventions', cle: 'layout.lienCatalogue' },
+  { to: '/souvenirs', cle: 'layout.lienSouvenirs' },
+]
 
 export default function Layout() {
   const { t, langue, basculerLangue } = useTraduction(TEXTES_TRAVERSEE)
