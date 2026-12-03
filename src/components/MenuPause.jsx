@@ -22,7 +22,14 @@ const TOUCHES = [
  * versListe : ouvert par le lien d'évitement ; le focus va alors sur la liste (focusListe
  * augmente à chaque nouvelle demande) au lieu du bouton « Entrer ».
  */
-export default function MenuPause({ premiereFois, onEntrer, onChoisir, versListe, focusListe }) {
+export default function MenuPause({
+  premiereFois,
+  onEntrer,
+  onChoisir,
+  versListe,
+  focusListe,
+  onRevoirArrivee,
+}) {
   const bouton = useRef(null)
   const { t, langue } = useTraduction()
   // Une lettre seule s'affiche telle quelle ; un nom de touche est traduit.
@@ -53,6 +60,11 @@ export default function MenuPause({ premiereFois, onEntrer, onChoisir, versListe
           <button className="btn btn-secondary btn-small" onClick={ouvrirRegie}>
             <span aria-hidden="true">🚆</span> {t('menu.tableau')}
           </button>
+          {onRevoirArrivee && (
+            <button className="btn btn-secondary btn-small" onClick={onRevoirArrivee}>
+              <span aria-hidden="true">🚉</span> {t('menu.revoirArrivee')}
+            </button>
+          )}
         </div>
         <h3>{t('menu.touches')}</h3>
         <dl className="casino-menu-touches">

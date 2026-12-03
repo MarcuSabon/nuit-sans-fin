@@ -80,7 +80,8 @@ export default function AnnonceTraversee() {
   // Pendant un jeu, seule la pause en famille s'affiche (dans le jeu) ; le reste attend.
   const enAttente = contenu && ecran.jeu && contenu.action !== 'famille'
   const visible = contenu && !enAttente ? contenu : null
-  const cible = ecran.modal ?? document.body
+  // Un dialog fermé ou retiré entre-temps ne compte plus.
+  const cible = ecran.modal?.isConnected && ecran.modal.open ? ecran.modal : document.body
 
   // Échap ferme la carte quand le focus y est (phase de capture, avant le <dialog> dessous).
   useEffect(() => {

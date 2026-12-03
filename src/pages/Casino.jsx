@@ -12,6 +12,7 @@ import ListeMachines, { ID_LISTE_MACHINES } from '../components/ListeMachines'
 import MenuPause from '../components/MenuPause'
 import MiniCarte from '../components/MiniCarte'
 import MiniNavette from '../traversee/MiniNavette'
+import { arriveeDejaVue, finirArrivee } from '../traversee/arrivee/souvenir'
 import PanneauMachine from '../components/PanneauMachine'
 import PanneauPersonnage from '../components/PanneauPersonnage'
 import { PERSONNAGES } from '../casino/plan'
@@ -26,9 +27,33 @@ import { webglDisponible } from '../lib/webgl'
 // La 3D (three.js) est téléchargée à part, pour un premier affichage rapide.
 // Un nouveau lazy() à chaque essai : React garde en mémoire un chargement raté.
 const charger3D = () => lazy(() => import('../casino/Casino'))
+// L'arrivée en navette (3D) n'est téléchargée que si on la voit.
+const Arrivee = lazy(() => import('../traversee/arrivee/Arrivee'))
+
+const mouvementReduit = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+// L'arrivée en 3D se joue seulement avec WebGL et sans mouvement réduit ; sinon on passe
+// directement au tableau à palettes (version fondu), puis au casino.
+const arrivee3DPossible = () => webglDisponible() && !mouvementReduit()
 
 export default function Casino() {
   const [webgl] = useState(webglDisponible)
+  // Première visite : l'arrivée en navette avant le casino (souvenir dans le navigateur).
+  const [arrivee, setArrivee] = useState(() => !arriveeDejaVue() && arrivee3DPossible())
+  const premiereSans3D = useRef(!arriveeDejaVue() && !arrivee3DPossible())
+  useEffect(() => {
+    if (!premiereSans3D.current) return
+    premiereSans3D.current = false
+    finirArrivee({ sans3D: true })
+  }, [])
+  function finDeLArrivee() {
+    setArrivee(false)
+    finirArrivee()
+  }
+  function revoirArrivee() {
+    setMenuOuvert(false)
+    if (arrivee3DPossible()) setArrivee(true)
+    else finirArrivee({ sans3D: true })
+  }
   const [erreur3D, setErreur3D] = useState(false)
   const [Casino3D, setCasino3D] = useState(charger3D)
   const [focus, setFocus] = useState(null) // machine choisie (le visiteur s'y rend)
@@ -235,21 +260,26 @@ export default function Casino() {
         ) : (
           <ErreurBoundary onErreur={quandErreur3D}>
             <Suspense fallback={<p className="casino-chargement">{t('casino.ouverture')}</p>}>
-              <Casino3D
-                focus={focus}
-                regardee={regardee}
-                bloque={dialogueOuvert || menuOuvert}
-                onRegardee={setRegardee}
-                onJouer={choisir}
-                onImmersion={quandImmersion}
-                entrerRef={entrer}
-                onZone={setZone}
-                suiviRef={suivi}
-                onPersonnage={setPnjVise}
-                onParler={setPnjOuvert}
-                guide={guide}
-                onArriveeGuide={arriveeGuide}
-              />
+              {arrivee ? (
+                // Une seule scène 3D à la fois : le casino s'ouvre à la fin de l'arrivée.
+                <p className="casino-chargement">{t('casino.ouverture')}</p>
+              ) : (
+                <Casino3D
+                  focus={focus}
+                  regardee={regardee}
+                  bloque={dialogueOuvert || menuOuvert}
+                  onRegardee={setRegardee}
+                  onJouer={choisir}
+                  onImmersion={quandImmersion}
+                  entrerRef={entrer}
+                  onZone={setZone}
+                  suiviRef={suivi}
+                  onPersonnage={setPnjVise}
+                  onParler={setPnjOuvert}
+                  guide={guide}
+                  onArriveeGuide={arriveeGuide}
+                />
+              )}
             </Suspense>
           </ErreurBoundary>
         )}
@@ -300,11 +330,21 @@ export default function Casino() {
                 onChoisir={choisirDansLeMenu}
                 versListe={versListe}
                 focusListe={focusListe}
+                onRevoirArrivee={revoirArrivee}
               />
             )}
           </>
         )}
       </div>
+
+      {arrivee && (
+        // Hors ligne sans le code de l'arrivée : on passe directement au casino.
+        <ErreurBoundary repli={null} onErreur={finDeLArrivee}>
+          <Suspense fallback={null}>
+            <Arrivee onFin={finDeLArrivee} />
+          </Suspense>
+        </ErreurBoundary>
+      )}
 
       <PanneauMachine
         machine={machine}

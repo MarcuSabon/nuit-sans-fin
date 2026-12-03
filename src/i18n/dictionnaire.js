@@ -50,6 +50,7 @@ const fr = {
   'menu.ouvrir': 'Ouvrir ce menu',
   'menu.traversee': 'Traversée sous la Manche',
   'menu.tableau': 'Tableau de bord de la traversée',
+  'menu.revoirArrivee': 'Revoir l’arrivée en navette',
 
   // Liste des machines (menu Échap, lien d'évitement, secours si la 3D est en panne)
   'liste.titre': 'Machines du musée',
@@ -140,6 +141,7 @@ const en = {
   'menu.ouvrir': 'Open this menu',
   'menu.traversee': 'Channel crossing',
   'menu.tableau': 'Crossing dashboard',
+  'menu.revoirArrivee': 'Replay the shuttle arrival',
 
   'liste.titre': 'Museum machines',
   'liste.dejaJouee': 'Already played',

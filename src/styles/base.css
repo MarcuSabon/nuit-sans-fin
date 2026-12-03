@@ -1125,6 +1125,211 @@ a.btn {
   }
 }
 
+/* ---------- Arrivée en navette (intro 3D) ---------- */
+.arrivee {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--color-text);
+  background: var(--casino-fond);
+  overflow: hidden;
+}
+
+.arrivee .visually-hidden {
+  top: 0;
+  left: 0;
+}
+
+.arrivee::backdrop {
+  background: var(--casino-fond);
+}
+
+.arrivee-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.arrivee-scene:focus {
+  outline: none;
+}
+
+.arrivee-canvas {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+/* Panneaux posés sur la 3D : fond plein, contraste assuré */
+.arrivee-entete,
+.arrivee-conversation:not(:empty),
+.arrivee-touches,
+.arrivee-sous-titre:not(:empty) {
+  position: absolute;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 2px solid var(--casino-or);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.arrivee-entete {
+  top: var(--space-3);
+  left: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  max-width: min(24rem, calc(100vw - 2 * var(--space-3)));
+}
+
+.arrivee-entete h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.arrivee-entete p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.arrivee-passer {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+
+.arrivee-bulle {
+  position: absolute;
+  top: calc(50% + 2.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.arrivee-bulle kbd,
+.arrivee-conversation kbd {
+  margin-left: var(--space-1);
+  padding: 0 0.3em;
+  font: inherit;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+}
+
+.arrivee-conversation:not(:empty) {
+  bottom: 5.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: var(--space-2);
+  width: min(32rem, calc(100vw - 2 * var(--space-3)));
+}
+
+.arrivee-conversation p {
+  margin: 0;
+}
+
+.arrivee-nom {
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.arrivee-touches {
+  bottom: var(--space-3);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--space-3));
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.arrivee-sous-titre:not(:empty) {
+  bottom: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(36rem, calc(100vw - 2 * var(--space-3)));
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Tampon du douanier : il « s'imprime » à l'écran (un seul coup, sans clignoter) */
+.arrivee-tampon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.arrivee-tampon p {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-palettes);
+  font-size: clamp(1.4rem, 6vw, 3rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--casino-rouge);
+  background: var(--casino-creme);
+  border: 6px double var(--casino-rouge);
+  border-radius: var(--radius);
+  transform: rotate(-12deg);
+  animation: tampon-sortie 0.6s ease 3s forwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arrivee-tampon p {
+    animation:
+      tampon 0.35s cubic-bezier(0.3, 1.6, 0.6, 1),
+      tampon-sortie 0.6s ease 3s forwards;
+  }
+}
+
+@keyframes tampon {
+  from {
+    opacity: 0;
+    transform: rotate(-12deg) scale(2.2);
+  }
+}
+
+@keyframes tampon-sortie {
+  to {
+    opacity: 0;
+  }
+}
+
+.arrivee-fondu {
+  position: absolute;
+  inset: 0;
+  background: var(--casino-fond);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.arrivee-fondu.actif {
+  opacity: 1;
+}
+
+@media (max-width: 40rem) {
+  .arrivee-entete p {
+    font-size: 0.8rem;
+  }
+
+  /* Le bouton « Passer » garde le coin haut droit ; la consigne passe dessous. */
+  .arrivee-entete {
+    top: calc(var(--space-3) + 3.5rem);
+  }
+
+  .arrivee-touches {
+    font-size: 0.75rem;
+  }
+}
+
 /* ---------- Tableau à palettes (passage de la frontière) ---------- */
 .palettes {
   position: fixed;

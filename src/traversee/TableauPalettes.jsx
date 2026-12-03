@@ -92,7 +92,8 @@ export default function TableauPalettes() {
 
   // Si un dialog modal est ouvert (jeu, tableau de bord), le tableau va dedans : sinon il
   // serait caché et inerte.
-  const cible = ecran.modal ?? document.body
+  // Un dialog fermé ou retiré entre-temps ne compte plus.
+  const cible = ecran.modal?.isConnected && ecran.modal.open ? ecran.modal : document.body
   const zoneLive = (
     <div className="visually-hidden" aria-live="polite">
       {annonce && <AnnonceFrontiere key={annonce.n} vers={annonce.vers} />}
@@ -108,6 +109,7 @@ export default function TableauPalettes() {
           <Animation
             key={enCours.n}
             vers={enCours.vers}
+            fondu={Boolean(enCours.fondu)}
             onBascule={quandBascule}
             onFin={quandFin}
           />,
@@ -128,9 +130,10 @@ function AnnonceFrontiere({ vers }) {
   )
 }
 
-function Animation({ vers, onBascule, onFin }) {
+function Animation({ vers, fondu, onBascule, onFin }) {
   const { t } = useTraduction(TEXTES_TRAVERSEE)
-  const reduit = usePrefereMoinsDeMouvement()
+  // Mouvement réduit, ou arrivée sans 3D : simple fondu, mots déjà traduits.
+  const reduit = usePrefereMoinsDeMouvement() || fondu
   const son = useSonPalettes()
   const grand = vers === 'en'
   const [{ cases, largeur, duree }] = useState(() => preparer(vers))

@@ -113,8 +113,14 @@ function appliquer(e, id, { manuel = false, annoncer = true } = {}) {
  * Embarque. `depuis` (ms, optionnel) : départ en cours de route, par exemple juste après la
  * frontière à la fin de l'arrivée en navette. Les événements déjà passés appliquent leurs
  * effets (tunnel, réseau) sans annonce ni secousse ; le tableau à palettes n'est pas rejoué.
+ * `reseau` (optionnel) impose le réseau simulé du départ.
  */
-export function demarrer({ parcours = PARCOURS_DEFAUT, vitesse = 'demo', depuis = 0 } = {}) {
+export function demarrer({
+  parcours = PARCOURS_DEFAUT,
+  vitesse = 'demo',
+  depuis = 0,
+  reseau = null, // réseau simulé imposé au départ (sinon celui du scénario)
+} = {}) {
   const maintenant = Date.now()
   let suivant = {
     ...etatInitial(),
@@ -129,6 +135,7 @@ export function demarrer({ parcours = PARCOURS_DEFAUT, vitesse = 'demo', depuis 
     suivant = progresser(suivant, depuis, { silencieux: true })
     suivant = { ...suivant, remous: 0, annonce: null, palettes: etat.palettes }
   }
+  if (reseau) suivant = { ...suivant, reseau }
   mettreAJour(suivant)
   avancer()
 }
@@ -140,11 +147,14 @@ export function palettesTraitees() {
   }
 }
 
-/** Demande le tableau à palettes hors scénario (fin de l'arrivée en navette). */
-export function jouerPalettes(vers) {
+/**
+ * Demande le tableau à palettes hors scénario (fin de l'arrivée en navette).
+ * fondu : version courte en fondu, mots déjà traduits (arrivée sans 3D).
+ */
+export function jouerPalettes(vers, { fondu = false } = {}) {
   mettreAJour({
     ...etat,
-    palettes: { vers, n: (etat.palettes?.n ?? 0) + 1, quand: Date.now(), traite: false },
+    palettes: { vers, n: (etat.palettes?.n ?? 0) + 1, quand: Date.now(), traite: false, fondu },
   })
 }
 
