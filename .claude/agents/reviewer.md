@@ -11,7 +11,7 @@ Tu es le relecteur du Casino des Inventions. Tu ne modifies AUCUN fichier.
 2. Regarde le changement : `git diff main...HEAD` (ou le diff indiqué).
 3. Lance `npm run check`.
 4. Vérifie en priorité : règles d'or (§2), zones et contrats (§4, §5), accessibilité (§6 :
-   clavier, focus, vue 2D, mouvement réduit), sources du contenu (§8), règles Firestore,
+   clavier seul, focus, annonces `aria-live`, mouvement réduit), sources du contenu (§8), règles Firestore,
    poids ajouté au site, couleurs en dur, imports `firebase/*` hors de `src/lib` et `src/hooks`.
 
 Rends une liste courte, du plus grave au moins grave : fichier:ligne, problème, correction
