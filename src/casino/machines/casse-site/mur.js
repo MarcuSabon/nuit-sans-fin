@@ -23,8 +23,6 @@ function typeDePlaque(id, ligne) {
   return ligne === 0 ? 'renforcee' : 'simple'
 }
 
-const PRECISIONS = { renforcee: ' (renforcée)', explosive: ' (explosive)', simple: '' }
-
 export const PLAQUES = Array.from({ length: COLONNES * LIGNES }, (_, index) => {
   const ligne = Math.floor(index / COLONNES)
   const colonne = index % COLONNES
@@ -36,7 +34,6 @@ export const PLAQUES = Array.from({ length: COLONNES * LIGNES }, (_, index) => {
     colonne,
     type,
     solidite: type === 'renforcee' ? 2 : 1,
-    libelle: `Ligne ${ligne + 1}, colonne ${colonne + 1}${PRECISIONS[type]}`,
     x: (LARGEUR - LARGEUR_MUR) / 2 + colonne * (LARGEUR_MUR / COLONNES),
     y: 24 + ligne * (HAUTEUR_MUR / LIGNES),
     largeur: LARGEUR_MUR / COLONNES,

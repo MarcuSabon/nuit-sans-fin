@@ -4,10 +4,12 @@
 //    balle qui accélère à chaque plaque cassée.
 //  - Mur complet : +GAIN_MUR jetons et le souvenir est enregistré dans la progression.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CATEGORIES, formaterAnnee, getInvention } from '../../../data/inventions'
+import { getInvention } from '../../../data/inventions'
 import { usePrefereMoinsDeMouvement } from '../../../hooks/usePrefereMoinsDeMouvement'
 import { useProgression } from '../../../hooks/useProgression'
 import { expliquerSelection, tirerInventions } from '../../../ia'
+import { useContenus } from '../../../i18n/contenus'
+import { useTraduction } from '../../../i18n/useTraduction'
 import {
   avancerBalle,
   balleAuDepart,
@@ -27,10 +29,12 @@ import {
   VIES,
   vitesse,
 } from './mur'
+import { TEXTES } from './textes'
 import './jeu.css'
 
 const PAS = 1 / 120
-const DEPLACEMENTS = { ArrowLeft: -1, KeyQ: -1, ArrowRight: 1, KeyD: 1 }
+// Q est sur la position physique KeyA en AZERTY et KeyQ en QWERTY.
+const DEPLACEMENTS = { ArrowLeft: -1, KeyA: -1, KeyQ: -1, ArrowRight: 1, KeyD: 1 }
 
 function cadrer(x, y, largeur, hauteur) {
   return {
@@ -49,10 +53,15 @@ function chargerMur(decouvertes) {
 }
 
 const facteurDe = (degats) => vitesse(compterCassees(degats))
-const formaterFacteur = (facteur) =>
-  facteur.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const formaterFacteur = (facteur, langue) =>
+  facteur.toLocaleString(langue === 'en' ? 'en-GB' : 'fr-FR', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
 
 export default function Jeu() {
+  const { langue, t } = useTraduction(TEXTES)
+  const { invention: traduire, categorie: nomCategorie } = useContenus()
   const { decouvertes, gagnerJetons, enregistrer } = useProgression()
   const [mur, setMur] = useState(() => chargerMur(decouvertes))
   const murCourant = useRef(mur)
@@ -219,7 +228,7 @@ export default function Jeu() {
   }
 
   function reinitialiser() {
-    if (!window.confirm('Remettre toutes les plaques et effacer la progression de ce mur ?')) return
+    if (!window.confirm(t('confirmer'))) return
     recommencer(mur.invention)
   }
 
@@ -231,13 +240,23 @@ export default function Jeu() {
 
   const restantes = PLAQUES.filter(({ id }) => !estCassee(mur.degats, id))
   const cibleActuelle = restantes.some(({ id }) => id === cible) ? cible : (restantes[0]?.id ?? '')
-  const libellePlaques = nombreCassees === 1 ? 'plaque cassée' : 'plaques cassées'
   const facteur = facteurDe(mur.degats)
-  const categorie = invention ? CATEGORIES[invention.categorie] : null
+  const categorie = invention ? nomCategorie(invention.categorie) : null
+  const fiche = invention ? traduire(invention) : null
   const commande = {
-    jeu: 'Pause',
-    pause: 'Reprendre',
-    attente: vies ? 'Lancer la balle' : 'Rejouer',
+    jeu: 'pause',
+    pause: 'reprendre',
+    attente: vies ? 'lancer' : 'rejouer',
+  }
+  const etat = [
+    t('progression', { n: nombreCassees, total: PLAQUES.length, score: nombreCassees * 100 }),
+  ]
+  if (!tourParTour) etat.push(t('vies', { n: vies }))
+  if (victoire) etat.push(t('victoire', { gain: GAIN_MUR }))
+  else if (!tourParTour) {
+    etat.push(t('vitesse', { facteur: formaterFacteur(facteur, langue) }))
+    if (!vies) etat.push(t('defaite'))
+    else if (phase === 'pause') etat.push(t('enPause'))
   }
 
   function classePlaque(plaque) {
@@ -246,8 +265,12 @@ export default function Jeu() {
     return classes.join(' ')
   }
 
-  function libelleOption(plaque) {
-    return estFissuree(mur.degats, plaque.id) ? `${plaque.libelle}, fissurée` : plaque.libelle
+  function libelleOption({ id, ligne, colonne, type }) {
+    const details = []
+    if (type !== 'simple') details.push(t(type))
+    if (estFissuree(mur.degats, id)) details.push(t('fissuree'))
+    const libelle = t('plaque', { ligne: ligne + 1, colonne: colonne + 1 })
+    return details.length ? `${libelle} (${details.join(', ')})` : libelle
   }
 
   return (
@@ -261,34 +284,22 @@ export default function Jeu() {
       }}
     >
       <p id="casse-site-commandes">
-        {tourParTour
-          ? 'Choisissez une plaque, puis brisez-la pour révéler un fragment du souvenir.'
-          : 'Déplacez la raquette avec les flèches, les touches Q et D, la souris ou le doigt. Espace lance la balle. Échap met en pause.'}{' '}
-        Les plaques renforcées (bordure épaisse) demandent deux coups ; les explosives (✸) fissurent
-        leurs voisines.
+        {t(tourParTour ? 'commandesTour' : 'commandes')} {t('regles')}
       </p>
       {categorie && !victoire && (
         <p className="casse-site-indice">
-          Derrière ce mur : un souvenir de la catégorie « {categorie.nom} ».{' '}
-          <small>{expliquerSelection()}</small>
+          {t('indice', { categorie: categorie.texte })}
+          <small>{expliquerSelection(langue)}</small>
         </p>
       )}
       <p role="status" className="casse-site-etat">
-        {nombreCassees} {libellePlaques} sur {PLAQUES.length} · Score {nombreCassees * 100}
-        {!tourParTour && ` · ${vies} ${vies === 1 ? 'vie' : 'vies'}`}
-        {!tourParTour && !victoire && ` · Vitesse ×${formaterFacteur(facteur)}`}
-        {victoire && ` · Souvenir révélé ! +${GAIN_MUR} jetons`}
-        {!victoire &&
-          !tourParTour &&
-          !vies &&
-          ' · Partie terminée. Rejouez pour poursuivre ce mur.'}
-        {!victoire && !tourParTour && phase === 'pause' && ' · En pause'}
+        {etat.join(' · ')}
       </p>
       <div
         className="casse-site-terrain"
         ref={terrain}
         role="group"
-        aria-label="Terrain de casse-briques"
+        aria-label={t('terrain')}
         aria-describedby="casse-site-commandes"
         data-interactif={!tourParTour && !victoire}
         tabIndex={tourParTour || victoire ? undefined : 0}
@@ -343,22 +354,20 @@ export default function Jeu() {
           </>
         )}
       </div>
-      {victoire && invention && (
+      {victoire && fiche && (
         <div className="casse-site-fiche">
           <p>
-            {invention.fiction
-              ? 'Souvenir du futur · Fiction'
-              : `Réussite réelle · ${categorie?.nom ?? ''}`}
+            {invention.fiction ? t('fiction') : t('reelle', { categorie: categorie?.texte ?? '' })}
           </p>
-          <h3>{invention.nom}</h3>
+          <h3 lang={fiche.nom.lang}>{fiche.nom.texte}</h3>
           <p>
-            {invention.lieu}, {formaterAnnee(invention.annee, invention.environ)}.{' '}
-            {invention.resume}
+            <span lang={fiche.lieu.lang}>{fiche.lieu.texte}</span>, {fiche.annee}.{' '}
+            <span lang={fiche.resume.lang}>{fiche.resume.texte}</span>
           </p>
           {invention.source && (
             <p>
               <a href={invention.source} target="_blank" rel="noreferrer">
-                Source (nouvel onglet)
+                {t('source')}
               </a>
             </p>
           )}
@@ -367,12 +376,12 @@ export default function Jeu() {
       <div className="casse-site-actions">
         {!victoire && !tourParTour && (
           <button type="button" className="btn" onClick={commander}>
-            {commande[phase]}
+            {t(commande[phase])}
           </button>
         )}
         {victoire && (
           <button type="button" className="btn" onClick={nouveauMur}>
-            Nouveau mur
+            {t('nouveauMur')}
           </button>
         )}
         {!victoire && (
@@ -385,7 +394,7 @@ export default function Jeu() {
               setModeChoisi(!tourParTour)
             }}
           >
-            Mode tour par tour
+            {t('tourParTour')}
           </button>
         )}
         <button
@@ -394,12 +403,12 @@ export default function Jeu() {
           onClick={reinitialiser}
           disabled={!Object.keys(mur.degats).length}
         >
-          Réinitialiser le mur
+          {t('reinitialiser')}
         </button>
       </div>
       {tourParTour && !victoire && (
         <div className="casse-site-actions">
-          <label htmlFor="casse-site-cible">Plaque à briser</label>
+          <label htmlFor="casse-site-cible">{t('cible')}</label>
           <select
             id="casse-site-cible"
             value={cibleActuelle}
@@ -412,11 +421,11 @@ export default function Jeu() {
             ))}
           </select>
           <button type="button" className="btn" onClick={() => frapper(cibleActuelle)}>
-            Briser la plaque
+            {t('briser')}
           </button>
         </div>
       )}
-      <p>Les plaques cassées sont conservées dans ce navigateur.</p>
+      <p>{t('sauvegardee')}</p>
     </div>
   )
 }

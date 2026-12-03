@@ -12,12 +12,13 @@ Jugé sur : originalité, qualité de réalisation, mécaniques, plaisir de jeu 
 `dev` vers `main` à 7 h 30).
 
 **Code** : machine du casino `src/casino/machines/casse-site/` (`Jeu.jsx`, `mur.js`,
-`Modele.jsx`, `index.js`, `jeu.css`).
+`Modele.jsx`, `index.js`, `jeu.css`, `textes.js`).
 
 ## 1. Concept et intégration
 
 - [x] Concept : briser les plaques du musée fait réapparaître un souvenir du futur
 - [x] Intégration : une machine du casino (inscrite dans `registre.js`, placée dans `plan.js`)
+- [x] Accès depuis la liste des machines et interface en français et en anglais
 - [ ] Valider avec l'équipe que le concept reste dans le ton du musée (aucun contenu offensant)
 
 ## 2. Jeu de base
@@ -51,15 +52,16 @@ Jugé sur : originalité, qualité de réalisation, mécaniques, plaisir de jeu 
 
 - [x] Victoire : gagner des jetons (+3) et enregistrer le souvenir via `useProgression()`
       (`gagnerJetons`, `enregistrer`), comme dans `jackpot/Jeu.jsx`
-- [x] Souvenir tiré de `src/data/inventions.js` par l'IA (`tirerInventions`, jamais vus privilégiés, indice de catégorie affiché), un différent par mur
+- [x] Souvenir tiré de `src/data/inventions.js` par l'IA (`tirerInventions`, jamais vus privilégiés, indice de catégorie affiché), un différent par mur, traduit via `useContenus()`
 - [ ] Le catalogue actuel est provisoire (inventions anciennes) : le jeu suivra tout seul quand le
       rôle `contenu` aura ajouté les réussites 2006–2046
-- [x] Sauvegarde : passer du cookie au `localStorage`, comme le reste de la progression (AGENTS.md)
+- [x] Sauvegarde : passer du cookie au `localStorage`, comme le reste de la progression (AGENTS.md),
+      y compris au changement de langue
 - [x] Couleurs et tailles via les variables CSS du thème
 
 ## 6. Qualité et rendu
 
-- [ ] Installer Node 22 puis `npm run check` (jamais lancé sur cette branche)
+- [x] `npm run check` passe après la fusion de `dev`
 - [ ] Testé : vue 3D, clavier seul, 375 px de large, aucune erreur en console
 - [ ] PR `dev-cgemini` → `dev` vers 7 h 00, test sur le lien d'aperçu Firebase
 - [ ] Vérifier la version en ligne

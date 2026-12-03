@@ -31,6 +31,7 @@
   --radius: 0.5rem;
   --shadow: 0 4px 16px rgb(0 0 0 / 0.08);
   --max-width: 72rem;
+  --color-voile: rgb(0 0 0 / 0.65); /* fond derrière les dialogues */
 
   /* Casino — aussi lues par la 3D via useCouleursCasino() */
   --casino-fond: #140c10;
@@ -50,6 +51,20 @@
   --casino-sol-vip: #4d3c1c;
   --casino-tapis-rouge: #8b1e1e;
   --casino-violet: #9b5cf6;
+
+  /* Traversée sous la Manche : mini-carte, annonces, pastille réseau */
+  --traversee-mer: #3b82c4;
+  --traversee-craie: #e8e1cf;
+  --traversee-terre: #7aa35a;
+  --traversee-tunnel: #3a3a46;
+  --traversee-train: #f2c230;
+  --traversee-frontiere: #b3202a;
+  --traversee-annonce-fond: #fffbe8;
+  --traversee-annonce-bord: #b7791f;
+  --traversee-ok: #1f7a3d;
+  --traversee-faible: #8a5a00;
+  --traversee-coupe: #b3202a;
+  --traversee-duree-couleurs: 0.8s;
 }
 
 /* Mode sombre automatique */
@@ -63,5 +78,31 @@
     --color-text-muted: #a3a1ad;
     --color-border: #2f2d38;
     --color-danger: #ff6b6b;
+    --traversee-annonce-fond: #23212b;
+    --traversee-annonce-bord: #e0b04a;
+    --traversee-ok: #5fd08a;
+    --traversee-faible: #f0b54a;
+    --traversee-coupe: #ff7b7b;
+    --traversee-craie: #b9b2a0;
   }
+}
+
+/* Mode sombre forcé dans le tunnel (posé par la traversée : <html data-theme="sombre">) :
+   mêmes valeurs que le mode sombre automatique. */
+:root[data-theme='sombre'] {
+  color-scheme: dark;
+  --color-primary: #8b85ff;
+  --color-primary-contrast: #0f0e14;
+  --color-bg: #121117;
+  --color-surface: #1d1c24;
+  --color-text: #ecebf2;
+  --color-text-muted: #a3a1ad;
+  --color-border: #2f2d38;
+  --color-danger: #ff6b6b;
+  --traversee-annonce-fond: #23212b;
+  --traversee-annonce-bord: #e0b04a;
+  --traversee-ok: #5fd08a;
+  --traversee-faible: #f0b54a;
+  --traversee-coupe: #ff7b7b;
+  --traversee-craie: #b9b2a0;
 }
