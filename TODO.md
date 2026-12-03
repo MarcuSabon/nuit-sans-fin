@@ -9,8 +9,8 @@ inventions que les joueurs du navigateur et épingler un souvenir sur un mur vis
 - `dev-othila` est la branche commune du défi. Ce fichier y sert de tableau de suivi.
 - `dev-othila-yahya` est la branche de travail de Yahya. Le binôme crée sa branche depuis
   `dev-othila` après l'intégration du casino.
-- Indiquer qui prend chaque tâche dans ce fichier et la cocher dans la PR vers `dev-othila` une
-  fois son résultat vérifié. Après le ticket 1, répartir le travail HTTP et le contenu en parallèle.
+- Indiquer qui prend chaque tâche dans ce fichier et la cocher après vérification. Fusionner chaque
+  étape vérifiée par PR vers `dev-othila`. Le travail HTTP et le contenu peuvent avancer en parallèle.
 
 ## Tickets
 
@@ -24,6 +24,8 @@ inventions que les joueurs du navigateur et épingler un souvenir sur un mur vis
       aussi le build Vite. Privilégier Firebase si le projet permet le déploiement de la fonction
       et si la racine atteint bien celle-ci. Firebase donne la priorité aux fichiers statiques sur
       les réécritures. Tester `/` avec le vrai `curl` et dans le navigateur dès ce ticket.
+  - [x] Accueil disponible en local avec `npm run dev` et `npm run preview`.
+  - [ ] Publier et vérifier les deux réponses sur la même URL publique.
 - [ ] **3 · Binôme · Préparer le contenu et le parcours.** Enrichir le catalogue commun avec
       des réussites sourcées à partir de 2006 et distinguer les souvenirs fictifs jusqu'en 2046.
       Le catalogue de `dev` s'arrête actuellement à 1989. Préparer trois écrans avec navigation
