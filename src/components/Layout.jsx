@@ -1,13 +1,35 @@
+import { lazy, Suspense, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { useTraduction } from '../i18n/useTraduction'
+import AnnonceTraversee from '../traversee/AnnonceTraversee'
+import BandeauTraversee from '../traversee/BandeauTraversee'
+import MoteurTraversee from '../traversee/MoteurTraversee'
+import { TEXTES_TRAVERSEE } from '../traversee/textes'
 import ErreurBoundary from './ErreurBoundary'
+
+// Le tableau de bord de la traversée n'est téléchargé qu'à la première ouverture.
+const RegieTraversee = lazy(() => import('../traversee/RegieTraversee'))
 
 const liens = [{ to: '/', cle: 'layout.lienCasino' }]
 
 export default function Layout() {
-  const { t, langue, basculerLangue } = useTraduction()
+  const { t, langue, basculerLangue } = useTraduction(TEXTES_TRAVERSEE)
   const autreLangue = langue === 'fr' ? 'en' : 'fr'
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const [regieOuverte, setRegieOuverte] = useState(false)
+  const [regieChargee, setRegieChargee] = useState(false)
+
+  function ouvrirRegie() {
+    setRegieChargee(true)
+    setRegieOuverte(true)
+  }
+
+  // Un lien suivi depuis le tableau de bord (ex. « Jouer en famille ») le referme.
+  const [adresse, setAdresse] = useState(pathname + search)
+  if (adresse !== pathname + search) {
+    setAdresse(pathname + search)
+    setRegieOuverte(false)
+  }
 
   return (
     <div className="layout">
@@ -30,6 +52,14 @@ export default function Layout() {
           </ul>
         </nav>
         <div className="entete-outils" role="group" aria-label={t('layout.outils')}>
+          <button
+            className="btn btn-secondary btn-small"
+            onClick={ouvrirRegie}
+            aria-haspopup="dialog"
+            title={t('bouton.traverseeAide')}
+          >
+            <span aria-hidden="true">🚆</span> {t('bouton.traversee')}
+          </button>
           {/* Le libellé est écrit dans l'autre langue : il est lisible par celui qui la cherche. */}
           <button
             className="btn btn-secondary btn-small"
@@ -42,6 +72,7 @@ export default function Layout() {
           </button>
         </div>
       </header>
+      <BandeauTraversee onOuvrirRegie={ouvrirRegie} />
       <main id="main" className="site-main">
         {/* Une page qui plante (ou dont le code manque hors ligne) n'emporte pas tout le site. */}
         <ErreurBoundary key={pathname} repli={<RepliPage />}>
@@ -51,6 +82,16 @@ export default function Layout() {
       <footer className="site-footer">
         <p>{t('layout.pied')}</p>
       </footer>
+
+      <MoteurTraversee />
+      <AnnonceTraversee />
+      {regieChargee && (
+        <ErreurBoundary repli={null}>
+          <Suspense fallback={null}>
+            <RegieTraversee ouvert={regieOuverte} onFermer={() => setRegieOuverte(false)} />
+          </Suspense>
+        </ErreurBoundary>
+      )}
     </div>
   )
 }

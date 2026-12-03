@@ -135,7 +135,11 @@ async function cachePuisMiseAJour(event, url) {
 }
 
 async function sonde(requete) {
-  // Jamais de cache : la page mesure le vrai temps de réponse (ralenti en « faible »).
+  // En « coupe », réponse immédiate marquée (pas d'échec réseau, donc pas d'erreur rouge
+  // dans la console) ; sinon le vrai réseau, sans cache (ralenti en « faible »).
+  if ((reseau ?? (await reseauPret)) === 'coupe') {
+    return new Response('coupe', { headers: { 'X-Traversee-Reseau': 'coupe' } })
+  }
   return viaReseau(new Request(requete, { cache: 'no-store' }))
 }
 

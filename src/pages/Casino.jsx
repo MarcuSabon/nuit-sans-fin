@@ -1,6 +1,7 @@
 // Page principale : le musée est un casino. Vue 3D (si possible) ou vue 2D, au choix du visiteur.
 // La liste des machines est toujours présente : c'est elle qui rend le casino accessible.
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import BarreCasino from '../components/BarreCasino'
 import ErreurBoundary from '../components/ErreurBoundary'
 import ListeMachines from '../components/ListeMachines'
@@ -26,6 +27,26 @@ export default function Casino() {
     setFocus(id)
     setOuvert(Boolean(id))
   }
+
+  // Lien direct vers une machine : /?machine=<id> l'ouvre, puis le paramètre est retiré
+  // (ex. « Jouer en famille » pendant la traversée → /?machine=navette).
+  const [parametres, setParametres] = useSearchParams()
+  const demandee = parametres.get('machine')
+  const [traitee, setTraitee] = useState(null)
+  if (demandee !== traitee) {
+    setTraitee(demandee)
+    if (MACHINES.some((m) => m.id === demandee)) choisir(demandee)
+  }
+  useEffect(() => {
+    if (!demandee) return
+    setParametres(
+      (p) => {
+        p.delete('machine')
+        return p
+      },
+      { replace: true },
+    )
+  }, [demandee, setParametres])
 
   // Bonus casino : « Faites vos jeux » envoie vers une machine au hasard.
   function auHasard() {
