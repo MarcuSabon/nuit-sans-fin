@@ -180,3 +180,30 @@ export const INVENTIONS_EN = {
     resume: 'Pages joined by links and readable anywhere: the Web opens the Internet to everyone.',
   },
 }
+
+// Lieux et décor du plan « Le Grand Palais » (src/casino/plan.js), indexés par leur texte
+// français : si un nom change dans plan.js sans traduction ici, il s'affiche en français.
+// Les rôles des personnages sont traduits ; leurs prénoms restent tels quels.
+export const LIEUX_EN = {
+  'Le Grand Palais': 'The Grand Palace',
+  "Hall d'entrée & Accueil": 'Entrance hall & Reception',
+  'Salle du Blackjack': 'Blackjack room',
+  'Salle de la Roulette': 'Roulette room',
+  'Bar Lounge & Machines à sous': 'Lounge bar & Slot machines',
+  'Salon VIP & Coffre-fort': 'VIP lounge & Vault',
+  'Allée centrale': 'Central aisle',
+  '← Salle du Blackjack': '← Blackjack room',
+  'Salle de la Roulette →': 'Roulette room →',
+  '▲ Bar & Salon VIP ▲': '▲ Bar & VIP lounge ▲',
+  Accueil: 'Reception',
+  'Bar Lounge': 'Lounge bar',
+  'Claire, hôtesse': 'Claire, host',
+  'Marc, croupier': 'Marc, dealer',
+  'Thomas, croupier': 'Thomas, dealer',
+  'Lucas, croupier': 'Lucas, dealer',
+  'Sofia, croupière': 'Sofia, dealer',
+  'Hugo, croupier': 'Hugo, dealer',
+  'Julian, barman': 'Julian, bartender',
+  'Le garde du salon VIP': 'The VIP lounge guard',
+  'La directrice du casino': 'The casino director',
+}

@@ -3,6 +3,7 @@
 // (socle, corps, écran…), quel que soit le nombre de machines. Rendu léger.
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Color, Object3D } from 'three'
+import { useContenus } from '../i18n/contenus'
 import Etiquette from './Etiquette'
 import {
   ACCUEIL,
@@ -162,6 +163,7 @@ function Comptoir({ zone, teinte, hauteur = 1.1 }) {
 /** Personnage : corps, tête, chapeau éventuel et son nom au-dessus. */
 function Personnage({ nom, x, z, tenue, chapeau }) {
   const c = useCouleursCasino()
+  const { lieu } = useContenus()
   return (
     <group position={[x, 0, z]}>
       <mesh position-y={0.75}>
@@ -178,7 +180,7 @@ function Personnage({ nom, x, z, tenue, chapeau }) {
           <meshStandardMaterial color={c.fond} roughness={0.6} />
         </mesh>
       )}
-      <Etiquette texte={nom} position={[0, 2.35, 0]} hauteur={0.2} />
+      <Etiquette texte={lieu(nom).texte} position={[0, 2.35, 0]} hauteur={0.2} />
     </group>
   )
 }
@@ -187,6 +189,7 @@ const milieu = (b) => (b.x1 + b.x2) / 2
 
 export default function Decor() {
   const c = useCouleursCasino()
+  const { lieu } = useContenus()
   return (
     <group>
       <MachinesASous />
@@ -204,10 +207,16 @@ export default function Decor() {
       ))}
 
       <Comptoir zone={ACCUEIL} teinte={c.bois} />
-      <Etiquette texte="Accueil" position={[milieu(ACCUEIL), 3, (ACCUEIL.z1 + ACCUEIL.z2) / 2]} />
+      <Etiquette
+        texte={lieu('Accueil').texte}
+        position={[milieu(ACCUEIL), 3, (ACCUEIL.z1 + ACCUEIL.z2) / 2]}
+      />
 
       <Comptoir zone={BAR} teinte={c.violet} />
-      <Etiquette texte="Bar Lounge" position={[milieu(BAR), 3, (BAR.z1 + BAR.z2) / 2]} />
+      <Etiquette
+        texte={lieu('Bar Lounge').texte}
+        position={[milieu(BAR), 3, (BAR.z1 + BAR.z2) / 2]}
+      />
       {TABOURETS.map(({ x, z }, i) => (
         <group key={i} position={[x, 0, z]}>
           <mesh position-y={0.35}>

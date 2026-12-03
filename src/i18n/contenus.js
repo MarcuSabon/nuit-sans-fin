@@ -3,7 +3,7 @@
 // pour que les lecteurs d'écran le prononcent correctement (attribut lang sur l'élément).
 import { useMemo } from 'react'
 import { CATEGORIES } from '../data/inventions'
-import { CATEGORIES_EN, INVENTIONS_EN, MACHINES_EN } from './contenus.en'
+import { CATEGORIES_EN, INVENTIONS_EN, LIEUX_EN, MACHINES_EN } from './contenus.en'
 import { useTraduction } from './useTraduction'
 
 export function champTraduit(objet, champ, langue, tableEn = {}) {
@@ -18,6 +18,14 @@ export function nomCategorie(cle, langue) {
   if (langue === 'fr') return { texte: francais, lang: undefined }
   return CATEGORIES_EN[cle]
     ? { texte: CATEGORIES_EN[cle], lang: undefined }
+    : { texte: francais, lang: 'fr' }
+}
+
+// Nom d'un lieu ou d'un élément du décor (plan.js) : { texte, lang }.
+export function lieuTraduit(francais, langue) {
+  if (langue === 'fr' || !francais) return { texte: francais, lang: undefined }
+  return LIEUX_EN[francais]
+    ? { texte: LIEUX_EN[francais], lang: undefined }
     : { texte: francais, lang: 'fr' }
 }
 
@@ -48,7 +56,7 @@ export const inventionTraduite = (inv, langue) => ({
 
 /**
  * Accès aux contenus dans la langue courante.
- * const { machine, invention, categorie } = useContenus()
+ * const { machine, invention, categorie, lieu } = useContenus()
  * <span lang={machine(m).nom.lang}>{machine(m).nom.texte}</span>  — ou <Traduit valeur={…} />
  */
 export function useContenus() {
@@ -59,6 +67,7 @@ export function useContenus() {
       machine: (m) => machineTraduite(m, langue),
       invention: (inv) => inventionTraduite(inv, langue),
       categorie: (cle) => nomCategorie(cle, langue),
+      lieu: (francais) => lieuTraduit(francais, langue),
     }),
     [langue],
   )
