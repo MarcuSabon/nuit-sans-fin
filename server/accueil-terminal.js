@@ -73,6 +73,10 @@ async function lireFormulaire(req, res) {
   if (req.headers['content-type']?.split(';')[0] !== 'application/x-www-form-urlencoded') {
     return repondre(res, 'Envoyez un formulaire id=...\n', 415)
   }
+  if (Buffer.isBuffer(req.rawBody)) {
+    if (req.rawBody.length > 1024) return repondre(res, 'Formulaire trop long.\n', 413)
+    return new URLSearchParams(req.rawBody.toString('utf8'))
+  }
   let corps = ''
   for await (const bloc of req.iterator({ destroyOnReturn: false })) {
     corps += bloc
@@ -265,11 +269,15 @@ function accueilTerminal(req, res, next, souvenirs, consulter) {
   repondre(res, corps)
 }
 
-function installerAccueilTerminal(server) {
+export function creerAccueilTerminal() {
   // shortcut: stocké en mémoire jusqu’au redémarrage, utiliser Firestore pour le déploiement.
   const souvenirs = new Set()
   const consulter = creerJeux(souvenirs)
-  server.middlewares.use((req, res, next) => accueilTerminal(req, res, next, souvenirs, consulter))
+  return (req, res, next) => accueilTerminal(req, res, next, souvenirs, consulter)
+}
+
+function installerAccueilTerminal(server) {
+  server.middlewares.use(creerAccueilTerminal())
 }
 
 export default {

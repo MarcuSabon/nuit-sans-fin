@@ -1,11 +1,40 @@
 import assert from 'node:assert/strict'
 import { mkdtemp, rm } from 'node:fs/promises'
+import { createServer as creerServeurHttp } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { stripVTControlCharacters } from 'node:util'
 import { createServer } from 'vite'
 import { INVENTIONS } from '../src/data/inventions.js'
+import { creerHttpFirebase } from '../server/firebase-http.js'
+
+test('accepte le formulaire déjà lu par le runtime Firebase', async (t) => {
+  const traiter = creerHttpFirebase('<!doctype html><title>Le Casino des Inventions</title>')
+  const serveur = creerServeurHttp(async (req, res) => {
+    const blocs = []
+    for await (const bloc of req) blocs.push(bloc)
+    req.rawBody = Buffer.concat(blocs)
+    traiter(req, res)
+  })
+  await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok))
+  t.after(() => new Promise((ok) => serveur.close(ok)))
+  const resultat = await fetch(`http://127.0.0.1:${serveur.address().port}/souvenirs`, {
+    method: 'POST',
+    body: new URLSearchParams({ id: 'webb' }),
+  })
+  assert.equal(resultat.status, 201)
+  assert.match(await resultat.text(), /James Webb/)
+  const origine = `http://127.0.0.1:${serveur.address().port}`
+  const web = await fetch(origine, { headers: { Accept: 'text/html' } })
+  assert.match(await web.text(), /<!doctype html>/)
+  const terminal = await fetch(origine, { headers: { 'User-Agent': 'curl/8.14.1' } })
+  assert.match(terminal.headers.get('content-type'), /^text\/plain/)
+  assert.match(await terminal.text(), /Le Casino des Inventions/)
+  const asset = await fetch(`${origine}/assets/absent.js`)
+  assert.equal(asset.status, 404)
+  await asset.text()
+})
 
 test('la racine sert le terminal à curl et le casino au navigateur', async (t) => {
   const cacheDir = await mkdtemp(join(tmpdir(), 'othila-vite-'))

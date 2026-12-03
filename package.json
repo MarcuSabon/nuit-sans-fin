@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:othila-firebase": "npm run build && node scripts/build-othila-firebase.js",
     "preview": "vite preview",
     "terminal": "node scripts/visiter-terminal.js",
     "test": "node --test",

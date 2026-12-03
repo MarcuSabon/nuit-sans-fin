@@ -64,6 +64,13 @@ curl -sL --max-time 10 "$URL/souvenirs"
 `npm run build && npm run preview` permet de vérifier le même comportement avec le build local
 sur `http://localhost:4173`. Le déploiement Firebase Hosting actuel sert le site web statique.
 
+Le workflow **Othila Firebase Preview** construit un aperçu séparé depuis la branche
+`othila-firebase-preview`. Il déploie la fonction HTTP `othilaPreview`, puis publie le canal
+`othila-runtime` avec `firebase.othila.json`. La racine passe ainsi par le même serveur pour le
+navigateur et `curl`. Le résumé GitHub Actions indique l'URL et l'étape suivante vérifie les deux
+réponses et un épinglage. Le compte de déploiement doit avoir accès à Cloud Functions sur le
+projet Firebase. Les manches et le mur de cet aperçu sont conservés en mémoire.
+
 ## Se répartir le travail
 
 Chaque personne prend **une zone** (détail : AGENTS.md §4) et travaille sur sa branche :

@@ -1,0 +1,55 @@
+name: Othila Firebase Preview
+
+on:
+  push:
+    branches: [othila-firebase-preview]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: othila-firebase-preview
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+      VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:othila-firebase
+      - run: npm install --prefix .firebase/othila-functions --omit=dev
+      - name: Déployer la fonction d’aperçu
+        env:
+          FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_NUIT_SANS_FIN }}
+        run: |
+          umask 077
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/othila-firebase.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          printf '%s' "$FIREBASE_CREDENTIALS" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          npx firebase deploy --only functions:othila-preview --config firebase.othila.json --project "$VITE_FIREBASE_PROJECT_ID" --non-interactive
+          npx firebase hosting:channel:deploy othila-runtime --expires 14d --no-authorized-domains --config firebase.othila.json --project "$VITE_FIREBASE_PROJECT_ID" --non-interactive --json > "$RUNNER_TEMP/othila-channel.json"
+          url=$(jq -er '.result[] | .url' "$RUNNER_TEMP/othila-channel.json")
+          printf 'OTHILA_URL=%s\n' "$url" >> "$GITHUB_ENV"
+          printf 'Aperçu Othila %s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Tester curl et la navigation web déployés
+        run: |
+          curl -fsSL --max-time 10 -D "$RUNNER_TEMP/othila-headers" "$OTHILA_URL/" -o "$RUNNER_TEMP/othila-terminal"
+          grep -qi '^content-type: text/plain; charset=utf-8' "$RUNNER_TEMP/othila-headers"
+          grep -q 'Le Casino des Inventions' "$RUNNER_TEMP/othila-terminal"
+          curl -fsSL --max-time 10 -H 'Accept: text/html' "$OTHILA_URL/" -o "$RUNNER_TEMP/othila-web"
+          grep -qi '<!doctype html>' "$RUNNER_TEMP/othila-web"
+          curl -fsSL --max-time 10 -d 'id=webb' "$OTHILA_URL/souvenirs" -o /dev/null
+          curl -fsSL --max-time 10 "$OTHILA_URL/souvenirs" -o "$RUNNER_TEMP/othila-wall"
+          grep -q 'James Webb' "$RUNNER_TEMP/othila-wall"
