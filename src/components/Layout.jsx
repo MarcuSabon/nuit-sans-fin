@@ -1,11 +1,13 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { useTraduction } from '../i18n/useTraduction'
+import ErreurBoundary from './ErreurBoundary'
 
 const liens = [{ to: '/', cle: 'layout.lienCasino' }]
 
 export default function Layout() {
   const { t, langue, basculerLangue } = useTraduction()
   const autreLangue = langue === 'fr' ? 'en' : 'fr'
+  const { pathname } = useLocation()
 
   return (
     <div className="layout">
@@ -41,11 +43,26 @@ export default function Layout() {
         </div>
       </header>
       <main id="main" className="site-main">
-        <Outlet />
+        {/* Une page qui plante (ou dont le code manque hors ligne) n'emporte pas tout le site. */}
+        <ErreurBoundary key={pathname} repli={<RepliPage />}>
+          <Outlet />
+        </ErreurBoundary>
       </main>
       <footer className="site-footer">
         <p>{t('layout.pied')}</p>
       </footer>
     </div>
+  )
+}
+
+function RepliPage() {
+  const { t } = useTraduction()
+  return (
+    <section className="container repli-erreur" role="alert">
+      <p>{t('erreur.page')}</p>
+      <button className="btn" onClick={() => window.location.reload()}>
+        {t('erreur.recharger')}
+      </button>
+    </section>
   )
 }

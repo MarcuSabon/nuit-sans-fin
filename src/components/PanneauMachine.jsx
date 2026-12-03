@@ -1,6 +1,7 @@
 // Panneau de jeu accessible : <dialog> natif (focus piégé, Échap pour fermer, fond inerte).
 import { Suspense, useEffect, useRef } from 'react'
 import { useContenus } from '../i18n/contenus'
+import ErreurBoundary from './ErreurBoundary'
 import Traduit from '../i18n/Traduit'
 import { useTraduction } from '../i18n/useTraduction'
 
@@ -55,12 +56,27 @@ export default function PanneauMachine({ machine, ouvert, onFermer }) {
           <p className="panneau-probas">
             <strong>{t('panneau.probabilites')}</strong> <Traduit valeur={tm.probabilites} />
           </p>
-          <Suspense fallback={<p>{t('panneau.chargement')}</p>}>
-            {/* key : un jeu neuf à chaque machine */}
-            <Jeu key={machine.id} fermer={() => dialogue.current?.close()} />
-          </Suspense>
+          {/* key : un jeu neuf à chaque machine. Si son code ne se charge pas (hors ligne,
+              jamais ouvert), un message clair remplace le jeu : le reste du casino continue. */}
+          <ErreurBoundary key={machine.id} repli={<RepliJeu />}>
+            <Suspense fallback={<p>{t('panneau.chargement')}</p>}>
+              <Jeu fermer={() => dialogue.current?.close()} />
+            </Suspense>
+          </ErreurBoundary>
         </>
       )}
     </dialog>
+  )
+}
+
+function RepliJeu() {
+  const { t } = useTraduction()
+  return (
+    <div className="repli-erreur" role="alert">
+      <p>
+        <strong>{t('panneau.erreur')}</strong>
+      </p>
+      <p className="hint">{t('panneau.erreurAide')}</p>
+    </div>
   )
 }
