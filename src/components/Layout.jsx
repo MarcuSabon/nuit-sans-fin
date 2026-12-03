@@ -1,17 +1,20 @@
 import { lazy, Suspense, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { useTraduction } from '../i18n/useTraduction'
 import AnnonceTraversee from '../traversee/AnnonceTraversee'
 import BandeauTraversee from '../traversee/BandeauTraversee'
 import MoteurTraversee from '../traversee/MoteurTraversee'
 import { TEXTES_TRAVERSEE } from '../traversee/textes'
 import ErreurBoundary from './ErreurBoundary'
-import { ID_LISTE_MACHINES } from './ListeMachines'
 
 // Le tableau de bord de la traversée n'est téléchargé qu'à la première ouverture.
 const RegieTraversee = lazy(() => import('../traversee/RegieTraversee'))
 
-const liens = [{ to: '/', cle: 'layout.lienCasino' }]
+const liens = [
+  { to: '/', cle: 'layout.lienCasino' },
+  { to: '/inventions', cle: 'layout.lienCatalogue' },
+  { to: '/souvenirs', cle: 'layout.lienSouvenirs' },
+]
 
 export default function Layout() {
   const { t, langue, basculerLangue } = useTraduction(TEXTES_TRAVERSEE)
@@ -25,7 +28,7 @@ export default function Layout() {
     setRegieOuverte(true)
   }
 
-  // Un lien suivi depuis le tableau de bord (ex. « Jouer en famille ») le referme.
+  // Un lien suivi depuis le tableau de bord le referme.
   const [adresse, setAdresse] = useState(pathname + search)
   if (adresse !== pathname + search) {
     setAdresse(pathname + search)
@@ -34,14 +37,6 @@ export default function Layout() {
 
   return (
     <div className="layout">
-      {/* Sur le casino, le premier Tab mène à la liste des machines (jouer sans viser en 3D).
-          Lien du routeur (pas d'ancre native) : le navigateur ne retire pas le focus que la page
-          donne à la liste. */}
-      {pathname === '/' && (
-        <Link className="skip-link" to={{ hash: ID_LISTE_MACHINES }} replace>
-          {t('liste.aller')}
-        </Link>
-      )}
       <a className="skip-link" href="#main">
         {t('layout.allerContenu')}
       </a>

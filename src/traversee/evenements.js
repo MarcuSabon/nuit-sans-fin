@@ -3,7 +3,6 @@
 //
 // effets : { langue: 'fr'|'en', tunnel: bool, reseau: 'normal'|'faible'|'coupe', remous: true }
 // bilingue : la carte affiche les deux langues (changement de langue).
-// action : 'famille' → la carte propose « Jouer en famille » / « Plus tard ».
 
 export const EVENEMENTS = {
   embarquement: {
@@ -83,12 +82,12 @@ export const EVENEMENTS = {
     fr: {
       titre: 'Plus de réseau',
       texte:
-        'Sous la mer, internet est coupé. Pas de panique : le casino, tes jetons et les jeux en famille marchent sans réseau. Tes cartes postales attendront la sortie.',
+        'Sous la mer, internet est coupé. Pas de panique : le casino, tes jetons et les jeux marchent sans réseau.',
     },
     en: {
       titre: 'No more network',
       texte:
-        'Under the sea, the internet is cut off. Don’t worry: the casino, your tokens and the family games work offline. Your postcards will wait until we come out.',
+        'Under the sea, the internet is cut off. Don’t worry: the casino, your tokens and the games work offline.',
     },
   },
   'reseau-faible': {
@@ -96,13 +95,11 @@ export const EVENEMENTS = {
     effets: { reseau: 'faible' },
     fr: {
       titre: 'Réseau faible',
-      texte:
-        'Internet est très lent. Le casino marche quand même : seules les cartes postales mettent plus de temps à partir.',
+      texte: 'Internet est très lent. Le casino marche quand même, sans attendre le réseau.',
     },
     en: {
       titre: 'Weak network',
-      texte:
-        'The internet is very slow. The casino still works: only postcards take longer to send.',
+      texte: 'The internet is very slow. The casino still works without waiting for the network.',
     },
   },
   remous: {
@@ -115,21 +112,6 @@ export const EVENEMENTS = {
     en: {
       titre: 'A little bumpy',
       texte: 'The train shakes a little, and so does the screen. Nothing is lost: keep playing.',
-    },
-  },
-  'pause-famille': {
-    symbole: '🎲',
-    effets: {},
-    action: 'famille',
-    fr: {
-      titre: 'Pause en famille',
-      texte:
-        'C’est le moment de jouer ensemble : un jeu à deux équipes, une chasse au trésor dans la navette ou une carte postale. Tout marche sans réseau.',
-    },
-    en: {
-      titre: 'Family break',
-      texte:
-        'Time to play together: a two-team game, a treasure hunt in the shuttle or a postcard. Everything works offline.',
     },
   },
   'frontiere-uk': {
@@ -180,11 +162,11 @@ export const EVENEMENTS = {
     effets: { reseau: 'normal' },
     fr: {
       titre: 'Réseau retrouvé',
-      texte: 'Internet est revenu : les cartes postales en attente partent toutes seules.',
+      texte: 'Internet est revenu : tout le casino est de nouveau en ligne.',
     },
     en: {
       titre: 'Network is back',
-      texte: 'The internet is back: postcards waiting to be sent go off on their own.',
+      texte: 'The internet is back: the whole casino is online again.',
     },
   },
   'arrivee-uk': {
@@ -224,7 +206,6 @@ export const EVENEMENTS_MANUELS = [
   'sortie-tunnel',
   'controle-uk',
   'retour-fr',
-  'pause-famille',
   'coupure',
   'reseau-faible',
   'reseau-retrouve',

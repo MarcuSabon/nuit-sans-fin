@@ -30,14 +30,6 @@ export const MACHINES_EN = {
     mecanique: 'Wheel of fortune',
     probabilites: 'to be shown: the size of each slice depends on your interests.',
   },
-  navette: {
-    nom: 'The Channel Shuttle',
-    accroche:
-      'A family break, even without a network: a bilingual team game, a treasure hunt on board and a postcard to send.',
-    mecanique: 'Family game',
-    probabilites:
-      'no luck involved: 1 token per correct answer, +3 at the breakthrough, +4 for the first completed hunt.',
-  },
 }
 
 export const CATEGORIES_EN = {
