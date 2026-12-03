@@ -24,8 +24,11 @@ const fr = {
 
   // Casino
   'casino.ouverture': 'Ouverture du casino…',
-  'casino.sans3D':
-    "Ce navigateur n'arrive pas à afficher la 3D. Essaie avec un navigateur récent (Firefox, Chrome, Edge, Safari).",
+  'casino.sansWebgl':
+    "La salle 3D n'est pas disponible sur cet appareil : choisis une machine ci-dessous.",
+  'casino.echec3D':
+    "La salle 3D n'a pas pu se charger (connexion coupée ?) : choisis une machine ci-dessous.",
+  'casino.reessayer3D': 'Réessayer la 3D',
   'casino.jouer': 'Jouer',
   'casino.toucheClic': 'clic',
   'casino.menuTouches': 'menu et touches',
@@ -43,6 +46,11 @@ const fr = {
   'menu.accroupir': "S'accroupir (maintenir)",
   'menu.jouer': 'Jouer à la machine visée',
   'menu.ouvrir': 'Ouvrir ce menu',
+
+  // Liste des machines (menu Échap, vue sans 3D, lien d'évitement)
+  'liste.titre': 'Machines du musée',
+  'liste.dejaJouee': 'Déjà jouée',
+  'liste.aller': 'Aller à la liste des machines',
   'touche.souris': 'Souris',
   'touche.maj': 'Maj',
   'touche.espace': 'Espace',
@@ -104,8 +112,9 @@ const en = {
   'barre.aleatoire': 'Place your bets',
 
   'casino.ouverture': 'Opening the casino…',
-  'casino.sans3D':
-    'This browser cannot display 3D. Try a recent browser (Firefox, Chrome, Edge, Safari).',
+  'casino.sansWebgl': 'The 3D room is not available on this device: choose a machine below.',
+  'casino.echec3D': 'The 3D room could not load (connection lost?): choose a machine below.',
+  'casino.reessayer3D': 'Retry 3D',
   'casino.jouer': 'Play',
   'casino.toucheClic': 'click',
   'casino.menuTouches': 'menu and keys',
@@ -122,6 +131,10 @@ const en = {
   'menu.accroupir': 'Crouch (hold)',
   'menu.jouer': 'Play the machine you are facing',
   'menu.ouvrir': 'Open this menu',
+
+  'liste.titre': 'Museum machines',
+  'liste.dejaJouee': 'Already played',
+  'liste.aller': 'Go to the machine list',
   'touche.souris': 'Mouse',
   'touche.maj': 'Shift',
   'touche.espace': 'Space',

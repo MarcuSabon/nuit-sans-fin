@@ -318,15 +318,15 @@ select {
 .casino-menu {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex; /* + margin: auto du panneau : centré, mais jamais coupé en haut s'il défile */
   padding: var(--space-3);
   overflow: auto;
   background: rgb(0 0 0 / 0.55);
 }
 
 .casino-menu-panneau {
-  width: min(30rem, 100%);
+  width: min(40rem, 100%);
+  margin: auto;
   padding: var(--space-4);
   border-radius: var(--radius);
   border: 2px solid var(--color-primary);
@@ -378,6 +378,94 @@ select {
   color: inherit;
   background: transparent;
   border-color: currentColor;
+}
+
+/* ---------- Liste des machines (menu Échap, vue sans 3D) ---------- */
+.liste-machines ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liste-machines-titre {
+  margin: 0 0 var(--space-2);
+  font-size: 1.1rem;
+}
+
+.carte-machine {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  width: 100%;
+  height: 100%;
+  min-height: 2.75rem; /* cible tactile ≥ 44 px */
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  text-align: left;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.carte-machine:hover,
+.carte-machine:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.carte-machine-mecanique {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.carte-machine-nom {
+  font-weight: 700;
+}
+
+.carte-machine-accroche {
+  font-size: 0.9rem;
+}
+
+/* « Déjà jouée » : coche + texte, jamais la couleur seule */
+.carte-machine-jouee {
+  justify-self: start;
+  padding: 0 var(--space-2);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+/* Sans 3D : la liste remplace la salle */
+.casino-sans3d {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3);
+}
+
+.casino-sans3d-cause {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border-left: 4px solid var(--casino-or);
+  border-radius: var(--radius);
+}
+
+.casino-sans3d-cause p {
+  flex: 1 1 18rem;
+  margin: 0;
 }
 
 /* ---------- Panneau de jeu ---------- */
@@ -818,7 +906,95 @@ a.btn {
   cursor: not-allowed;
 }
 
+/* Ligne compacte du bandeau : seulement sur téléphone. Sur grand écran, les détails
+   se placent comme avant (display: contents). */
+.bandeau-compact {
+  display: none;
+}
+
+.bandeau-details {
+  display: contents;
+}
+
 @media (max-width: 40rem) {
+  .bandeau-traversee {
+    row-gap: var(--space-1);
+  }
+
+  .bandeau-compact {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .bandeau-compact-infos {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .bandeau-compact .pastille-reseau,
+  .bandeau-minutes {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .bandeau-minutes {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 700;
+  }
+
+  .bandeau-compact .bandeau-simule {
+    display: none; /* « (simulé) » reste dans les détails */
+  }
+
+  .bandeau-deplier {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  /* Replié : seule la ligne compacte (et l'annonce réservée aux lecteurs d'écran) reste. */
+  .bandeau-traversee:not(.bandeau-deplie) {
+    row-gap: 0;
+  }
+
+  .bandeau-traversee:not(.bandeau-deplie) .bandeau-trajet,
+  .bandeau-traversee:not(.bandeau-deplie) .bandeau-actions,
+  .bandeau-traversee:not(.bandeau-deplie) .bandeau-reseau > :not([role='status']) {
+    display: none;
+  }
+
+  /* Déplié : les détails prennent le relais de la ligne compacte (rien n'est lu deux fois). */
+  .bandeau-deplie .bandeau-compact-infos {
+    display: none;
+  }
+
+  /* En-tête et barre resserrés : la salle reste visible sans faire défiler. */
+  .site-header {
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .barre-casino {
+    gap: var(--space-1) var(--space-3);
+  }
+
+  /* La salle 3D garde au moins 55 % de la hauteur de l'écran. */
+  .casino-scene {
+    min-height: 55vh;
+    min-height: 55dvh;
+  }
+
+  .casino-scene-sans3d {
+    min-height: 0;
+  }
+
   .regie-traversee {
     padding: var(--space-3);
   }
