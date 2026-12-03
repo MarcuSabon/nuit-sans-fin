@@ -1,9 +1,14 @@
 // Panneau de jeu accessible : <dialog> natif (focus piégé, Échap pour fermer, fond inerte).
 import { Suspense, useEffect, useRef } from 'react'
+import { useContenus } from '../i18n/contenus'
+import Traduit from '../i18n/Traduit'
+import { useTraduction } from '../i18n/useTraduction'
 
 export default function PanneauMachine({ machine, ouvert, onFermer }) {
   const dialogue = useRef(null)
   const focusAvant = useRef(null)
+  const { t } = useTraduction()
+  const { machine: traduire } = useContenus()
 
   useEffect(() => {
     const d = dialogue.current
@@ -23,6 +28,7 @@ export default function PanneauMachine({ machine, ouvert, onFermer }) {
   }
 
   const Jeu = machine?.Jeu
+  const tm = machine ? traduire(machine) : null
 
   return (
     <dialog
@@ -35,21 +41,21 @@ export default function PanneauMachine({ machine, ouvert, onFermer }) {
         <>
           <header className="panneau-entete">
             <div>
-              <p className="panneau-mecanique">{machine.mecanique}</p>
-              <h2 id="panneau-titre">{machine.nom}</h2>
+              <Traduit as="p" valeur={tm.mecanique} className="panneau-mecanique" />
+              <Traduit as="h2" valeur={tm.nom} id="panneau-titre" />
             </div>
             <button
               className="btn btn-secondary btn-small"
               onClick={() => dialogue.current?.close()}
             >
-              Fermer <span aria-hidden="true">✕</span>
+              {t('panneau.fermer')} <span aria-hidden="true">✕</span>
             </button>
           </header>
-          <p>{machine.accroche}</p>
+          <Traduit as="p" valeur={tm.accroche} />
           <p className="panneau-probas">
-            <strong>Probabilités :</strong> {machine.probabilites}
+            <strong>{t('panneau.probabilites')}</strong> <Traduit valeur={tm.probabilites} />
           </p>
-          <Suspense fallback={<p>Chargement du jeu…</p>}>
+          <Suspense fallback={<p>{t('panneau.chargement')}</p>}>
             {/* key : un jeu neuf à chaque machine */}
             <Jeu key={machine.id} fermer={() => dialogue.current?.close()} />
           </Suspense>

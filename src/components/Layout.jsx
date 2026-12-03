@@ -1,34 +1,50 @@
 import { NavLink, Outlet } from 'react-router'
+import { useTraduction } from '../i18n/useTraduction'
 
-const links = [{ to: '/', label: 'Le casino' }]
+const liens = [{ to: '/', cle: 'layout.lienCasino' }]
 
 export default function Layout() {
+  const { t, langue, basculerLangue } = useTraduction()
+  const autreLangue = langue === 'fr' ? 'en' : 'fr'
+
   return (
     <div className="layout">
       <a className="skip-link" href="#main">
-        Aller au contenu
+        {t('layout.allerContenu')}
       </a>
       <header className="site-header">
         <NavLink to="/" className="brand">
-          <span aria-hidden="true">🎰</span> Casino des Inventions
+          <span aria-hidden="true">🎰</span> {t('layout.marque')}
         </NavLink>
-        <nav aria-label="Navigation principale">
+        <nav aria-label={t('layout.navigation')}>
           <ul>
-            {links.map((l) => (
+            {liens.map((l) => (
               <li key={l.to}>
                 <NavLink to={l.to} end>
-                  {l.label}
+                  {t(l.cle)}
                 </NavLink>
               </li>
             ))}
           </ul>
         </nav>
+        <div className="entete-outils" role="group" aria-label={t('layout.outils')}>
+          {/* Le libellé est écrit dans l'autre langue : il est lisible par celui qui la cherche. */}
+          <button
+            className="btn btn-secondary btn-small"
+            lang={autreLangue}
+            onClick={basculerLangue}
+            title={t('layout.langueAide')}
+          >
+            <span aria-hidden="true">{autreLangue === 'en' ? '🇬🇧' : '🇫🇷'}</span>{' '}
+            {t('layout.langue')}
+          </button>
+        </div>
       </header>
       <main id="main" className="site-main">
         <Outlet />
       </main>
       <footer className="site-footer">
-        <p>Nuit de l'Info 2026 — équipe à renommer</p>
+        <p>{t('layout.pied')}</p>
       </footer>
     </div>
   )

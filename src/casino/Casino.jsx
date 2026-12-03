@@ -3,6 +3,7 @@
 import { CameraControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { Suspense, useEffect, useRef, useState } from 'react'
+import { useContenus } from '../i18n/contenus'
 import { MACHINES } from './machines/registre'
 import Etiquette from './Etiquette'
 import Salle from './Salle'
@@ -40,7 +41,7 @@ function Camera({ focus, mouvementReduit }) {
   )
 }
 
-function MachineDansLaSalle({ machine, active, onSelection }) {
+function MachineDansLaSalle({ machine, nom, active, onSelection }) {
   const [survol, setSurvol] = useState(false)
   const { Modele } = machine
 
@@ -65,13 +66,15 @@ function MachineDansLaSalle({ machine, active, onSelection }) {
       <Suspense fallback={null}>
         <Modele actif={active} survol={survol} />
       </Suspense>
-      <Etiquette texte={machine.nom} position={[0, 2.95, 0]} />
+      <Etiquette texte={nom} position={[0, 2.95, 0]} />
     </group>
   )
 }
 
 export default function Casino({ focus, onSelection, mouvementReduit }) {
   const c = useCouleursCasino()
+  // Étiquettes dans la langue du visiteur (calculées hors du Canvas).
+  const { machine: traduire } = useContenus()
 
   // Ne jamais laisser un curseur « main » si la scène disparaît pendant un survol.
   useEffect(() => () => void (document.body.style.cursor = ''), [])
@@ -91,6 +94,7 @@ export default function Casino({ focus, onSelection, mouvementReduit }) {
           <MachineDansLaSalle
             key={m.id}
             machine={m}
+            nom={traduire(m).nom.texte}
             active={focus === m.id}
             onSelection={onSelection}
           />

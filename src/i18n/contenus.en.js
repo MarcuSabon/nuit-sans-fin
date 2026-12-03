@@ -1,0 +1,182 @@
+// Traductions anglaises des contenus (machines, inventions, catégories), indexées par id.
+// Rangées à part car le catalogue src/data/inventions.js est provisoire : une invention sans
+// traduction s'affiche en français (avec lang="fr"). Une invention ou une machine peut aussi
+// porter directement un champ optionnel `en: { nom, resume, … }`, prioritaire sur ce fichier.
+
+export const MACHINES_EN = {
+  jackpot: {
+    nom: 'The Jackpot of Eras',
+    accroche:
+      'Pull the lever: three inventions appear. Guess which one is the oldest to win tokens.',
+    mecanique: 'Slot machine',
+    probabilites:
+      'calculated live under the reels, based on your progress. No real money: tokens are earned by learning.',
+  },
+  roulette: {
+    nom: 'The Roulette of Time',
+    accroche: 'Bet on a century: the ball lands on an invention from that era, or not.',
+    mecanique: 'Roulette',
+    probabilites: 'shown before each bet (share of inventions from each century).',
+  },
+  cartes: {
+    nom: 'Earlier or later?',
+    accroche: 'An invention card is turned over: is the next one older or more recent?',
+    mecanique: 'Card game',
+    probabilites: 'shown before each bet (based on the remaining cards).',
+  },
+  roue: {
+    nom: 'The Wheel of Fortune',
+    accroche: 'The wheel picks a museum theme for you, adapted to what you already like.',
+    mecanique: 'Wheel of fortune',
+    probabilites: 'to be shown: the size of each slice depends on your interests.',
+  },
+  navette: {
+    nom: 'The Channel Shuttle',
+    accroche:
+      'A family break, even without a network: a bilingual team game, a treasure hunt on board and a postcard to send.',
+    mecanique: 'Family game',
+    probabilites:
+      'no luck involved: 1 token per correct answer, +3 at the breakthrough, +4 per completed hunt.',
+  },
+}
+
+export const CATEGORIES_EN = {
+  communication: 'Communication',
+  transport: 'Transport',
+  sante: 'Health',
+  energie: 'Energy',
+  informatique: 'Computing',
+  sciences: 'Science',
+  image: 'Image and sound',
+}
+
+export const INVENTIONS_EN = {
+  roue: {
+    nom: 'The wheel',
+    inventeur: 'Unknown',
+    lieu: 'Mesopotamia',
+    resume: 'Fitted to carts, it makes it possible to carry heavy loads over land.',
+  },
+  cuneiforme: {
+    nom: 'Cuneiform writing',
+    inventeur: 'Unknown',
+    lieu: 'Sumer (Mesopotamia)',
+    resume: 'Wedge-shaped signs pressed into clay: one of the very first writing systems.',
+  },
+  papier: {
+    nom: 'Paper',
+    lieu: 'China',
+    resume: 'This imperial court official perfected a way to make a light and cheap material.',
+  },
+  boussole: {
+    nom: 'The compass',
+    inventeur: 'Unknown (described by Shen Kuo)',
+    lieu: 'China',
+    resume: 'A magnetised needle always points the same way: it will guide sailors.',
+  },
+  imprimerie: {
+    nom: 'Movable-type printing',
+    lieu: 'Mainz',
+    resume: 'Reusable metal letters make it possible to print books in large numbers.',
+  },
+  lunette: {
+    nom: 'The telescope',
+    lieu: 'Middelburg (Netherlands)',
+    resume: 'Two lenses in a tube bring distant objects closer; Galileo will point it at the sky.',
+  },
+  pascaline: {
+    nom: 'The Pascaline',
+    resume: 'A geared machine that adds and subtracts: the ancestor of calculators.',
+  },
+  'horloge-balancier': {
+    nom: 'The pendulum clock',
+    lieu: 'The Hague',
+    resume: 'The pendulum regulates the movement: clocks finally become accurate.',
+  },
+  'machine-vapeur': {
+    nom: 'The steam engine',
+    inventeur: 'Thomas Newcomen, then James Watt',
+    lieu: 'England',
+    resume:
+      'Steam power drives pumps, then factories and trains: the Industrial Revolution begins.',
+  },
+  thermometre: {
+    nom: 'The mercury thermometer',
+    lieu: 'Dutch Republic (Netherlands)',
+    resume: 'It measures temperature reliably and gives its name to a temperature scale.',
+  },
+  montgolfiere: {
+    nom: 'The hot-air balloon',
+    inventeur: 'Joseph and Étienne de Montgolfier',
+    resume: 'A balloon filled with hot air: for the first time, humans rise into the sky.',
+  },
+  vaccin: {
+    nom: 'The vaccine',
+    lieu: 'England',
+    resume: 'It protects against smallpox by giving a similar, mild disease: cowpox.',
+  },
+  pile: {
+    nom: 'The electric battery',
+    lieu: 'Italy',
+    resume: 'A stack of metal discs produces, for the first time, a continuous electric current.',
+  },
+  stethoscope: {
+    nom: 'The stethoscope',
+    resume: 'A simple tube to listen to the heart and lungs: doctors learn to “auscultate”.',
+  },
+  photographie: {
+    nom: 'Photography',
+    resume: 'For the first time, light fixes a lasting image, after hours of exposure.',
+  },
+  braille: {
+    nom: 'Braille',
+    resume: 'Raised dots allow blind people to read and write.',
+  },
+  telephone: {
+    nom: 'The telephone',
+    lieu: 'Boston (United States)',
+    resume: 'The human voice travels along an electric wire, miles away.',
+  },
+  phonographe: {
+    nom: 'The phonograph',
+    lieu: 'Menlo Park (United States)',
+    resume: 'For the first time, a sound is recorded and played back.',
+  },
+  ampoule: {
+    nom: 'The incandescent light bulb',
+    inventeur: 'Thomas Edison (and Joseph Swan)',
+    lieu: 'Menlo Park (United States)',
+    resume: 'A filament heated by electricity lights homes and streets for hours.',
+  },
+  cinematographe: {
+    nom: 'The cinematograph',
+    inventeur: 'Auguste and Louis Lumière',
+    resume: 'It films and projects moving pictures for an audience: cinema is born.',
+  },
+  avion: {
+    nom: 'The aeroplane',
+    inventeur: 'Wilbur and Orville Wright',
+    lieu: 'Kitty Hawk (United States)',
+    resume: 'The first powered, controlled flight: twelve seconds that open the sky to travellers.',
+  },
+  penicilline: {
+    nom: 'Penicillin',
+    lieu: 'London',
+    resume: 'A mould that kills bacteria: the first antibiotic will save millions of lives.',
+  },
+  transistor: {
+    nom: 'The transistor',
+    inventeur: 'John Bardeen, Walter Brattain and William Shockley',
+    lieu: 'Bell Labs (United States)',
+    resume: 'This tiny electronic switch is the building block of every computer.',
+  },
+  'carte-puce': {
+    nom: 'The smart card',
+    resume: 'An electronic chip on a card: it will be used in bank cards and French health cards.',
+  },
+  web: {
+    nom: 'The World Wide Web',
+    lieu: 'CERN (Geneva)',
+    resume: 'Pages joined by links and readable anywhere: the Web opens the Internet to everyone.',
+  },
+}

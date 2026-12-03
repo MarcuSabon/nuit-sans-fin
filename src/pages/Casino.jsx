@@ -8,6 +8,7 @@ import PanneauMachine from '../components/PanneauMachine'
 import { MACHINES } from '../casino/machines/registre'
 import { useModeAffichage } from '../hooks/useModeAffichage'
 import { usePrefereMoinsDeMouvement } from '../hooks/usePrefereMoinsDeMouvement'
+import { useTraduction } from '../i18n/useTraduction'
 
 // La 3D (three.js) n'est téléchargée que si on l'affiche.
 const Casino3D = lazy(() => import('../casino/Casino'))
@@ -15,6 +16,7 @@ const Casino3D = lazy(() => import('../casino/Casino'))
 export default function Casino() {
   const { mode, basculer, forcer2D, webgl } = useModeAffichage()
   const mouvementReduit = usePrefereMoinsDeMouvement()
+  const { t } = useTraduction()
   const [focus, setFocus] = useState(null) // machine regardée par la caméra
   const [ouvert, setOuvert] = useState(false) // panneau de jeu ouvert
 
@@ -43,17 +45,12 @@ export default function Casino() {
       <div className="casino-scene">
         {mode === '3d' && (
           <ErreurBoundary onErreur={forcer2D}>
-            <Suspense fallback={<p className="casino-chargement">Ouverture du casino…</p>}>
+            <Suspense fallback={<p className="casino-chargement">{t('casino.ouverture')}</p>}>
               <Casino3D focus={focus} onSelection={choisir} mouvementReduit={mouvementReduit} />
             </Suspense>
           </ErreurBoundary>
         )}
-        {mode === '2d' && (
-          <p className="casino-intro">
-            Chaque machine est une salle du musée des inventions : joue pour découvrir, apprends
-            pour gagner des jetons. Aucun argent réel.
-          </p>
-        )}
+        {mode === '2d' && <p className="casino-intro">{t('casino.intro')}</p>}
         <ListeMachines
           machines={MACHINES}
           focus={focus}

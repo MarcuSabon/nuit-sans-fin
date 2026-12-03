@@ -1,0 +1,132 @@
+// Textes de l'interface en français et en anglais. Une valeur peut être une chaîne avec des
+// {variables} ou une fonction (pluriels…). Les textes de la traversée sont dans
+// src/traversee/evenements.js ; ceux d'une machine peuvent rester dans son dossier.
+
+const fr = {
+  // Mise en page
+  'layout.allerContenu': 'Aller au contenu',
+  'layout.marque': 'Casino des Inventions',
+  'layout.navigation': 'Navigation principale',
+  'layout.lienCasino': 'Le casino',
+  'layout.pied': "Nuit de l'Info 2026 — équipe à renommer",
+  'layout.langue': 'English',
+  'layout.langueAide': 'Switch to English',
+  'layout.outils': 'Langue et traversée',
+  'erreur.page':
+    "Cette page n'a pas pu s'afficher. Le reste du site reste disponible : essaie de recharger la page.",
+  'erreur.recharger': 'Recharger la page',
+  chargement: 'Chargement…',
+
+  // Barre du casino
+  'barre.titre': 'Le Casino des Inventions',
+  'barre.motJetons': ({ n }) => `jeton${n > 1 ? 's' : ''}`,
+  'barre.decouvertes': ({ n, total }) => `${n} / ${total} inventions découvertes`,
+  'barre.vueEnsemble': "Vue d'ensemble",
+  'barre.aleatoire': 'Faites vos jeux',
+  'barre.vers2D': 'Passer en vue 2D',
+  'barre.vers3D': 'Passer en vue 3D',
+  'barre.sans3D': 'Vue 3D indisponible sur cet appareil',
+
+  // Casino
+  'casino.ouverture': 'Ouverture du casino…',
+  'casino.intro':
+    'Chaque machine est une salle du musée des inventions : joue pour découvrir, apprends pour gagner des jetons. Aucun argent réel.',
+  'liste.titre': 'Les machines du musée',
+
+  // Panneau de jeu
+  'panneau.fermer': 'Fermer',
+  'panneau.probabilites': 'Probabilités :',
+  'panneau.chargement': 'Chargement du jeu…',
+  'panneau.erreur': "Ce jeu n'a pas pu se charger, les autres machines restent disponibles.",
+  'panneau.erreurAide':
+    'Sans réseau, un jeu jamais ouvert peut manquer : « Préparer le voyage » les garde tous sur cet appareil.',
+
+  'construction.titre': 'Machine en construction.',
+  'construction.aide': 'Pour la construire : recette « Ajouter une machine » dans AGENTS.md.',
+
+  // 404
+  'notfound.titre': 'Rien ne va plus !',
+  'notfound.texte':
+    "La bille est tombée sur une case qui n'existe pas : cette page est introuvable.",
+  'notfound.retour': 'Retourner au casino',
+
+  // Jackpot
+  'jackpot.rouleaux': 'Rouleaux de la machine',
+  'jackpot.brelan': ({ categorie, gain }) =>
+    `JACKPOT ! Trois inventions « ${categorie} » : +${gain} jetons.`,
+  'jackpot.paire': ({ gain }) =>
+    `Paire de catégories : +${gain} jeton. À toi : laquelle est la plus ancienne ?`,
+  'jackpot.arret': 'Les rouleaux sont arrêtés. Laquelle de ces inventions est la plus ancienne ?',
+  'jackpot.bravo': ({ nom, gain }) => `Bravo ! ${nom} est la plus ancienne. +${gain} jetons.`,
+  'jackpot.rate': ({ nom, annee }) => `Raté : la plus ancienne était ${nom} (${annee}).`,
+  'jackpot.question': ({ gain }) => `Laquelle est la plus ancienne ? (+${gain} jetons si juste)`,
+  'jackpot.enSavoirPlus': 'En savoir plus',
+  'jackpot.enSavoirPlusSur': ({ nom }) => ` sur ${nom} (nouvel onglet)`,
+  'jackpot.levier': ({ mise }) => `Tirer le levier (${mise} jeton)`,
+  'jackpot.secours': ({ n }) => `Recevoir ${n} jetons gratuits`,
+  'jackpot.secoursMessage': ({ n }) => `La maison t'offre ${n} jetons pour continuer à apprendre.`,
+  'jackpot.chances': ({ paire, brelan }) =>
+    `Chances au prochain tirage : paire ${paire}, jackpot ${brelan}.`,
+}
+
+const en = {
+  'layout.allerContenu': 'Skip to content',
+  'layout.marque': 'Casino of Inventions',
+  'layout.navigation': 'Main navigation',
+  'layout.lienCasino': 'The casino',
+  'layout.pied': 'Nuit de l’Info 2026 — team to be named',
+  'layout.langue': 'Français',
+  'layout.langueAide': 'Passer en français',
+  'layout.outils': 'Language and crossing',
+  'erreur.page':
+    'This page could not be displayed. The rest of the site is still available: try reloading the page.',
+  'erreur.recharger': 'Reload the page',
+  chargement: 'Loading…',
+
+  'barre.titre': 'The Casino of Inventions',
+  'barre.motJetons': ({ n }) => `token${n === 1 ? '' : 's'}`,
+  'barre.decouvertes': ({ n, total }) => `${n} / ${total} inventions discovered`,
+  'barre.vueEnsemble': 'Overview',
+  'barre.aleatoire': 'Place your bets',
+  'barre.vers2D': 'Switch to 2D view',
+  'barre.vers3D': 'Switch to 3D view',
+  'barre.sans3D': '3D view not available on this device',
+
+  'casino.ouverture': 'Opening the casino…',
+  'casino.intro':
+    'Each machine is a room of the museum of inventions: play to discover, learn to win tokens. No real money.',
+  'liste.titre': 'The museum’s machines',
+
+  'panneau.fermer': 'Close',
+  'panneau.probabilites': 'Odds:',
+  'panneau.chargement': 'Loading the game…',
+  'panneau.erreur': 'This game could not load, the other machines are still available.',
+  'panneau.erreurAide':
+    'Without a network, a game never opened before may be missing: “Prepare the trip” keeps them all on this device.',
+
+  'construction.titre': 'Machine under construction.',
+  'construction.aide': 'To build it: “Add a machine” recipe in AGENTS.md.',
+
+  'notfound.titre': 'Rien ne va plus! (No more bets!)',
+  'notfound.texte': 'The ball landed on a pocket that does not exist: this page cannot be found.',
+  'notfound.retour': 'Back to the casino',
+
+  'jackpot.rouleaux': 'Machine reels',
+  'jackpot.brelan': ({ categorie, gain }) =>
+    `JACKPOT! Three “${categorie}” inventions: +${gain} tokens.`,
+  'jackpot.paire': ({ gain }) =>
+    `Matching pair of categories: +${gain} token. Your turn: which one is the oldest?`,
+  'jackpot.arret': 'The reels have stopped. Which of these inventions is the oldest?',
+  'jackpot.bravo': ({ nom, gain }) => `Well done! ${nom} is the oldest. +${gain} tokens.`,
+  'jackpot.rate': ({ nom, annee }) => `Not quite: the oldest was ${nom} (${annee}).`,
+  'jackpot.question': ({ gain }) => `Which one is the oldest? (+${gain} tokens if right)`,
+  'jackpot.enSavoirPlus': 'Learn more',
+  'jackpot.enSavoirPlusSur': ({ nom }) => ` about ${nom} (new tab, in French)`,
+  'jackpot.levier': ({ mise }) => `Pull the lever (${mise} token)`,
+  'jackpot.secours': ({ n }) => `Get ${n} free tokens`,
+  'jackpot.secoursMessage': ({ n }) => `The house gives you ${n} tokens to keep learning.`,
+  'jackpot.chances': ({ paire, brelan }) =>
+    `Odds on the next spin: pair ${paire}, jackpot ${brelan}.`,
+}
+
+export const DICTIONNAIRE = { fr, en }
