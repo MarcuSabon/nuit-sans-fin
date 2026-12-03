@@ -3,11 +3,16 @@
 //  - Question « laquelle est la plus ancienne ? » : +2 si juste. Apprendre est rentable.
 //  - Les probabilités affichées sont exactes (énumération), et changent avec la progression.
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
-import { CATEGORIES, formaterAnnee, getInvention, INVENTIONS } from '../../../data/inventions'
+import { CATEGORIES, getInvention, INVENTIONS } from '../../../data/inventions'
 import { usePrefereMoinsDeMouvement } from '../../../hooks/usePrefereMoinsDeMouvement'
 import { useProgression } from '../../../hooks/useProgression'
+import { useMascotte } from '../../../hooks/useMascotte.js'
 import { expliquerSelection, poidsDeDecouverte, tirerInventions } from '../../../ia'
 import { probabilitesJackpot } from './probabilites'
+import { useContenus } from '../../../i18n/contenus'
+import Traduit from '../../../i18n/Traduit'
+import { useTraduction } from '../../../i18n/useTraduction'
+import FichesInventions from '../../../components/FichesInventions.jsx'
 
 const MISE = 1
 const GAIN_QUESTION = 2
@@ -16,19 +21,93 @@ const GAIN_BRELAN = 5
 const JETONS_SECOURS = 3
 const DUREE_ROULEAUX = 900
 
-const pourcent = (p) => `${(p * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`
+const pourcent = (p, langue) =>
+  `${(p * 100).toLocaleString(langue === 'en' ? 'en-GB' : 'fr-FR', { maximumFractionDigits: 1 })} %`
 
 export default function Jeu() {
   const { jetons, decouvertes, depenserJetons, gagnerJetons, enregistrer } = useProgression()
   const mouvementReduit = usePrefereMoinsDeMouvement()
+  const { t, langue } = useTraduction()
+  const { invention: traduire, categorie: nomCategorie } = useContenus()
+  const { controleur, contexte } = useMascotte()
+  const ouvertureId = contexte.ouvertureId
 
   // phase : 'pret' → 'rouleaux' (animation) → 'question' → 'resultat'
   const [phase, setPhase] = useState('pret')
   const [tirage, setTirage] = useState([])
   const [defilement, setDefilement] = useState([])
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState(null)
   const levier = useRef(null)
   const premiereReponse = useRef(null)
+  const secours = useRef(null)
+  const fiches = useRef(null)
+  const partie = useRef(null)
+  const reponseAcceptee = useRef(false)
+  const enCours = useRef(false)
+  const resultat = useRef(null)
+  const evenementEnAttente = useRef(null)
+  const episodeSecours = useRef(0)
+  const avaitBesoin = useRef(false)
+  const secoursCredite = useRef(false)
+  const rouleauxArretes = useRef(false)
+  const secoursDisponible = jetons < MISE && ['pret', 'resultat'].includes(phase)
+
+  useEffect(() => {
+    if (
+      !controleur.publierEtatJeu({
+        ouvertureId,
+        phase,
+        partieId: partie.current,
+        resultat: resultat.current,
+        secoursDisponible,
+      })
+    )
+      return
+    if (evenementEnAttente.current && phase === 'resultat') {
+      const evenement = evenementEnAttente.current
+      evenementEnAttente.current = null
+      // Un blocage est prioritaire au résultat lorsque les deux arrivent ensemble.
+      if (!secoursDisponible) controleur.signalerEvenement(evenement)
+    }
+    if (secoursDisponible && !avaitBesoin.current) {
+      episodeSecours.current++
+      controleur.signalerEvenement({
+        id: `secours:${ouvertureId}:${episodeSecours.current}`,
+        type: 'solde-insuffisant',
+        ouvertureId,
+        machineId: 'jackpot',
+      })
+    }
+    avaitBesoin.current = secoursDisponible
+  }, [controleur, ouvertureId, phase, secoursDisponible])
+
+  useEffect(() => {
+    const retirerSecours = controleur.enregistrerAction('atteindre-secours', (actuel) => {
+      if (
+        actuel.ouvertureId !== ouvertureId ||
+        !actuel.secoursDisponible ||
+        !secours.current?.isConnected
+      )
+        return false
+      secours.current.focus()
+      return true
+    })
+    const retirerFiches = controleur.enregistrerAction('relire-inventions', (actuel) => {
+      if (
+        actuel.ouvertureId !== ouvertureId ||
+        actuel.partieId !== partie.current ||
+        actuel.phase !== 'resultat' ||
+        !fiches.current?.isConnected
+      )
+        return false
+      fiches.current.focus()
+      return true
+    })
+    return () => {
+      retirerSecours()
+      retirerFiches()
+    }
+  }, [controleur, ouvertureId])
 
   // Accessibilité : le focus clavier suit le jeu (sinon il tombe hors du panneau quand le
   // bouton cliqué disparaît) — première réponse quand les rouleaux s'arrêtent, puis le levier.
@@ -40,30 +119,35 @@ export default function Jeu() {
   const probas = useMemo(() => probabilitesJackpot(poidsDeDecouverte(decouvertes)), [decouvertes])
 
   function arreterRouleaux(ids) {
+    if (rouleauxArretes.current) return
+    rouleauxArretes.current = true
     ids.forEach((id) => enregistrer(id, 'vu'))
     const categories = ids.map((id) => getInvention(id).categorie)
     const memes = Math.max(...categories.map((cat) => categories.filter((x) => x === cat).length))
     if (memes === 3) {
       gagnerJetons(GAIN_BRELAN)
-      setMessage(
-        `JACKPOT ! Trois inventions « ${CATEGORIES[categories[0]].nom} » : +${GAIN_BRELAN} jetons.`,
-      )
+      setMessage({ cle: 'jackpot.brelan', categorie: categories[0], gain: GAIN_BRELAN })
     } else if (memes === 2) {
       gagnerJetons(GAIN_PAIRE)
-      setMessage(
-        `Paire de catégories : +${GAIN_PAIRE} jeton. À toi : laquelle est la plus ancienne ?`,
-      )
+      setMessage({ cle: 'jackpot.paire', gain: GAIN_PAIRE })
     } else {
-      setMessage('Les rouleaux sont arrêtés. Laquelle de ces inventions est la plus ancienne ?')
+      setMessage({ cle: 'jackpot.arret' })
     }
     setPhase('question')
   }
 
   function lancer() {
+    if (enCours.current || !['pret', 'resultat'].includes(phase)) return
     if (!depenserJetons(MISE)) return
+    enCours.current = true
+    partie.current = crypto.randomUUID()
+    reponseAcceptee.current = false
+    resultat.current = null
+    secoursCredite.current = false
+    rouleauxArretes.current = false
     const ids = tirerInventions(3, decouvertes)
     setTirage(ids)
-    setMessage('')
+    setMessage(null)
     if (mouvementReduit) arreterRouleaux(ids)
     else setPhase('rouleaux')
   }
@@ -74,6 +158,10 @@ export default function Jeu() {
   // Animation des rouleaux (désactivée si le visiteur préfère moins de mouvement).
   useEffect(() => {
     if (phase !== 'rouleaux') return undefined
+    if (mouvementReduit) {
+      const arretImmediat = setTimeout(surArretRouleaux, 0)
+      return () => clearTimeout(arretImmediat)
+    }
     const hasard = () => INVENTIONS[Math.floor(Math.random() * INVENTIONS.length)].id
     const defiler = setInterval(() => setDefilement([hasard(), hasard(), hasard()]), 90)
     const arret = setTimeout(surArretRouleaux, DUREE_ROULEAUX)
@@ -81,32 +169,66 @@ export default function Jeu() {
       clearInterval(defiler)
       clearTimeout(arret)
     }
-  }, [phase])
+  }, [phase, mouvementReduit])
 
   function repondre(id) {
+    if (phase !== 'question' || reponseAcceptee.current || !tirage.includes(id)) return
+    reponseAcceptee.current = true
     const plusAncienne = Math.min(...tirage.map((t) => getInvention(t).annee))
     const choisie = getInvention(id)
     const juste = choisie.annee === plusAncienne
+    resultat.current = juste ? 'reussi' : 'rate'
+    evenementEnAttente.current = {
+      id: `reponse:${ouvertureId}:${partie.current}`,
+      type: 'reponse-validee',
+      ouvertureId,
+      machineId: 'jackpot',
+      partieId: partie.current,
+      resultat: resultat.current,
+      inventionsIds: [...tirage],
+      choixId: id,
+      bonneReponseId: juste ? id : tirage.find((t) => getInvention(t).annee === plusAncienne),
+    }
     tirage.forEach((t) => enregistrer(t, juste ? 'reussi' : 'rate'))
     if (juste) {
       gagnerJetons(GAIN_QUESTION)
-      setMessage(`Bravo ! ${choisie.nom} est la plus ancienne. +${GAIN_QUESTION} jetons.`)
+      setMessage({ cle: 'jackpot.bravo', id, gain: GAIN_QUESTION })
     } else {
       const bonne = tirage.map(getInvention).find((inv) => inv.annee === plusAncienne)
-      setMessage(
-        `Raté : la plus ancienne était ${bonne.nom} (${formaterAnnee(bonne.annee, bonne.environ)}).`,
-      )
+      setMessage({ cle: 'jackpot.rate', id: bonne.id })
     }
     setPhase('resultat')
+    enCours.current = false
+  }
+
+  function recevoirSecours() {
+    if (!secoursDisponible || secoursCredite.current) return
+    secoursCredite.current = true
+    gagnerJetons(JETONS_SECOURS)
+    setMessage({ cle: 'jackpot.secoursMessage', n: JETONS_SECOURS })
+    requestAnimationFrame(() => levier.current?.focus())
   }
 
   const affiches = phase === 'rouleaux' ? defilement : tirage
 
+  // Texte du message dans la langue courante (noms d'inventions et de catégories compris).
+  function texteMessage() {
+    if (!message) return ''
+    const { cle, id, categorie, ...vars } = message
+    if (id) {
+      const ti = traduire(getInvention(id))
+      Object.assign(vars, { nom: ti.nom.texte, annee: ti.annee })
+    }
+    if (categorie) vars.categorie = nomCategorie(categorie).texte
+    return t(cle, vars)
+  }
+
   return (
     <div className="jackpot">
-      <ol className="rouleaux" aria-label="Rouleaux de la machine" aria-busy={phase === 'rouleaux'}>
+      <ol className="rouleaux" aria-label={t('jackpot.rouleaux')} aria-busy={phase === 'rouleaux'}>
         {[0, 1, 2].map((i) => {
           const inv = affiches[i] ? getInvention(affiches[i]) : null
+          const ti = inv ? traduire(inv) : null
           return (
             <li key={i} className="rouleau">
               {inv ? (
@@ -114,11 +236,12 @@ export default function Jeu() {
                   <span className="rouleau-symbole" aria-hidden="true">
                     {CATEGORIES[inv.categorie].symbole}
                   </span>
-                  <span className="rouleau-nom">{inv.nom}</span>
-                  <span className="rouleau-detail">{CATEGORIES[inv.categorie].nom}</span>
-                  {phase === 'resultat' && (
-                    <span className="rouleau-annee">{formaterAnnee(inv.annee, inv.environ)}</span>
+                  <Traduit className="rouleau-nom" valeur={ti.nom} />
+                  <Traduit className="rouleau-detail" valeur={nomCategorie(inv.categorie)} />
+                  {inv.fiction && (
+                    <span className="souvenir-futur">Souvenir du futur — fiction</span>
                   )}
+                  {phase === 'resultat' && <span className="rouleau-annee">{ti.annee}</span>}
                 </>
               ) : (
                 <span className="rouleau-symbole" aria-hidden="true">
@@ -131,67 +254,48 @@ export default function Jeu() {
       </ol>
 
       <p role="status" className="jackpot-message">
-        {message}
+        {texteMessage()}
       </p>
 
       {phase === 'question' && (
         <fieldset className="quiz">
-          <legend>Laquelle est la plus ancienne ? (+{GAIN_QUESTION} jetons si juste)</legend>
+          <legend>{t('jackpot.question', { gain: GAIN_QUESTION })}</legend>
           {tirage.map((id, i) => (
             <button
               key={id}
               ref={i === 0 ? premiereReponse : undefined}
               className="btn btn-secondary"
               onClick={() => repondre(id)}
+              lang={traduire(getInvention(id)).nom.lang}
             >
-              {getInvention(id).nom}
+              {traduire(getInvention(id)).nom.texte}
             </button>
           ))}
         </fieldset>
       )}
 
-      {phase === 'resultat' && (
-        <ul className="fiches">
-          {tirage.map((id) => {
-            const inv = getInvention(id)
-            return (
-              <li key={id}>
-                <strong>{inv.nom}</strong> — {formaterAnnee(inv.annee, inv.environ)},{' '}
-                {inv.inventeur} ({inv.lieu}). {inv.resume}{' '}
-                <a href={inv.source} target="_blank" rel="noreferrer">
-                  En savoir plus
-                  <span className="visually-hidden"> sur {inv.nom} (nouvel onglet)</span>
-                </a>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+      {phase === 'resultat' && <FichesInventions ref={fiches} ids={tirage} />}
 
       {phase !== 'rouleaux' && phase !== 'question' && (
         <div className="row">
           {jetons >= MISE ? (
             <button ref={levier} className="btn" onClick={lancer}>
-              Tirer le levier ({MISE} jeton)
+              {t('jackpot.levier', { mise: MISE })}
             </button>
           ) : (
-            <button
-              ref={levier}
-              className="btn"
-              onClick={() => {
-                gagnerJetons(JETONS_SECOURS)
-                setMessage(`La maison t'offre ${JETONS_SECOURS} jetons pour continuer à apprendre.`)
-              }}
-            >
-              Recevoir {JETONS_SECOURS} jetons gratuits
+            <button ref={secours} className="btn" onClick={recevoirSecours}>
+              {t('jackpot.secours', { n: JETONS_SECOURS })}
             </button>
           )}
         </div>
       )}
 
       <p className="hint">
-        Chances au prochain tirage : paire {pourcent(probas.paire)}, jackpot{' '}
-        {pourcent(probas.brelan)}. {expliquerSelection()}
+        {t('jackpot.chances', {
+          paire: pourcent(probas.paire, langue),
+          brelan: pourcent(probas.brelan, langue),
+        })}{' '}
+        {expliquerSelection(langue)}
       </p>
     </div>
   )
