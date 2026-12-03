@@ -2,7 +2,7 @@
 // Le visiteur s'y promène à la première personne (voir Visiteur.jsx et deplacement.js).
 // Rendu « à la demande » : rien n'est recalculé tant que rien ne bouge (sobriété, batterie).
 import { Canvas } from '@react-three/fiber'
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense } from 'react'
 import { MACHINES } from './machines/registre'
 import { DEPART, HAUTEUR_YEUX } from './deplacement'
 import Etiquette from './Etiquette'
@@ -10,42 +10,21 @@ import Salle from './Salle'
 import Visiteur from './Visiteur'
 import { useCouleursCasino } from './useCouleursCasino'
 
-function MachineDansLaSalle({ machine, active, onSelection }) {
-  const [survol, setSurvol] = useState(false)
+// Une machine dans la salle. Elle s'illumine quand le visiteur la vise (survol) ou y joue (actif).
+function MachineDansLaSalle({ machine, actif, survol }) {
   const { Modele } = machine
-
   return (
-    <group
-      position={machine.position}
-      rotation-y={machine.rotation ?? 0}
-      onClick={(e) => {
-        e.stopPropagation()
-        if (e.delta > 6) return // c'était un glissé pour regarder, pas un clic
-        onSelection(machine.id)
-      }}
-      onPointerOver={(e) => {
-        e.stopPropagation()
-        setSurvol(true)
-        document.body.style.cursor = 'pointer'
-      }}
-      onPointerOut={() => {
-        setSurvol(false)
-        document.body.style.cursor = ''
-      }}
-    >
+    <group position={machine.position} rotation-y={machine.rotation ?? 0}>
       <Suspense fallback={null}>
-        <Modele actif={active} survol={survol} />
+        <Modele actif={actif} survol={survol} />
       </Suspense>
       <Etiquette texte={machine.nom} position={[0, 2.95, 0]} />
     </group>
   )
 }
 
-export default function Casino({ focus, onSelection, bloque, onProche }) {
+export default function Casino({ focus, regardee, bloque, onRegardee, onJouer, onImmersion }) {
   const c = useCouleursCasino()
-
-  // Ne jamais laisser un curseur « main » si la scène disparaît pendant un survol.
-  useEffect(() => () => void (document.body.style.cursor = ''), [])
 
   return (
     <div className="casino-canvas" aria-hidden="true">
@@ -53,7 +32,6 @@ export default function Casino({ focus, onSelection, bloque, onProche }) {
         frameloop="demand"
         dpr={[1, 2]}
         camera={{ position: [DEPART.x, HAUTEUR_YEUX, DEPART.z], fov: 70 }}
-        onPointerMissed={() => onSelection(null)}
       >
         <color attach="background" args={[c.fond]} />
         <fog attach="fog" args={[c.fond, 16, 34]} />
@@ -62,11 +40,17 @@ export default function Casino({ focus, onSelection, bloque, onProche }) {
           <MachineDansLaSalle
             key={m.id}
             machine={m}
-            active={focus === m.id}
-            onSelection={onSelection}
+            actif={focus === m.id}
+            survol={regardee === m.id}
           />
         ))}
-        <Visiteur focus={focus} bloque={bloque} onRegardee={onProche} />
+        <Visiteur
+          focus={focus}
+          bloque={bloque}
+          onRegardee={onRegardee}
+          onJouer={onJouer}
+          onImmersion={onImmersion}
+        />
       </Canvas>
     </div>
   )

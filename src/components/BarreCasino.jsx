@@ -1,8 +1,8 @@
 import { INVENTIONS } from '../data/inventions'
 import { useProgression } from '../hooks/useProgression'
 
-// Bandeau du casino : solde de jetons, progression, mode aléatoire, choix 2D / 3D.
-export default function BarreCasino({ mode, webgl, onBasculer, onAleatoire }) {
+// Bandeau du casino : solde de jetons, progression, mode aléatoire.
+export default function BarreCasino({ onAleatoire }) {
   const { jetons, decouvertes } = useProgression()
   const nbDecouvertes = Object.keys(decouvertes).length
 
@@ -19,13 +19,6 @@ export default function BarreCasino({ mode, webgl, onBasculer, onAleatoire }) {
         <button className="btn btn-small" onClick={onAleatoire}>
           <span aria-hidden="true">🎲</span> Faites vos jeux
         </button>
-        {webgl ? (
-          <button className="btn btn-secondary btn-small" onClick={onBasculer}>
-            {mode === '3d' ? 'Passer en vue 2D' : 'Passer en vue 3D'}
-          </button>
-        ) : (
-          <span className="hint">Vue 3D indisponible sur cet appareil</span>
-        )}
       </div>
     </div>
   )

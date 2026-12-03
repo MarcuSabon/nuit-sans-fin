@@ -26,20 +26,21 @@ son tour et raconte 2046.
 
 ## 3. Contrôles
 
-| Action            | Clavier AZERTY   | Autre                               |
-| ----------------- | ---------------- | ----------------------------------- |
-| Avancer / reculer | Z / S            | flèches haut / bas                  |
-| Tourner le regard | souris (glisser) | flèches gauche / droite, doigt      |
-| Pas de côté       | Q / D            |                                     |
-| Interagir         | E                | Entrée, ou clic sur la machine      |
-| Fermer un jeu     | Échap            | bouton « Fermer »                   |
-| Plan de la salle  | M                | la liste des machines (toujours là) |
+| Action            | Clavier AZERTY       | Autre                          |
+| ----------------- | -------------------- | ------------------------------ |
+| Avancer / reculer | Z / S                | flèches haut / bas             |
+| Tourner le regard | souris (sans clic)   | flèches gauche / droite, doigt |
+| Pas de côté       | Q / D                |                                |
+| Interagir         | clic (machine visée) | E, Entrée, bouton « Jouer »    |
+| Fermer un jeu     | Échap                | bouton « Fermer »              |
 
 - **QWERTY aussi** : on lit `event.code` (position de la touche) et non `event.key`, donc
   WASD fonctionne sans réglage.
-- **Souris et tactile** : glisser pour regarder ; clic (ou tap) sur une machine → on s'y
-  retrouve devant et le jeu s'ouvre.
-- **Sans clavier ni 3D** : la liste des machines et la vue 2D donnent accès à tout (règle d'or 2).
+- **Souris** : un premier clic sur la salle « entre » dans la visite (pointeur verrouillé) ; la
+  souris tourne alors le regard sans clic, et un clic joue à la machine visée. Échap libère la
+  souris. **Tactile** : glisser pour regarder.
+- **Pas de vue 2D ni de liste** (choix de l'équipe) : tout se fait dans la salle 3D. Sans
+  WebGL, un message invite à changer de navigateur.
 
 ## 4. La salle
 
@@ -86,30 +87,27 @@ Chaque jeu affiche ses vraies probabilités avant de jouer et n'a aucune limite 
 
 ## 7. Accessibilité (thème du défi)
 
-- Le déplacement n'est **jamais obligatoire** : la liste des machines permet d'ouvrir chaque jeu
-  directement, et un bouton « Aller à la machine » y téléporte le visiteur.
+- « Faites vos jeux » téléporte devant une machine au hasard et ouvre son jeu.
 - `prefers-reduced-motion` : aucun mouvement de caméra automatique ; on ne bouge que si on
   appuie sur une touche, sans inertie.
-- La bulle « E : jouer » est aussi annoncée en `aria-live` (« Machine Jackpot à portée »).
+- La bulle « Jouer » est aussi annoncée en `aria-live` (« Machine Jackpot à portée »).
 - Vitesse de marche réglable ; aucune action en temps limité.
 
 ## 8. Technique (pistes)
 
-- Clavier : `KeyboardControls` de drei, lu dans un `useFrame`.
+- Clavier et souris : écouteurs natifs (Pointer Lock pour la souris), lus dans un `useFrame`.
 - Le rendu reste à la demande : on appelle `invalidate()` tant qu'une touche est enfoncée ou que
   la caméra bouge, puis la scène s'arrête de calculer.
-- État du visiteur (position, machine proche) dans un petit hook, pour que la liste HTML et la
-  3D partagent la même « machine à portée ».
 - Aucune nouvelle dépendance nécessaire.
 
 ## 9. Étapes proposées
 
 1. ✅ **Marcher** : vue à la première personne, ZQSD, flèches et souris pour regarder, collisions.
-2. ✅ **Interagir** : détection de la machine proche, bulle « Jouer » (E, Entrée ou clic).
+2. ✅ **Interagir** : machine visée au viseur, bulle « Jouer » (clic, E ou Entrée).
 3. **Le Mur des souvenirs** : vitrine qui affiche les souvenirs débloqués.
 4. **Le croupier** : PNJ au centre, branché sur `src/ia/`.
 5. **Les zones par époque** et l'aile 2027–2046 à débloquer.
-6. **Finitions** : sons (coupés par défaut), clic pour se déplacer, tactile.
+6. **Finitions** : sons (coupés par défaut), déplacement au tactile.
 
 ## 10. Questions ouvertes (à préciser)
 

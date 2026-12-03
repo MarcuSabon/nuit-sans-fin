@@ -27,9 +27,6 @@ export default function Layout() {
       <main id="main" className="site-main">
         <Outlet />
       </main>
-      <footer className="site-footer">
-        <p>Nuit de l'Info 2026 — équipe à renommer</p>
-      </footer>
     </div>
   )
 }

@@ -1,97 +1,106 @@
-// Page principale : le musée est un casino. Vue 3D (si possible) ou vue 2D, au choix du visiteur.
-// La liste des machines est toujours présente : c'est elle qui rend le casino accessible.
+// Page principale : le musée est un casino en 3D, visité à la première personne.
+// On clique sur la scène pour « entrer » : la souris tourne alors le regard (verrouillage du
+// pointeur), ZQSD déplace, un clic ou E sur la machine visée ouvre son jeu.
 import { lazy, Suspense, useEffect, useState } from 'react'
 import BarreCasino from '../components/BarreCasino'
 import ErreurBoundary from '../components/ErreurBoundary'
-import ListeMachines from '../components/ListeMachines'
 import PanneauMachine from '../components/PanneauMachine'
 import { MACHINES } from '../casino/machines/registre'
-import { useModeAffichage } from '../hooks/useModeAffichage'
+import { webglDisponible } from '../lib/webgl'
 
-// La 3D (three.js) n'est téléchargée que si on l'affiche.
+// La 3D (three.js) est téléchargée à part, pour un premier affichage rapide.
 const Casino3D = lazy(() => import('../casino/Casino'))
 
 export default function Casino() {
-  const { mode, basculer, forcer2D, webgl } = useModeAffichage()
-  const [focus, setFocus] = useState(null) // machine choisie (l'avatar s'y rend)
+  const [webgl] = useState(webglDisponible)
+  const [erreur3D, setErreur3D] = useState(false)
+  const [focus, setFocus] = useState(null) // machine choisie (le visiteur s'y rend)
   const [ouvert, setOuvert] = useState(false) // panneau de jeu ouvert
-  const [proche, setProche] = useState(null) // machine regardée et à portée (vue 3D)
+  const [regardee, setRegardee] = useState(null) // machine visée et à portée
+  const [immerge, setImmerge] = useState(false) // souris verrouillée sur la scène
 
   const machine = MACHINES.find((m) => m.id === focus) ?? null
-  const machineProche = mode === '3d' ? (MACHINES.find((m) => m.id === proche) ?? null) : null
+  const machineRegardee = MACHINES.find((m) => m.id === regardee) ?? null
 
   function choisir(id) {
     setFocus(id)
     setOuvert(Boolean(id))
   }
 
-  // E (ou Entrée hors d'un bouton) : jouer à la machine regardée.
+  // E (ou Entrée hors d'un bouton) : jouer à la machine visée.
   useEffect(() => {
-    if (!machineProche || ouvert) return
+    if (!machineRegardee || ouvert) return
     function interagir(e) {
       const surLaPage = e.target === document.body
       if (e.repeat || !(e.code === 'KeyE' || (e.key === 'Enter' && surLaPage))) return
       if (!surLaPage && e.target.closest('input, textarea, select, [contenteditable]')) return
       e.preventDefault()
-      setFocus(machineProche.id)
-      setOuvert(true)
+      choisir(machineRegardee.id)
     }
     window.addEventListener('keydown', interagir)
     return () => window.removeEventListener('keydown', interagir)
-  }, [machineProche, ouvert])
+  }, [machineRegardee, ouvert])
 
   // Bonus casino : « Faites vos jeux » envoie vers une machine au hasard.
   function auHasard() {
     choisir(MACHINES[Math.floor(Math.random() * MACHINES.length)].id)
   }
 
+  const sans3D = !webgl || erreur3D
+
   return (
-    <div className={`casino casino-${mode}`}>
-      <BarreCasino mode={mode} webgl={webgl} onBasculer={basculer} onAleatoire={auHasard} />
+    <div className="casino">
+      <BarreCasino onAleatoire={auHasard} />
 
       <div className="casino-scene">
-        {mode === '3d' && (
-          <ErreurBoundary onErreur={forcer2D}>
+        {sans3D ? (
+          <p className="casino-chargement">
+            Ce navigateur n'arrive pas à afficher la 3D. Essaie avec un navigateur récent (Firefox,
+            Chrome, Edge, Safari).
+          </p>
+        ) : (
+          <ErreurBoundary onErreur={() => setErreur3D(true)}>
             <Suspense fallback={<p className="casino-chargement">Ouverture du casino…</p>}>
-              <Casino3D focus={focus} onSelection={choisir} bloque={ouvert} onProche={setProche} />
+              <Casino3D
+                focus={focus}
+                regardee={regardee}
+                bloque={ouvert}
+                onRegardee={setRegardee}
+                onJouer={choisir}
+                onImmersion={setImmerge}
+              />
             </Suspense>
           </ErreurBoundary>
         )}
-        {mode === '3d' && (
+
+        {!sans3D && (
           <>
+            <span className="casino-viseur" aria-hidden="true" />
             {/* Annoncée aux lecteurs d'écran : la 3D elle-même est aria-hidden. */}
             <div className="casino-bulle" aria-live="polite">
-              {machineProche && (
+              {machineRegardee && !ouvert && (
                 <>
-                  <span>{machineProche.nom}</span>
-                  <button className="btn btn-small" onClick={() => choisir(machineProche.id)}>
-                    Jouer <kbd>E</kbd>
+                  <span>{machineRegardee.nom}</span>
+                  <button className="btn btn-small" onClick={() => choisir(machineRegardee.id)}>
+                    Jouer <kbd>clic</kbd> <kbd>E</kbd>
                   </button>
                 </>
               )}
             </div>
-            <span className="casino-viseur" aria-hidden="true" />
-            <p className="casino-aide">
-              <kbd>Z</kbd>
-              <kbd>Q</kbd>
-              <kbd>S</kbd>
-              <kbd>D</kbd> : se déplacer · <kbd>←</kbd>
-              <kbd>→</kbd> ou glisser la souris : regarder · <kbd>Maj</kbd> : courir
-            </p>
+            {!immerge && !ouvert && (
+              <p className="casino-entrer">
+                <strong>Clique sur la salle pour entrer</strong>
+                <span>
+                  <kbd>Z</kbd>
+                  <kbd>Q</kbd>
+                  <kbd>S</kbd>
+                  <kbd>D</kbd> se déplacer · souris : regarder · <kbd>Maj</kbd> courir ·{' '}
+                  <kbd>Échap</kbd> libérer la souris
+                </span>
+              </p>
+            )}
           </>
         )}
-        {mode === '2d' && (
-          <p className="casino-intro">
-            Chaque machine est une salle du musée des inventions : joue pour découvrir, apprends
-            pour gagner des jetons. Aucun argent réel.
-          </p>
-        )}
-        <ListeMachines
-          machines={MACHINES}
-          focus={focus}
-          onChoisir={choisir}
-          variante={mode === '3d' ? 'laterale' : 'grille'}
-        />
       </div>
 
       <PanneauMachine machine={machine} ouvert={ouvert} onFermer={() => choisir(null)} />

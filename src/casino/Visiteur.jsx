@@ -1,8 +1,8 @@
 // Le visiteur, vu à la première personne : la caméra est ses yeux.
-// Clavier : ZQSD / flèches (voir deplacement.js). Souris ou doigt : glisser pour regarder.
+// Clavier : ZQSD / flèches (voir deplacement.js). Souris : regarder (pointeur verrouillé).
 // Rendu à la demande : on ne redemande une image que tant qu'une touche est enfoncée.
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import {
   corrigerPosition,
   DEPART,
@@ -55,49 +55,87 @@ function useTouchesEnfoncees(bloque) {
   return enfoncees
 }
 
-/** Glisser (souris ou doigt) sur la scène pour tourner le regard. */
-function useRegardALaSouris(etat) {
+/**
+ * Le regard suit la souris, sans clic : un premier clic sur la scène verrouille le pointeur
+ * (Pointer Lock, comme dans un jeu à la première personne) ; Échap le libère.
+ * Une fois verrouillé, un clic joue à la machine visée. Au doigt : glisser pour regarder.
+ */
+function useRegard(etat, { bloque, onClic, onImmersion }) {
   const { gl, invalidate } = useThree()
+  const clicVerrouille = useEffectEvent(onClic)
+  const immersion = useEffectEvent(onImmersion)
+
+  // Un jeu s'ouvre : on rend la souris au visiteur.
+  useEffect(() => {
+    if (bloque && document.pointerLockElement) document.exitPointerLock()
+  }, [bloque])
 
   useEffect(() => {
     const surface = gl.domElement
-    let precedent = null
+    const verrouille = () => document.pointerLockElement === surface
+    let doigt = null // dernière position du doigt pendant un glissé tactile
 
-    function appui(e) {
-      precedent = { x: e.clientX, y: e.clientY }
-    }
-    function glisse(e) {
-      if (!precedent) return
-      const e2 = etat.current
-      e2.cap -= (e.clientX - precedent.x) * SENSIBILITE_SOURIS
-      e2.inclinaison -= (e.clientY - precedent.y) * SENSIBILITE_SOURIS
-      e2.inclinaison = Math.max(-INCLINAISON_MAX, Math.min(INCLINAISON_MAX, e2.inclinaison))
-      precedent = { x: e.clientX, y: e.clientY }
+    function tourner(dx, dy) {
+      const e = etat.current
+      e.cap -= dx * SENSIBILITE_SOURIS
+      e.inclinaison -= dy * SENSIBILITE_SOURIS
+      e.inclinaison = Math.max(-INCLINAISON_MAX, Math.min(INCLINAISON_MAX, e.inclinaison))
       invalidate()
     }
-    const relache = () => (precedent = null)
 
-    surface.addEventListener('pointerdown', appui)
-    window.addEventListener('pointermove', glisse)
-    window.addEventListener('pointerup', relache)
-    window.addEventListener('pointercancel', relache)
+    function clic() {
+      if (verrouille()) return clicVerrouille()
+      // Peut échouer (navigateur qui refuse, ou Échap pressé il y a moins d'une seconde).
+      Promise.resolve(surface.requestPointerLock?.()).catch(() => {})
+    }
+    function souris(e) {
+      if (verrouille()) tourner(e.movementX, e.movementY)
+    }
+    function changementVerrou() {
+      immersion(verrouille())
+    }
+    function doigtPose(e) {
+      if (e.pointerType === 'touch') doigt = { x: e.clientX, y: e.clientY }
+    }
+    function doigtGlisse(e) {
+      if (e.pointerType !== 'touch' || !doigt) return
+      tourner(e.clientX - doigt.x, e.clientY - doigt.y)
+      doigt = { x: e.clientX, y: e.clientY }
+    }
+    const doigtLeve = () => (doigt = null)
+
+    surface.addEventListener('click', clic)
+    surface.addEventListener('pointerdown', doigtPose)
+    window.addEventListener('pointermove', doigtGlisse)
+    window.addEventListener('pointerup', doigtLeve)
+    window.addEventListener('pointercancel', doigtLeve)
+    document.addEventListener('mousemove', souris)
+    document.addEventListener('pointerlockchange', changementVerrou)
     return () => {
-      surface.removeEventListener('pointerdown', appui)
-      window.removeEventListener('pointermove', glisse)
-      window.removeEventListener('pointerup', relache)
-      window.removeEventListener('pointercancel', relache)
+      surface.removeEventListener('click', clic)
+      surface.removeEventListener('pointerdown', doigtPose)
+      window.removeEventListener('pointermove', doigtGlisse)
+      window.removeEventListener('pointerup', doigtLeve)
+      window.removeEventListener('pointercancel', doigtLeve)
+      document.removeEventListener('mousemove', souris)
+      document.removeEventListener('pointerlockchange', changementVerrou)
+      if (verrouille()) document.exitPointerLock()
     }
   }, [gl, invalidate, etat])
 }
 
-export default function Visiteur({ focus, bloque, onRegardee }) {
+export default function Visiteur({ focus, bloque, onRegardee, onJouer, onImmersion }) {
   const invalidate = useThree((s) => s.invalidate)
   const enfoncees = useTouchesEnfoncees(bloque)
   const etat = useRef({ ...DEPART })
   const regardee = useRef(undefined)
-  useRegardALaSouris(etat)
+  useRegard(etat, {
+    bloque,
+    onClic: () => regardee.current && onJouer(regardee.current),
+    onImmersion,
+  })
 
-  // Machine choisie dans la liste (ou cliquée) : le visiteur s'y rend s'il ne la regarde pas déjà.
+  // Machine choisie (« Faites vos jeux ») : le visiteur s'y rend s'il ne la regarde pas déjà.
   useEffect(() => {
     const machine = MACHINES.find((m) => m.id === focus)
     const { x, z, cap } = etat.current
