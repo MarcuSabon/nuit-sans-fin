@@ -26,12 +26,6 @@ export default function BandeauTraversee({ onOuvrirRegie }) {
   const { attente } = useBoiteEnvoi()
   const { t } = useTraduction(TEXTES_TRAVERSEE)
   const [maintenant, setMaintenant] = useState(Date.now)
-  // Après un saut d'événement ou une pause, l'heure affichée est recalculée tout de suite.
-  const [traverseeVue, setTraverseeVue] = useState(traversee)
-  if (traverseeVue !== traversee) {
-    setTraverseeVue(traversee)
-    setMaintenant(Date.now())
-  }
 
   // Rafraîchit le temps restant chaque seconde pendant une traversée.
   useEffect(() => {
@@ -45,7 +39,12 @@ export default function BandeauTraversee({ onOuvrirRegie }) {
   if (!visible) return null
 
   const pos = traversee.active
-    ? position(traversee.parcours, traversee.vitesse, ecoule(traversee, maintenant))
+    ? position(
+        traversee.parcours,
+        traversee.vitesse,
+        // Après un saut d'événement, l'heure de la mise à jour est plus récente que le tic.
+        ecoule(traversee, Math.max(maintenant, traversee.majLe ?? 0)),
+      )
     : null
   const gare = (id) => t(`gare.${id}`)
 

@@ -50,7 +50,7 @@ const abonnes = new Set()
 
 function mettreAJour(suivant) {
   const reseauAvant = etat.reseau
-  etat = suivant
+  etat = { ...suivant, majLe: Date.now() }
   ecrireJSON(CLE, etat)
   if (etat.reseau !== reseauAvant) envoyerReseauSimule(etat.reseau)
   abonnes.forEach((prevenir) => prevenir())
