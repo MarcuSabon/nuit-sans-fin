@@ -24,7 +24,7 @@ export default function Demo() {
   }
 
   return (
-    <section>
+    <section className="container">
       <h1>Démo base de données</h1>
       {error && <p className="alert">Erreur : {error.message}</p>}
 
