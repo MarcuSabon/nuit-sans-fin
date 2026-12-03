@@ -9,9 +9,19 @@ export const HAUTEUR_YEUX = 1.6
 export const VITESSE = 3.5 // unités par seconde
 export const VITESSE_COURSE = 6 // avec Maj enfoncée
 export const VITESSE_ROTATION = 2 // radians par seconde (flèches gauche / droite)
-export const SENSIBILITE_SOURIS = 0.005 // radians par pixel glissé
+export const SENSIBILITE_SOURIS = 0.0022 // radians par pixel de souris
+export const SENSIBILITE_DOIGT = 0.005 // radians par pixel glissé au doigt
 export const INCLINAISON_MAX = 0.7 // on ne peut pas regarder plus haut / plus bas
 export const DEPART = { x: 0, z: 6, cap: Math.PI, inclinaison: 0 } // à l'entrée, face au fond
+
+// Saut : impulsion verticale puis gravité (environ 80 cm de haut).
+export const IMPULSION_SAUT = 4.5 // m/s
+export const GRAVITE = 12 // m/s²
+
+// Sensation de marche : la tête monte et descend à chaque pas, et se balance un peu.
+export const LONGUEUR_PAS = 0.75 // mètres parcourus par pas
+export const AMPLITUDE_PAS = 0.05 // mètres de haut en bas
+export const AMPLITUDE_BALANCEMENT = 0.012 // radians de roulis
 
 const RAYON_MACHINE = 0.9 // emprise au sol d'une machine
 const PORTEE = 2.8 // distance à laquelle on peut jouer à une machine
@@ -27,12 +37,13 @@ export const TOUCHES = {
   tournerGauche: ['ArrowLeft'],
   tournerDroite: ['ArrowRight'],
   course: ['ShiftLeft', 'ShiftRight'],
+  saut: ['Space'],
 }
 export const TOUCHES_DEPLACEMENT = new Set(Object.values(TOUCHES).flat())
 
 /**
  * Intention du visiteur d'après les touches enfoncées :
- * { dx, dz } déplacement unitaire dans la salle (ou null), rotation (-1, 0, 1), course.
+ * déplacement { dx, dz } unitaire (ou null), rotation (-1, 0, 1), course, saut.
  */
 export function intention(enfoncees, cap) {
   const appui = (action) => TOUCHES[action].some((code) => enfoncees.has(code))
@@ -48,6 +59,7 @@ export function intention(enfoncees, cap) {
     deplacement: longueur ? { dx: dx / longueur, dz: dz / longueur } : null,
     rotation,
     course: appui('course'),
+    saut: appui('saut'),
   }
 }
 

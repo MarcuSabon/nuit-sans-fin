@@ -97,7 +97,7 @@ export default function Casino() {
                   <kbd>Q</kbd>
                   <kbd>S</kbd>
                   <kbd>D</kbd> se déplacer · souris : regarder · <kbd>Maj</kbd> courir ·{' '}
-                  <kbd>Échap</kbd> libérer la souris
+                  <kbd>Espace</kbd> sauter · <kbd>Échap</kbd> libérer la souris
                 </span>
               </p>
             )}

@@ -5,18 +5,25 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useEffectEvent, useRef } from 'react'
 import {
   corrigerPosition,
+  AMPLITUDE_BALANCEMENT,
+  AMPLITUDE_PAS,
   DEPART,
+  GRAVITE,
   HAUTEUR_YEUX,
+  IMPULSION_SAUT,
   INCLINAISON_MAX,
   intention,
+  LONGUEUR_PAS,
   machineRegardee,
   placeDevant,
+  SENSIBILITE_DOIGT,
   SENSIBILITE_SOURIS,
   TOUCHES_DEPLACEMENT,
   VITESSE,
   VITESSE_COURSE,
   VITESSE_ROTATION,
 } from './deplacement'
+import { usePrefereMoinsDeMouvement } from '../hooks/usePrefereMoinsDeMouvement'
 import { MACHINES } from './machines/registre'
 
 function estChampDeSaisie(cible) {
@@ -35,7 +42,11 @@ function useTouchesEnfoncees(bloque) {
 
     function appui(e) {
       if (!TOUCHES_DEPLACEMENT.has(e.code) || estChampDeSaisie(e.target)) return
-      if (e.code.startsWith('Arrow')) e.preventDefault() // pas de défilement de la page
+      // Espace sur un bouton : on le laisse cliquer le bouton.
+      if (e.code === 'Space' && e.target instanceof HTMLElement && e.target.closest('button, a'))
+        return
+      // Pas de défilement de la page avec les flèches ou Espace.
+      if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault()
       touches.add(e.code)
       invalidate()
     }
@@ -75,10 +86,10 @@ function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
     const verrouille = () => document.pointerLockElement === surface
     let doigt = null // dernière position du doigt pendant un glissé tactile
 
-    function tourner(dx, dy) {
+    function tourner(dx, dy, sensibilite) {
       const e = etat.current
-      e.cap -= dx * SENSIBILITE_SOURIS
-      e.inclinaison -= dy * SENSIBILITE_SOURIS
+      e.cap -= dx * sensibilite
+      e.inclinaison -= dy * sensibilite
       e.inclinaison = Math.max(-INCLINAISON_MAX, Math.min(INCLINAISON_MAX, e.inclinaison))
       invalidate()
     }
@@ -94,7 +105,7 @@ function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
     // La page peut relancer la visite (bouton « Retour dans la salle » d'un jeu).
     if (entrerRef) entrerRef.current = verrouiller
     function souris(e) {
-      if (verrouille()) tourner(e.movementX, e.movementY)
+      if (verrouille()) tourner(e.movementX, e.movementY, SENSIBILITE_SOURIS)
     }
     function changementVerrou() {
       immersion(verrouille())
@@ -104,7 +115,7 @@ function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
     }
     function doigtGlisse(e) {
       if (e.pointerType !== 'touch' || !doigt) return
-      tourner(e.clientX - doigt.x, e.clientY - doigt.y)
+      tourner(e.clientX - doigt.x, e.clientY - doigt.y, SENSIBILITE_DOIGT)
       doigt = { x: e.clientX, y: e.clientY }
     }
     const doigtLeve = () => (doigt = null)
@@ -133,7 +144,8 @@ function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
 export default function Visiteur({ focus, bloque, onRegardee, onJouer, onImmersion, entrerRef }) {
   const invalidate = useThree((s) => s.invalidate)
   const enfoncees = useTouchesEnfoncees(bloque)
-  const etat = useRef({ ...DEPART })
+  const etat = useRef({ ...DEPART, hauteur: 0, vitesseVerticale: 0, phasePas: 0, intensitePas: 0 })
+  const mouvementReduit = usePrefereMoinsDeMouvement()
   const regardee = useRef(undefined)
   useRegard(etat, {
     bloque,
@@ -156,16 +168,33 @@ export default function Visiteur({ focus, bloque, onRegardee, onJouer, onImmersi
     // Après une pause du rendu, delta peut valoir plusieurs secondes : on le borne.
     const dt = Math.min(delta, 0.05)
 
-    const { deplacement, rotation, course } = intention(enfoncees.current, e.cap)
+    const { deplacement, rotation, course, saut } = intention(enfoncees.current, e.cap)
     e.cap += rotation * VITESSE_ROTATION * dt
     if (deplacement) {
       const pas = (course ? VITESSE_COURSE : VITESSE) * dt
       Object.assign(e, corrigerPosition(e.x + deplacement.dx * pas, e.z + deplacement.dz * pas))
+      e.phasePas += (pas / LONGUEUR_PAS) * Math.PI // un demi-tour de sinus par pas
     }
 
+    // Saut : on ne peut sauter que les pieds au sol.
+    const auSol = e.hauteur <= 0 && e.vitesseVerticale <= 0
+    if (saut && auSol) e.vitesseVerticale = IMPULSION_SAUT
+    if (!auSol || e.vitesseVerticale > 0) {
+      e.vitesseVerticale -= GRAVITE * dt
+      e.hauteur = Math.max(0, e.hauteur + e.vitesseVerticale * dt)
+      if (e.hauteur === 0) e.vitesseVerticale = 0 // atterrissage
+    }
+
+    // Balancement de marche : s'installe et s'efface en douceur, coupé en mouvement réduit.
+    const marche = deplacement && e.hauteur === 0 && !mouvementReduit ? 1 : 0
+    e.intensitePas += (marche - e.intensitePas) * Math.min(1, dt * 10)
+    if (e.intensitePas < 0.01 && !marche) e.intensitePas = 0
+    const hoche = Math.abs(Math.sin(e.phasePas)) * AMPLITUDE_PAS * e.intensitePas
+    const roulis = Math.sin(e.phasePas) * AMPLITUDE_BALANCEMENT * e.intensitePas
+
     // La caméra regarde vers -z quand rotation.y = 0 : on ajoute un demi-tour au cap.
-    camera.position.set(e.x, HAUTEUR_YEUX, e.z)
-    camera.rotation.set(e.inclinaison, e.cap + Math.PI, 0, 'YXZ')
+    camera.position.set(e.x, HAUTEUR_YEUX + e.hauteur + hoche, e.z)
+    camera.rotation.set(e.inclinaison, e.cap + Math.PI, roulis, 'YXZ')
 
     const id = machineRegardee(e.x, e.z, e.cap)
     if (id !== regardee.current) {
@@ -173,7 +202,8 @@ export default function Visiteur({ focus, bloque, onRegardee, onJouer, onImmersi
       onRegardee(id)
     }
 
-    if (deplacement || rotation) invalidate()
+    if (deplacement || rotation || e.hauteur > 0 || e.vitesseVerticale || e.intensitePas)
+      invalidate()
   })
 
   return null
