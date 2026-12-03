@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import BarreCasino from '../components/BarreCasino'
 import ErreurBoundary from '../components/ErreurBoundary'
 import MenuPause from '../components/MenuPause'
+import MiniCarte from '../components/MiniCarte'
 import PanneauMachine from '../components/PanneauMachine'
 import { MACHINES } from '../casino/machines/registre'
 import { webglDisponible } from '../lib/webgl'
@@ -21,6 +22,8 @@ export default function Casino() {
   const [menuOuvert, setMenuOuvert] = useState(true) // menu des touches (à l'arrivée, sur Échap)
   const [dejaEntre, setDejaEntre] = useState(false)
   const entrer = useRef(null) // fonction fournie par la scène pour reverrouiller la souris
+  const suivi = useRef(null) // fonction de la mini-carte, appelée quand le visiteur bouge
+  const [zone, setZone] = useState('') // lieu actuel (nom de la zone du plan)
 
   const machine = MACHINES.find((m) => m.id === focus) ?? null
   const machineRegardee = MACHINES.find((m) => m.id === regardee) ?? null
@@ -94,6 +97,8 @@ export default function Casino() {
                 onJouer={choisir}
                 onImmersion={quandImmersion}
                 entrerRef={entrer}
+                onZone={setZone}
+                suiviRef={suivi}
               />
             </Suspense>
           </ErreurBoundary>
@@ -102,6 +107,7 @@ export default function Casino() {
         {!sans3D && (
           <>
             <span className="casino-viseur" aria-hidden="true" />
+            <MiniCarte zone={zone} suiviRef={suivi} />
             {/* Annoncée aux lecteurs d'écran : la 3D elle-même est aria-hidden. */}
             <div className="casino-bulle" aria-live="polite">
               {machineRegardee && !ouvert && !menuOuvert && (

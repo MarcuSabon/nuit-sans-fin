@@ -2,7 +2,7 @@
 // Fonctions pures (sans React ni three.js) : faciles à tester et à relire.
 // Le « cap » est l'angle du regard autour de l'axe vertical : on regarde vers (sin cap, cos cap).
 import { MACHINES } from './machines/registre'
-import { LARGEUR, PROFONDEUR } from './Salle'
+import { BOITES, CERCLES, DEPART_PLAN } from './plan'
 
 export const RAYON_VISITEUR = 0.4
 export const HAUTEUR_YEUX = 1.6
@@ -14,7 +14,7 @@ export const VITESSE_ROTATION = 2 // radians par seconde (flèches gauche / droi
 export const SENSIBILITE_SOURIS = 0.0022 // radians par pixel de souris
 export const SENSIBILITE_DOIGT = 0.005 // radians par pixel glissé au doigt
 export const INCLINAISON_MAX = 0.7 // on ne peut pas regarder plus haut / plus bas
-export const DEPART = { x: 0, z: 6, cap: Math.PI, inclinaison: 0 } // à l'entrée, face au fond
+export const DEPART = { ...DEPART_PLAN, inclinaison: 0 } // à l'entrée, face au nord
 
 // Saut : impulsion verticale puis gravité (environ 80 cm de haut).
 export const IMPULSION_SAUT = 4.5 // m/s
@@ -25,7 +25,7 @@ export const LONGUEUR_PAS = 0.75 // mètres parcourus par pas
 export const AMPLITUDE_PAS = 0.05 // mètres de haut en bas
 export const AMPLITUDE_BALANCEMENT = 0.012 // radians de roulis
 
-const RAYON_MACHINE = 0.9 // emprise au sol d'une machine
+const RAYON_MACHINE = 1 // emprise au sol d'une machine jouable
 const PORTEE = 2.8 // distance à laquelle on peut jouer à une machine
 const CHAMP_INTERACTION = Math.cos((55 * Math.PI) / 180) // la machine doit être devant soi
 const RECUL_TELEPORT = 2.2 // distance devant la machine quand on y est téléporté
@@ -67,26 +67,47 @@ export function intention(enfoncees, cap) {
   }
 }
 
-/** Corrige une position pour qu'elle reste dans la salle et hors des machines. */
-export function corrigerPosition(x, z) {
-  const limiteX = LARGEUR / 2 - 0.1 - RAYON_VISITEUR
-  const limiteZ = PROFONDEUR / 2 - 0.1 - RAYON_VISITEUR
-  x = Math.min(limiteX, Math.max(-limiteX, x))
-  z = Math.min(limiteZ, Math.max(-limiteZ, z))
+/** Repousse un cercle hors d'une boîte au sol ; renvoie la position corrigée. */
+function horsDeLaBoite(x, z, rayon, { x1, x2, z1, z2 }) {
+  const px = Math.min(x2, Math.max(x1, x)) // point de la boîte le plus proche
+  const pz = Math.min(z2, Math.max(z1, z))
+  const dx = x - px
+  const dz = z - pz
+  const distance = Math.hypot(dx, dz)
+  if (distance >= rayon) return { x, z }
+  if (distance > 0) return { x: px + (dx / distance) * rayon, z: pz + (dz / distance) * rayon }
+  // Centre dans la boîte : on sort par le côté le plus proche.
+  const sorties = [
+    { x: x1 - rayon, z, d: x - x1 },
+    { x: x2 + rayon, z, d: x2 - x },
+    { x, z: z1 - rayon, d: z - z1 },
+    { x, z: z2 + rayon, d: z2 - z },
+  ]
+  return sorties.reduce((a, b) => (b.d < a.d ? b : a))
+}
 
-  for (const { position } of MACHINES) {
-    const [mx, , mz] = position
-    const distance = Math.hypot(x - mx, z - mz)
-    const minimum = RAYON_MACHINE + RAYON_VISITEUR
-    if (distance < minimum) {
-      // Repousse le visiteur au bord de la machine : il glisse le long au lieu de se bloquer.
-      const ux = distance ? (x - mx) / distance : 0
-      const uz = distance ? (z - mz) / distance : 1
-      x = mx + ux * minimum
-      z = mz + uz * minimum
+/** Repousse un cercle hors d'un autre cercle : il glisse le long au lieu de se bloquer. */
+function horsDuCercle(x, z, rayon, cx, cz, rayonObstacle) {
+  const distance = Math.hypot(x - cx, z - cz)
+  const minimum = rayon + rayonObstacle
+  if (distance >= minimum) return { x, z }
+  const ux = distance ? (x - cx) / distance : 0
+  const uz = distance ? (z - cz) / distance : 1
+  return { x: cx + ux * minimum, z: cz + uz * minimum }
+}
+
+/** Corrige une position : hors des murs, des rangées de machines, des tables et des machines. */
+export function corrigerPosition(x, z) {
+  let p = { x, z }
+  // Deux passes : un coin entre deux obstacles est bien résolu.
+  for (let passe = 0; passe < 2; passe++) {
+    for (const boite of BOITES) p = horsDeLaBoite(p.x, p.z, RAYON_VISITEUR, boite)
+    for (const c of CERCLES) p = horsDuCercle(p.x, p.z, RAYON_VISITEUR, c.x, c.z, c.rayon)
+    for (const { position } of MACHINES) {
+      p = horsDuCercle(p.x, p.z, RAYON_VISITEUR, position[0], position[2], RAYON_MACHINE)
     }
   }
-  return { x, z }
+  return p
 }
 
 /** Identifiant de la machine proche ET devant le visiteur (la plus proche), ou null. */
