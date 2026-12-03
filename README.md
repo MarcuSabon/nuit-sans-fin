@@ -31,6 +31,18 @@ npm run dev                  # http://localhost:5173
 
 La page Démo (`/demo`) a besoin de `.env.local` ; le casino (sur `dev`) fonctionne sans.
 
+### Défi Othila en local
+
+Sur `dev-othila`, lancez `npm run dev`, puis ouvrez `http://localhost:5173` dans un navigateur
+pour jouer. Sur la même adresse, la commande suivante affiche l'accueil terminal.
+
+```bash
+curl -sL --max-time 10 http://localhost:5173
+```
+
+`npm run build && npm run preview` permet de vérifier le même comportement avec le build local
+sur `http://localhost:4173`. Le déploiement Firebase Hosting actuel sert le site web statique.
+
 ## Se répartir le travail
 
 Chaque personne prend **une zone** (détail : AGENTS.md §4) et travaille sur sa branche :
@@ -73,7 +85,7 @@ Dans Claude Code : « Utilise l'agent machine pour… ». Rôles : `machine`, `s
 | Commande               | Effet                                                 |
 | ---------------------- | ----------------------------------------------------- |
 | `npm run dev`          | Serveur de développement                              |
-| `npm run check`        | Règles des agents + lint + format + build             |
+| `npm run check`        | Règles des agents + lint + format + tests + build     |
 | `npm run format`       | Formate tout le code                                  |
 | `npm run agents:sync`  | Régénère les règles de chaque outil IA                |
 | `npm run deploy`       | Déploiement manuel (secours, normalement automatique) |

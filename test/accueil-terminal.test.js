@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { createServer } from 'vite'
+
+test('la racine sert le terminal à curl et le casino au navigateur', async (t) => {
+  const server = await createServer({ server: { host: '127.0.0.1', port: 0, hmr: false } })
+  t.after(() => server.close())
+  await server.listen()
+  const url = `http://127.0.0.1:${server.httpServer.address().port}/`
+  const curl = { 'User-Agent': 'curl/8.14.1', Accept: '*/*' }
+  const navigateur = { 'User-Agent': 'Mozilla/5.0', Accept: 'text/html,*/*;q=0.8' }
+
+  const terminal = await fetch(url, { headers: curl })
+  assert.equal(terminal.status, 200)
+  assert.equal(terminal.headers.get('content-type'), 'text/plain; charset=utf-8')
+  assert.equal(terminal.headers.get('vary'), 'Accept, User-Agent')
+
+  const texte = await terminal.text()
+  const [titre, propos, commandes] = texte.trimEnd().split('\n\n')
+  assert.equal(titre, 'Le Casino des Inventions')
+  assert.equal(propos.split('\n').length, 3)
+  assert.match(commandes, /curl -sL --max-time 10/)
+  assert.doesNotMatch(texte, /<[a-z!/][^>]*>/i)
+  assert.ok(texte.split('\n').every((ligne) => [...ligne].length <= 80))
+
+  for (const headers of [
+    navigateur,
+    { ...navigateur, Accept: '*/*' },
+    { ...curl, Accept: 'text/html' },
+    { ...curl, Accept: 'text/plain;q=0,*/*' },
+  ]) {
+    const web = await fetch(url, { headers })
+    assert.equal(web.status, 200)
+    assert.match(web.headers.get('content-type'), /^text\/html\b/)
+    assert.equal(web.headers.get('vary'), 'Accept, User-Agent')
+    assert.match(await web.text(), /<title>Le Casino des Inventions/)
+  }
+
+  const texteExplicite = await fetch(url, { headers: { ...navigateur, Accept: 'text/plain' } })
+  assert.equal(await texteExplicite.text(), texte)
+
+  const entete = await fetch(url, { method: 'HEAD', headers: curl })
+  assert.equal(entete.headers.get('content-type'), 'text/plain; charset=utf-8')
+  assert.equal(await entete.text(), '')
+
+  const favicon = await fetch(new URL('favicon.svg', url), { headers: curl })
+  assert.equal(favicon.status, 200)
+  assert.match(favicon.headers.get('content-type'), /^image\/svg\+xml\b/)
+  await favicon.arrayBuffer()
+})
