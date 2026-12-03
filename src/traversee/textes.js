@@ -97,6 +97,14 @@ const fr = {
   'devinette.bravo': 'Bravo, +1 jeton !',
   'devinette.rate': 'Raté !',
   'regie.surprise': 'Surprise au hasard',
+  'palettes.son': 'Son des palettes',
+  'palettes.passer': 'Passer',
+
+  'palettes.annonce.fr.en':
+    'Frontière franchie : l’interface passe en anglais. Le bouton « Français », en haut, la remet en français.',
+  'palettes.annonce.en.en': 'Border crossed: the interface is now in English.',
+  'palettes.annonce.fr.fr': 'Frontière franchie : l’interface repasse en français.',
+  'palettes.annonce.en.fr': 'Border crossed: the interface is back in French.',
 }
 
 const en = {
@@ -191,6 +199,14 @@ const en = {
   'devinette.bravo': 'Well done, +1 token!',
   'devinette.rate': 'Not quite!',
   'regie.surprise': 'Random surprise',
+  'palettes.son': 'Flap sound',
+  'palettes.passer': 'Skip',
+
+  'palettes.annonce.fr.en':
+    'Frontière franchie : l’interface passe en anglais. Le bouton « Français », en haut, la remet en français.',
+  'palettes.annonce.en.en': 'Border crossed: the interface is now in English.',
+  'palettes.annonce.fr.fr': 'Frontière franchie : l’interface repasse en français.',
+  'palettes.annonce.en.fr': 'Border crossed: the interface is back in French.',
 }
 
 export const TEXTES_TRAVERSEE = { fr, en }

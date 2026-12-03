@@ -3,6 +3,7 @@
 //
 // effets : { langue: 'fr'|'en', tunnel: bool, reseau: 'normal'|'faible'|'coupe', remous: true }
 // bilingue : la carte affiche les deux langues (changement de langue).
+// tableau : la langue change par le tableau à palettes (TableauPalettes.jsx), sans carte.
 // action : 'famille' → la carte propose « Jouer en famille » / « Plus tard ».
 
 export const EVENEMENTS = {
@@ -134,6 +135,7 @@ export const EVENEMENTS = {
   'frontiere-uk': {
     symbole: '🇬🇧',
     effets: { langue: 'en' },
+    tableau: true, // le tableau à palettes change la langue et fait l'annonce
     bilingue: true,
     fr: {
       titre: 'Frontière sous la mer',
@@ -149,6 +151,7 @@ export const EVENEMENTS = {
   'retour-fr': {
     symbole: '🇫🇷',
     effets: { langue: 'fr' },
+    tableau: true,
     bilingue: true,
     fr: {
       titre: 'Retour côté français',

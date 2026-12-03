@@ -1125,6 +1125,206 @@ a.btn {
   }
 }
 
+/* ---------- Tableau à palettes (passage de la frontière) ---------- */
+.palettes {
+  position: fixed;
+  z-index: 60;
+}
+
+.palettes-grand {
+  inset: 0;
+}
+
+.palettes-court {
+  right: var(--space-3);
+  bottom: var(--space-3);
+  max-width: calc(100vw - 2 * var(--space-3));
+}
+
+.palettes-portes,
+.palettes-grand .palettes-seul {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.palettes-porte {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--palettes-fond);
+}
+
+/* Chaque porte montre une moitié du tableau ; à la sortie, elles glissent de côté. */
+.palettes-porte-gauche {
+  clip-path: inset(0 50% 0 0);
+  border-right: 2px solid var(--palettes-case);
+}
+
+.palettes-porte-droite {
+  clip-path: inset(0 0 0 50%);
+}
+
+.palettes-sortie .palettes-porte {
+  transition: transform 0.9s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+.palettes-sortie .palettes-porte-gauche {
+  transform: translateX(-50%);
+}
+
+.palettes-sortie .palettes-porte-droite {
+  transform: translateX(50%);
+}
+
+.palettes-grand .palettes-seul {
+  display: grid;
+  place-items: center;
+  background: var(--palettes-fond);
+}
+
+.palettes-court .palettes-seul {
+  padding: var(--space-2);
+  background: var(--palettes-fond);
+  border: 2px solid var(--palettes-entete);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* Fondu : arrivée et sortie (seule animation en mouvement réduit) */
+.palettes {
+  animation: palettes-fondu 0.3s ease-out;
+}
+
+.palettes-reduit.palettes-sortie,
+.palettes-court.palettes-sortie {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+@keyframes palettes-fondu {
+  from {
+    opacity: 0;
+  }
+}
+
+.palettes-tableau {
+  --case: min(2.6rem, calc((100vw - 3rem) / var(--colonnes) - 3px));
+  display: grid;
+  gap: calc(var(--case) * 0.22);
+  font-family: var(--font-palettes);
+  color: var(--palettes-lettre);
+}
+
+.palettes-court .palettes-tableau {
+  --case: min(1.3rem, calc((100vw - 4rem) / var(--colonnes) - 3px));
+}
+
+.palettes-entete {
+  margin: 0 0 calc(var(--case) * 0.2);
+  font-size: calc(var(--case) * 0.55);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-align: center;
+  color: var(--palettes-entete);
+}
+
+.palettes-ligne {
+  display: flex;
+  gap: 3px;
+}
+
+.palette {
+  position: relative;
+  width: var(--case);
+  height: calc(var(--case) * 1.45);
+  font-size: calc(var(--case) * 0.95);
+  font-weight: 700;
+  perspective: calc(var(--case) * 8);
+}
+
+/* Une moitié de palette : la lettre entière, dont on ne voit que le haut ou le bas. */
+.pm {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  background: var(--palettes-case);
+  backface-visibility: hidden;
+}
+
+.pm > span {
+  display: block;
+  height: 200%;
+  line-height: calc(var(--case) * 1.45);
+  text-align: center;
+}
+
+.pm-haut {
+  top: 0;
+  border-radius: 3px 3px 0 0;
+  border-bottom: 1px solid var(--palettes-fond);
+}
+
+.pm-bas {
+  bottom: 0;
+  border-radius: 0 0 3px 3px;
+}
+
+.pm-bas > span {
+  transform: translateY(-50%);
+}
+
+.pm-volet-haut {
+  z-index: 2;
+  transform-origin: bottom;
+  animation: volet-haut 0.15s ease-in var(--d) forwards;
+}
+
+.pm-volet-bas {
+  z-index: 2;
+  transform-origin: top;
+  transform: rotateX(90deg);
+  animation: volet-bas 0.15s ease-out calc(var(--d) + 0.15s) forwards;
+}
+
+@keyframes volet-haut {
+  to {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes volet-bas {
+  to {
+    transform: rotateX(0deg);
+  }
+}
+
+.palettes-commandes {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.palettes-grand .palettes-commandes {
+  right: var(--space-3);
+  bottom: var(--space-3);
+}
+
+.palettes-court .palettes-commandes {
+  position: static;
+  justify-content: flex-end;
+  margin-top: var(--space-1);
+}
+
+.palettes-grand.palettes-sortie .palettes-commandes {
+  visibility: hidden;
+}
+
 /* Tableau de bord de la traversée */
 .regie-traversee {
   width: min(44rem, calc(100vw - 2rem));

@@ -23,46 +23,12 @@ import {
   repondreDevinette,
   useAleatoires,
 } from './aleatoires'
+import { useEcran } from './ecran'
 import { EVENEMENTS } from './evenements'
 import { fermerAnnonce, useTraversee } from './moteur'
 import { TEXTES_TRAVERSEE } from './textes'
 
 const DUREE_AFFICHAGE = 6000
-const JEU_OUVERT = 'dialog.panneau-machine[open]'
-
-function dialogModalOuvert() {
-  try {
-    return document.querySelector('dialog:modal')
-  } catch {
-    return document.querySelector('dialog[open]')
-  }
-}
-
-// Ce qui est ouvert à l'écran : le dialog modal (ou null) et le jeu ouvert (ou null).
-function lireEcran() {
-  return { modal: dialogModalOuvert(), jeu: document.querySelector(JEU_OUVERT) }
-}
-
-function useEcran() {
-  const [ecran, setEcran] = useState(lireEcran)
-  useEffect(() => {
-    const relire = () => {
-      const suivant = lireEcran()
-      setEcran((avant) =>
-        avant.modal === suivant.modal && avant.jeu === suivant.jeu ? avant : suivant,
-      )
-    }
-    const observateur = new MutationObserver(relire)
-    observateur.observe(document.body, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['open'],
-    })
-    relire() // un jeu a pu s'ouvrir avant l'observateur (lien /?machine=…)
-    return () => observateur.disconnect()
-  }, [])
-  return ecran
-}
 
 const phrase = (titre) => (/[.!?…]$/.test(titre) ? titre : `${titre}.`)
 

@@ -5,6 +5,7 @@ import AnnonceTraversee from '../traversee/AnnonceTraversee'
 import IndicateurReseau from '../traversee/IndicateurReseau'
 import MoteurTraversee from '../traversee/MoteurTraversee'
 import { fermerRegie, useRegieOuverte } from '../traversee/ouvertureRegie'
+import TableauPalettes from '../traversee/TableauPalettes'
 import { TEXTES_TRAVERSEE } from '../traversee/textes'
 import ErreurBoundary from './ErreurBoundary'
 import { ID_LISTE_MACHINES } from './ListeMachines'
@@ -78,6 +79,7 @@ export default function Layout() {
       </main>
       <MoteurTraversee />
       <AnnonceTraversee />
+      <TableauPalettes />
       {regieChargee && (
         <ErreurBoundary repli={null}>
           <Suspense fallback={null}>

@@ -4,6 +4,8 @@
 //
 // Les effets sont appliqués AU MOMENT où l'événement se produit : entre deux événements,
 // le visiteur reste libre de changer de langue à la main.
+// Au passage de la frontière, la langue n'est pas changée ici : le moteur demande le tableau
+// à palettes (état `palettes`), et c'est lui qui change la langue (TableauPalettes.jsx).
 import { useSyncExternalStore } from 'react'
 import { changerLangue, lireLangue } from '../i18n/langue'
 import { ecrireJSON, lireJSON } from '../lib/stockageLocal'
@@ -29,6 +31,7 @@ const etatInitial = () => ({
   journal: [], // [{ id, quand (horodatage), manuel }]
   annonce: null, // { id, n } — n change à chaque annonce, même pour un événement répété
   remous: 0, // horodatage du dernier remous
+  palettes: null, // { vers: 'fr'|'en', n, quand, traite } — tableau à palettes demandé
 })
 
 function normaliser(d) {
@@ -42,10 +45,22 @@ function normaliser(d) {
     reseau: ['normal', 'faible', 'coupe'].includes(d.reseau) ? d.reseau : 'normal',
     journal: Array.isArray(d.journal) ? d.journal.slice(-TAILLE_JOURNAL) : [],
     annonce: d.annonce && EVENEMENTS[d.annonce.id] ? d.annonce : null,
+    palettes: d.palettes && ['fr', 'en'].includes(d.palettes.vers) ? d.palettes : null,
   }
 }
 
-let etat = normaliser(lireJSON(CLE, null))
+// Une demande de tableau à palettes plus vieille que ça (page rouverte bien après) change
+// la langue sans jouer le tableau.
+const PEREMPTION_PALETTES = 15_000
+
+function reglerPalettesPerimees(e) {
+  const p = e.palettes
+  if (!p || p.traite || Date.now() - p.quand <= PEREMPTION_PALETTES) return e
+  changerLangue(p.vers)
+  return { ...e, palettes: { ...p, traite: true } }
+}
+
+let etat = reglerPalettesPerimees(normaliser(lireJSON(CLE, null)))
 const abonnes = new Set()
 
 function mettreAJour(suivant) {
@@ -74,40 +89,78 @@ function appliquer(e, id, { manuel = false, annoncer = true } = {}) {
   const ev = EVENEMENTS[id]
   if (!ev) return e
   const { effets } = ev
-  if (effets.langue) changerLangue(effets.langue)
+  // Frontière : le tableau à palettes s'en charge (et l'annonce, une seule, c'est lui).
+  const parTableau = Boolean(effets.langue && ev.tableau)
+  if (effets.langue && !parTableau) changerLangue(effets.langue)
   return {
     ...e,
+    palettes: parTableau
+      ? { vers: effets.langue, n: (e.palettes?.n ?? 0) + 1, quand: Date.now(), traite: false }
+      : e.palettes,
     tunnel: effets.tunnel ?? e.tunnel,
     reseau: effets.reseau ?? e.reseau,
     remous: effets.remous ? Date.now() : e.remous,
     journal: [...e.journal, { id, quand: Date.now(), manuel }].slice(-TAILLE_JOURNAL),
     // langue : celle du moment de l'annonce (lue telle quelle par les lecteurs d'écran).
-    annonce: annoncer ? { id, n: (e.annonce?.n ?? 0) + 1, langue: lireLangue() } : e.annonce,
+    annonce:
+      annoncer && !parTableau
+        ? { id, n: (e.annonce?.n ?? 0) + 1, langue: lireLangue() }
+        : e.annonce,
   }
 }
 
-export function demarrer({ parcours = PARCOURS_DEFAUT, vitesse = 'demo' } = {}) {
-  mettreAJour({
+/**
+ * Embarque. `depuis` (ms, optionnel) : départ en cours de route, par exemple juste après la
+ * frontière à la fin de l'arrivée en navette. Les événements déjà passés appliquent leurs
+ * effets (tunnel, réseau) sans annonce ni secousse ; le tableau à palettes n'est pas rejoué.
+ */
+export function demarrer({ parcours = PARCOURS_DEFAUT, vitesse = 'demo', depuis = 0 } = {}) {
+  const maintenant = Date.now()
+  let suivant = {
     ...etatInitial(),
     active: true,
     parcours: PARCOURS[parcours] ? parcours : PARCOURS_DEFAUT,
     vitesse: VITESSES[vitesse] ? vitesse : 'demo',
-    debut: Date.now(),
+    debut: maintenant - depuis,
     annonce: etat.annonce,
-  })
+    palettes: etat.palettes,
+  }
+  if (depuis > 0) {
+    suivant = progresser(suivant, depuis, { silencieux: true })
+    suivant = { ...suivant, remous: 0, annonce: null, palettes: etat.palettes }
+  }
+  mettreAJour(suivant)
   avancer()
+}
+
+/** Le tableau à palettes a fini son travail (ou a été passé). */
+export function palettesTraitees() {
+  if (etat.palettes && !etat.palettes.traite) {
+    mettreAJour({ ...etat, palettes: { ...etat.palettes, traite: true } })
+  }
+}
+
+/** Demande le tableau à palettes hors scénario (fin de l'arrivée en navette). */
+export function jouerPalettes(vers) {
+  mettreAJour({
+    ...etat,
+    palettes: { vers, n: (etat.palettes?.n ?? 0) + 1, quand: Date.now(), traite: false },
+  })
 }
 
 // Déclenche tous les événements dont l'heure (t, en ms) est passée. Après un long
 // rechargement, plusieurs événements peuvent tomber d'un coup : tous leurs effets
 // s'appliquent, seule la dernière annonce s'affiche.
-function progresser(e, t) {
+function progresser(e, t, { silencieux = false } = {}) {
   const chrono = chronologie(e.parcours, e.vitesse)
   let suivant = e
   while (suivant.index < chrono.length && chrono[suivant.index].t <= t) {
     const { id, t: heure } = chrono[suivant.index]
     const dernier = suivant.index + 1 >= chrono.length || chrono[suivant.index + 1].t > t
-    suivant = { ...appliquer(suivant, id, { annoncer: dernier }), index: suivant.index + 1 }
+    suivant = {
+      ...appliquer(suivant, id, { annoncer: dernier && !silencieux }),
+      index: suivant.index + 1,
+    }
     // Un remous manqué pendant que la page était fermée ne secoue pas l'écran au retour.
     if (id === 'remous' && t - heure > DUREE_REMOUS) suivant.remous = 0
   }
