@@ -66,6 +66,15 @@ export const MURS = [
   { x: 1450, y: 90, w: 30, h: 430 },
   { x: 720, y: 500, w: 260, h: 30 },
   { x: 1220, y: 500, w: 260, h: 30 },
+  // Blocs pleins : les recoins vides et sans intérêt de la carte sont fermés (pas d'impasse
+  // où se perdre). Nord-ouest et nord-est (à côté du salon VIP), sud-ouest et sud-est (à côté du
+  // hall d'entrée). Un passage reste ouvert entre chaque salle de jeu et le bar.
+  { x: 110, y: 90, w: 490, h: 650 },
+  { x: 600, y: 90, w: 120, h: 410 },
+  { x: 1600, y: 90, w: 490, h: 650 },
+  { x: 1480, y: 90, w: 120, h: 410 },
+  { x: 110, y: 1420, w: 610, h: 290 },
+  { x: 1480, y: 1420, w: 610, h: 290 },
 ].map(boite)
 
 // Tapis rouge : il guide le visiteur en boucle à travers tout le casino.
@@ -99,12 +108,14 @@ export const BAR = boite({ x: 960, y: 830, w: 280, h: 65 })
 export const TABOURETS = [0, 1, 2, 3].map((i) => ({ x: X(1005 + i * 63), z: Z(913) }))
 export const COFFRE = boite({ x: 1025, y: 92, w: 150, h: 50 })
 export const TABLES_BLACKJACK = [
-  boite({ x: 220, y: 830, w: 170, h: 95 }),
-  boite({ x: 540, y: 830, w: 170, h: 95 }),
+  // Décalées vers le sud : un couloir libre longe le mur nord de la salle.
+  boite({ x: 220, y: 860, w: 170, h: 95 }),
+  boite({ x: 540, y: 860, w: 170, h: 95 }),
 ]
 export const TABLES_ROULETTE = [
-  boite({ x: 1480, y: 810, w: 200, h: 100 }),
-  boite({ x: 1780, y: 810, w: 200, h: 100 }),
+  // Décalées vers le sud : un couloir libre longe le mur nord de la salle.
+  boite({ x: 1480, y: 850, w: 200, h: 100 }),
+  boite({ x: 1780, y: 850, w: 200, h: 100 }),
 ]
 export const TABLES_VIP = [
   boite({ x: 820, y: 270, w: 160, h: 95 }),
@@ -132,7 +143,7 @@ export const MACHINES_DECOR = EMPLACEMENTS_MACHINES.filter((m) => m !== PLACE_JA
 
 // Personnages (décor) : hôtesse, croupiers, barman, garde et directrice.
 // id : clé de ses répliques (src/data/personnages.js). modele : personnage du kit Kenney
-// (voir modeles.js). Tous regardent vers le sud (rotation 0).
+// (voir modeles.js). rotation 0 = tourné vers le sud ; une autre valeur si précisée.
 export const PERSONNAGES = [
   // rehausseur : estrade sous ses pieds, pour qu'elle dépasse du comptoir d'accueil
   {
@@ -145,14 +156,22 @@ export const PERSONNAGES = [
     guide: true, // elle peut emmener le visiteur (Hotesse.jsx) : pas dessinée par Decor.jsx
   },
   { id: 'marc', nom: 'Marc, croupier', x: 455, y: 1005, modele: 'male-c' },
-  { id: 'thomas', nom: 'Thomas, croupier', x: 305, y: 805, modele: 'male-e' },
-  { id: 'lucas', nom: 'Lucas, croupier', x: 625, y: 805, modele: 'male-a' },
+  // Croupiers des tables fermées : au bout de leur table (pas dans le couloir du mur nord).
+  {
+    id: 'thomas',
+    nom: 'Thomas, croupier',
+    x: 192,
+    y: 907,
+    modele: 'male-e',
+    rotation: Math.PI / 2,
+  },
+  { id: 'lucas', nom: 'Lucas, croupier', x: 512, y: 907, modele: 'male-a', rotation: Math.PI / 2 },
   { id: 'sofia', nom: 'Sofia, croupière', x: 1675, y: 985, modele: 'female-d' },
-  { id: 'hugo', nom: 'Hugo, croupier', x: 1580, y: 785, modele: 'male-b' },
+  { id: 'hugo', nom: 'Hugo, croupier', x: 1452, y: 900, modele: 'male-b', rotation: Math.PI / 2 },
   { id: 'julian', nom: 'Julian, barman', x: 1100, y: 805, modele: 'male-f' },
   { id: 'garde', nom: 'Le garde du salon VIP', x: 950, y: 535, modele: 'male-g' },
   { id: 'directrice', nom: 'La directrice du casino', x: 1240, y: 170, modele: 'female-e' },
-].map(({ x, y, ...p }) => ({ ...p, x: X(x), z: Z(y), rotation: 0 }))
+].map(({ x, y, ...p }) => ({ ...p, x: X(x), z: Z(y), rotation: p.rotation ?? 0 }))
 export const RAYON_PERSONNAGE = 0.5
 
 // Petits objets de décor (modèles Kenney) : boissons sur le bar, caisse de l'accueil, plantes,
@@ -167,9 +186,9 @@ export const BOISSONS = [
 export const CAISSE = { x: X(1160), z: Z(1407), rotation: Math.PI }
 export const PLANTES = [
   { x: X(160), z: Z(820) },
-  { x: X(160), z: Z(1660) },
+  { x: X(160), z: Z(1380) },
   { x: X(2040), z: Z(820) },
-  { x: X(2040), z: Z(1660) },
+  { x: X(2040), z: Z(1380) },
   { x: X(790), z: Z(1660) },
   { x: X(1410), z: Z(1660) },
 ]
