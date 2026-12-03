@@ -1,9 +1,11 @@
 import { INVENTIONS, formaterAnnee, getInvention } from '../src/data/inventions.js'
+import { ZONES } from '../src/casino/plan.js'
+import { contenuPalais, dessinerPalais } from './plan-terminal.js'
 
-// Or, néon et tapis reprennent les couleurs de la salle 3D dans theme.css.
+// Or, néon et tapis rouge reprennent les couleurs de la salle 3D dans theme.css.
 const OR = '48;2;20;12;16;38;2;212;175;55'
 const NEON = '48;2;20;12;16;38;2;255;63;164'
-const TAPIS = '48;2;14;77;51;38;2;243;233;210'
+const TAPIS_ROUGE = '48;2;139;30;30;38;2;243;233;210'
 const peindre = (style, texte) => `\u001b[${style}m${texte}\u001b[0m`
 const BORDURE = peindre(OR, `+${'='.repeat(74)}+`)
 
@@ -16,11 +18,11 @@ function ligneSalle(texte, style = OR) {
 const SALLE = [
   BORDURE,
   ligneSalle('*  *  *     Le Casino des Inventions     *  *  *', NEON),
-  ligneSalle('2026  /  SALLE DE JEU  /  2046'),
-  ligneSalle('+-----------+    +----------+    +----------+    +----------+', TAPIS),
-  ligneSalle('|  JACKPOT  |    | ROULETTE |    |  CARTES  |    |   ROUE   |', TAPIS),
-  ligneSalle('| [7][7][7] |    |  ( 00 )  |    |  [A][K]  |    |   (O)    |', TAPIS),
-  ligneSalle('+-----------+    +----------+    +----------+    +----------+', TAPIS),
+  ligneSalle('Le Grand Palais  /  NORD : VIP'),
+  ...dessinerPalais().map((ligne) =>
+    ligneSalle(ligne).replaceAll(':', `${peindre(TAPIS_ROUGE, ':')}\u001b[${OR}m`),
+  ),
+  ligneSalle('@ Vous êtes ici · Hall d’entrée'),
   BORDURE,
 ].join('\n')
 
@@ -33,6 +35,7 @@ Explorez le casino et jouez pour redécouvrir les réussites de l'humanité.
 ${peindre(NEON, ' Commandes disponibles ')}
   Définissez URL avec l’adresse du site avant de copier une commande.
   curl -sL --max-time 10 "$URL/"                 Accueil
+  curl -sL --max-time 10 "$URL/palais"           Plan et visites
   curl -sL --max-time 10 "$URL/inventions"       Catalogue
   curl -sL --max-time 10 "$URL/inventions/webb"  Exemple de fiche
   curl -sL --max-time 10 "$URL/souvenirs"        Mur des souvenirs
@@ -81,7 +84,9 @@ function accueilTerminal(req, res, next, souvenirs) {
   if (!['GET', 'HEAD'].includes(req.method)) return next()
   if (chemin === '/api/souvenirs') return repondre(res, JSON.stringify([...souvenirs]), 200, true)
   const fiche = /^\/inventions\/([\w-]+)$/.exec(chemin)
-  if (!fiche && !['/', '/inventions', '/souvenirs'].includes(chemin)) return next()
+  const salle = /^\/palais\/([\w-]+)$/.exec(chemin)
+  if (!fiche && !salle && !['/', '/palais', '/inventions', '/souvenirs'].includes(chemin))
+    return next()
 
   res.setHeader('Vary', 'Accept, User-Agent')
 
@@ -100,6 +105,11 @@ function accueilTerminal(req, res, next, souvenirs) {
   if (accept.get('text/html') || !texte) return next()
 
   let corps = ACCUEIL
+  if (chemin === '/palais' || salle) {
+    const zone = ZONES.find(({ id }) => id === salle?.[1])
+    if (salle && !zone) return repondre(res, 'Salle introuvable.\nPlan : /palais\n', 404)
+    corps = ecran(zone?.nom ?? 'Le Grand Palais', contenuPalais(zone))
+  }
   if (chemin === '/inventions') {
     corps = ecran('Catalogue des inventions', [
       'ANNÉE               | INVENTION',

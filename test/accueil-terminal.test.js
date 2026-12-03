@@ -1,11 +1,21 @@
 import assert from 'node:assert/strict'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { stripVTControlCharacters } from 'node:util'
 import { createServer } from 'vite'
 
 test('la racine sert le terminal à curl et le casino au navigateur', async (t) => {
-  const server = await createServer({ server: { host: '127.0.0.1', port: 0, hmr: false } })
-  t.after(() => server.close())
+  const cacheDir = await mkdtemp(join(tmpdir(), 'othila-vite-'))
+  const server = await createServer({
+    cacheDir,
+    server: { host: '127.0.0.1', port: 0, hmr: false },
+  })
+  t.after(async () => {
+    await server.close()
+    await rm(cacheDir, { recursive: true, force: true })
+  })
   await server.listen()
   const url = `http://127.0.0.1:${server.httpServer.address().port}/`
   const curl = { 'User-Agent': 'curl/8.14.1', Accept: '*/*' }
@@ -20,10 +30,12 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
   assert.ok(texte.includes('\u001b['), 'L’accueil utilise des couleurs ANSI')
   const [salle, propos, commandes] = stripVTControlCharacters(texte).trimEnd().split('\n\n')
   assert.match(salle, /Le Casino des Inventions/)
-  assert.match(salle, /JACKPOT.*ROULETTE.*CARTES.*ROUE/)
+  assert.match(salle, /Le Grand Palais/)
+  assert.match(salle, /@/)
   assert.match(salle, /\+[-=]+\+/)
   assert.equal(propos.split('\n').length, 3)
   assert.match(commandes, /curl -sL --max-time 10/)
+  assert.match(commandes, /\/palais/)
   assert.doesNotMatch(texte, /<[a-z!/][^>]*>/i)
   assert.ok(
     stripVTControlCharacters(texte)
@@ -60,6 +72,12 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
     ['inventions', /Le World Wide Web/],
     ['inventions/web', /Tim Berners-Lee/],
     ['souvenirs', /Aucun souvenir/],
+    ['palais', /Bar Lounge & Machines à sous/],
+    ['palais/accueil', /Claire, hôtesse/],
+    ['palais/blackjack', /Cartes/],
+    ['palais/roulette', /Roulette/],
+    ['palais/bar', /Julian, barman/],
+    ['palais/vip', /Roue de la fortune/],
   ]) {
     const ecran = await fetch(new URL(chemin, url), { headers: curl })
     assert.equal(ecran.status, 200)
@@ -70,6 +88,10 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
     assert.match(contenu, attendu)
     assert.ok(contenu.split('\n').every((ligne) => [...ligne].length <= 80))
   }
+
+  const zoneInconnue = await fetch(new URL('palais/inconnu', url), { headers: curl })
+  assert.equal(zoneInconnue.status, 404)
+  assert.match(await zoneInconnue.text(), /\/palais/)
 
   for (const [id, statut] of [
     ['inconnu', 404],
