@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { stripVTControlCharacters } from 'node:util'
 import { createServer } from 'vite'
 
 test('la racine sert le terminal à curl et le casino au navigateur', async (t) => {
@@ -16,12 +17,19 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
   assert.equal(terminal.headers.get('vary'), 'Accept, User-Agent')
 
   const texte = await terminal.text()
-  const [titre, propos, commandes] = texte.trimEnd().split('\n\n')
-  assert.equal(titre, 'Le Casino des Inventions')
+  assert.ok(texte.includes('\u001b['), 'L’accueil utilise des couleurs ANSI')
+  const [salle, propos, commandes] = stripVTControlCharacters(texte).trimEnd().split('\n\n')
+  assert.match(salle, /Le Casino des Inventions/)
+  assert.match(salle, /JACKPOT.*ROULETTE.*CARTES.*ROUE/)
+  assert.match(salle, /\+[-=]+\+/)
   assert.equal(propos.split('\n').length, 3)
   assert.match(commandes, /curl -sL --max-time 10/)
   assert.doesNotMatch(texte, /<[a-z!/][^>]*>/i)
-  assert.ok(texte.split('\n').every((ligne) => [...ligne].length <= 80))
+  assert.ok(
+    stripVTControlCharacters(texte)
+      .split('\n')
+      .every((ligne) => [...ligne].length <= 80),
+  )
 
   for (const headers of [
     navigateur,
@@ -56,7 +64,9 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
     const ecran = await fetch(new URL(chemin, url), { headers: curl })
     assert.equal(ecran.status, 200)
     assert.equal(ecran.headers.get('content-type'), 'text/plain; charset=utf-8')
-    const contenu = await ecran.text()
+    const brut = await ecran.text()
+    assert.ok(brut.includes('\u001b['))
+    const contenu = stripVTControlCharacters(brut)
     assert.match(contenu, attendu)
     assert.ok(contenu.split('\n').every((ligne) => [...ligne].length <= 80))
   }

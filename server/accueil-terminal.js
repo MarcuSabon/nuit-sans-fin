@@ -1,12 +1,37 @@
 import { INVENTIONS, formaterAnnee, getInvention } from '../src/data/inventions.js'
 
-const ACCUEIL = `Le Casino des Inventions
+// Or, néon et tapis reprennent les couleurs de la salle 3D dans theme.css.
+const OR = '48;2;20;12;16;38;2;212;175;55'
+const NEON = '48;2;20;12;16;38;2;255;63;164'
+const TAPIS = '48;2;14;77;51;38;2;243;233;210'
+const peindre = (style, texte) => `\u001b[${style}m${texte}\u001b[0m`
+const BORDURE = peindre(OR, `+${'='.repeat(74)}+`)
+
+function ligneSalle(texte, style = OR) {
+  const marge = 74 - [...texte].length
+  const gauche = Math.floor(marge / 2)
+  return peindre(style, `|${' '.repeat(gauche)}${texte}${' '.repeat(marge - gauche)}|`)
+}
+
+const SALLE = [
+  BORDURE,
+  ligneSalle('*  *  *     Le Casino des Inventions     *  *  *', NEON),
+  ligneSalle('2026  /  SALLE DE JEU  /  2046'),
+  ligneSalle('+-----------+    +----------+    +----------+    +----------+', TAPIS),
+  ligneSalle('|  JACKPOT  |    | ROULETTE |    |  CARTES  |    |   ROUE   |', TAPIS),
+  ligneSalle('| [7][7][7] |    |  ( 00 )  |    |  [A][K]  |    |   (O)    |', TAPIS),
+  ligneSalle('+-----------+    +----------+    +----------+    +----------+', TAPIS),
+  BORDURE,
+].join('\n')
+
+const ACCUEIL = `${SALLE}
 
 De retour de 2046, vous tentez de retrouver vos souvenirs.
 Le croupier vous ouvre les portes d'un musée de ${INVENTIONS.length} inventions.
 Explorez le casino et jouez pour redécouvrir les réussites de l'humanité.
 
-Commandes disponibles
+${peindre(NEON, ' Commandes disponibles ')}
+  Définissez URL avec l’adresse du site avant de copier une commande.
   curl -sL --max-time 10 "$URL/"                 Accueil
   curl -sL --max-time 10 "$URL/inventions"       Catalogue
   curl -sL --max-time 10 "$URL/inventions/webb"  Exemple de fiche
@@ -14,8 +39,10 @@ Commandes disponibles
 `
 
 function ecran(titre, contenu) {
-  const lignes = contenu.flatMap((ligne) => ligne.match(/.{1,78}(?:\s|$)|\S{1,78}/gu) ?? [''])
-  return `${titre}\n${'='.repeat(titre.length)}\n\n${lignes.map((ligne) => ligne.trimEnd()).join('\n')}\n`
+  const couper = (ligne) =>
+    (ligne.match(/.{1,73}(?:\s|$)|\S{1,73}/gu) ?? ['']).map((partie) => partie.trimEnd())
+  const entete = couper(titre).map((ligne) => ligneSalle(ligne, NEON))
+  return [BORDURE, ...entete, BORDURE, '', ...contenu.flatMap(couper), ''].join('\n')
 }
 
 function repondre(res, corps, statut = 200, json = false) {
@@ -42,7 +69,7 @@ async function epingler(req, res, souvenirs) {
   if (!invention) return repondre(res, 'Invention introuvable.\n', 404)
   const nouveau = !souvenirs.has(id)
   souvenirs.add(id)
-  repondre(res, `Souvenir épinglé : ${invention.nom}\nMur : /souvenirs\n`, nouveau ? 201 : 200)
+  repondre(res, ecran('Souvenir épinglé', [invention.nom, 'Mur : /souvenirs']), nouveau ? 201 : 200)
 }
 
 function accueilTerminal(req, res, next, souvenirs) {
@@ -75,10 +102,12 @@ function accueilTerminal(req, res, next, souvenirs) {
   let corps = ACCUEIL
   if (chemin === '/inventions') {
     corps = ecran('Catalogue des inventions', [
+      'ANNÉE               | INVENTION',
+      `--------------------+${'-'.repeat(52)}`,
       ...[...INVENTIONS]
         .reverse()
         .flatMap((inv) => [
-          `${formaterAnnee(inv.annee, inv.environ)} | ${inv.nom}`,
+          `${formaterAnnee(inv.annee, inv.environ).padEnd(20)}| ${inv.nom}`,
           `  /inventions/${inv.id}`,
         ]),
       '',
@@ -101,6 +130,8 @@ function accueilTerminal(req, res, next, souvenirs) {
   }
   if (chemin === '/souvenirs') {
     corps = ecran('Mur des souvenirs', [
+      `${souvenirs.size} / ${INVENTIONS.length} souvenirs épinglés`,
+      '',
       ...(souvenirs.size
         ? [...souvenirs].map((id) => getInvention(id).nom)
         : ['Aucun souvenir épinglé.']),
