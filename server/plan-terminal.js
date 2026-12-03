@@ -1,16 +1,69 @@
 import {
+  ACCUEIL,
+  BAR,
+  COFFRE,
   DEPART_PLAN,
   ENCEINTE,
   MURS,
   PERSONNAGES,
   PLACES,
   TAPIS_ROUGE,
+  TABLES_BLACKJACK,
+  TABLES_ROULETTE,
+  TABLES_VIP,
   ZONES,
   zoneA,
 } from '../src/casino/plan.js'
 
-const LARGEUR = 61
-const HAUTEUR = 15
+const LARGEUR = 69
+const HAUTEUR = 19
+const ENSEIGNES = {
+  accueil: 'HALL',
+  blackjack: 'BLACKJACK',
+  roulette: 'ROULETTE',
+  bar: 'BAR LOUNGE',
+  vip: 'SALON VIP',
+}
+
+export const VUES_SALLES = {
+  accueil: [
+    '             +----------------------+',
+    '    (o)      |      RÉCEPTION       |      (o)',
+    '   /| |\\     |    Claire, hôtesse   |     /| |\\',
+    '             +----------------------+',
+    '        BLACKJACK  <-  TAPIS ROUGE  ->  ROULETTE',
+  ],
+  blackjack: [
+    '            +---------------------------+',
+    '            |      [A] [K]   [ ? ]      |',
+    '            |   o     TAPIS VERT     o  |',
+    '             \\_________________________/',
+    '                Plus tôt ou plus tard ?',
+  ],
+  roulette: [
+    '             .-------[0] [32]-------.',
+    '          .-´ [15]       o       [26] `-.',
+    '          |------- ROULETTE DU TEMPS ----|',
+    '          `-.       [19] [4]          .-´',
+    '              `---------------------´',
+  ],
+  bar: [
+    '       +------------------+        +------------------+',
+    '       |      JACKPOT     |        |    BAR LOUNGE     |',
+    '       |     [7][7][7]    |        |    |_| |_| |_|    |',
+    '       +------------------+        +------------------+',
+    '                                        o   o   o   o',
+  ],
+  vip: [
+    '          ROUE DE LA FORTUNE           COFFRE-FORT',
+    '                 v                   +--------------+',
+    '            .----+----.              |   ,----.     |',
+    '           /  \\  |  /  \\             |   | () |     |',
+    '          |-----(*)-----|            |   `----´     |',
+    '           \\  /  |  \\  /             +--------------+',
+    '            `----+----´              TABLES VIP  o o',
+  ],
+}
 const MACHINES = {
   jackpot: ['J', 'Jackpot des époques'],
   cartes: ['C', 'Cartes · Plus tôt ou plus tard ?'],
@@ -23,6 +76,21 @@ function grille(x, z) {
     Math.round(((x - ENCEINTE.x1) / (ENCEINTE.x2 - ENCEINTE.x1)) * (LARGEUR - 1)),
     Math.round(((z - ENCEINTE.z1) / (ENCEINTE.z2 - ENCEINTE.z1)) * (HAUTEUR - 1)),
   ]
+}
+
+function poserEnseigne(carte, zone) {
+  const texte = ENSEIGNES[zone.id]
+  const [gauche, haut] = grille(zone.x1, zone.z1)
+  const [droite, bas] = grille(zone.x2, zone.z2)
+  for (let y = haut + 1; y < bas; y++) {
+    const ligne = carte[y]
+    for (let x = gauche + 1; x + texte.length <= droite; x++) {
+      if (!ligne.slice(x - 1, x + texte.length + 1).every((caseCarte) => caseCarte === ' '))
+        continue
+      ligne.splice(x, texte.length, ...texte)
+      return
+    }
+  }
 }
 
 export function dessinerPalais(zone) {
@@ -56,6 +124,22 @@ export function dessinerPalais(zone) {
     const [x, y] = grille(DEPART_PLAN.x, DEPART_PLAN.z)
     carte[y][x] = '@'
   }
+  for (const salle of ZONES) poserEnseigne(carte, salle)
+  for (const meuble of [
+    ACCUEIL,
+    BAR,
+    COFFRE,
+    ...TABLES_BLACKJACK,
+    ...TABLES_ROULETTE,
+    ...TABLES_VIP,
+  ]) {
+    const [x, y] = grille((meuble.x1 + meuble.x2) / 2, (meuble.z1 + meuble.z2) / 2)
+    if (carte[y][x] === ' ') carte[y][x] = '+'
+  }
+  for (const personnage of PERSONNAGES) {
+    const [x, y] = grille(personnage.x, personnage.z)
+    if (carte[y][x] === ' ') carte[y][x] = 'o'
+  }
   return carte.map((ligne) => ligne.join(''))
 }
 
@@ -68,7 +152,7 @@ export function contenuPalais(zone) {
     'NORD / SALON VIP',
     ...dessinerPalais(zone),
     'SUD / ENTRÉE',
-    '@ Vous êtes ici   : Tapis rouge   # Mur',
+    '@ Vous êtes ici   : Tapis rouge   # Mur   + Meuble   o Personnage',
     'J Jackpot   C Cartes   R Roulette   F Roue de la fortune',
     ...(zone ? ['', ...machines, ...personnages.map(({ nom }) => nom)] : []),
     '',

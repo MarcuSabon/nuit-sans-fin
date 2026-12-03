@@ -22,13 +22,25 @@ function Mur() {
 
   useEffect(() => {
     const controleur = new AbortController()
-    fetch('/api/souvenirs', { signal: controleur.signal })
-      .then((reponse) => reponse.json())
-      .then((ids) => setSouvenirs(ids.map(getInvention).filter(Boolean)))
-      .catch(() => {
+    let prochainReleve
+    async function actualiser() {
+      try {
+        const reponse = await fetch('/api/souvenirs', { signal: controleur.signal })
+        const ids = await reponse.json()
+        if (controleur.signal.aborted) return
+        setSouvenirs(ids.map(getInvention).filter(Boolean))
+        setErreur(false)
+      } catch {
         if (!controleur.signal.aborted) setErreur(true)
-      })
-    return () => controleur.abort()
+      } finally {
+        if (!controleur.signal.aborted) prochainReleve = setTimeout(actualiser, 1000)
+      }
+    }
+    void actualiser()
+    return () => {
+      controleur.abort()
+      clearTimeout(prochainReleve)
+    }
   }, [])
 
   return (
@@ -36,8 +48,10 @@ function Mur() {
       <h1>Mur des souvenirs</h1>
       {erreur && <p role="alert">Le mur des souvenirs est indisponible.</p>}
       {!erreur && souvenirs === null && <p role="status">Chargement…</p>}
-      {souvenirs?.length === 0 && <p>Aucun souvenir épinglé.</p>}
-      {souvenirs?.length > 0 && <ListeInventions inventions={souvenirs} />}
+      <div aria-live="polite">
+        {souvenirs?.length === 0 && <p>Aucun souvenir épinglé.</p>}
+        {souvenirs?.length > 0 && <ListeInventions inventions={souvenirs} />}
+      </div>
       <Link to="/inventions">Voir le catalogue</Link>
     </section>
   )

@@ -36,11 +36,12 @@ inventions que les joueurs du navigateur et épingler un souvenir sur un mur vis
       nouvel épinglage via `curl -d "id=<id>" https://HOST/souvenirs` apparaît dans le terminal
       et dans le navigateur sans connexion. La progression du Jackpot est actuellement stockée
       dans le navigateur. Le mur commun donne une action vérifiable depuis les deux clients.
-  - [x] Épinglage et lecture partagée sur le même serveur local, avec stockage en mémoire.
+  - [x] Épinglage par `curl` ou par le menu clavier, affiché automatiquement dans le mur web.
   - [ ] Brancher la persistance Firestore pour le déploiement public.
 - [x] **5 · Binôme · Soigner l'écran fixe.** L'accueil représente le Grand Palais et son tapis
-      rouge en ASCII à partir du plan de la 3D. `/palais` relie les cinq zones et affiche leurs
-      machines et personnages. Les tests mesurent la largeur après retrait des séquences ANSI.
+      rouge en ASCII à partir du plan de la 3D. Les cinq zones ont des enseignes et leurs propres
+      illustrations. `npm run terminal` les rend accessibles au clavier, et les chemins `curl`
+      restent disponibles. Les tests mesurent la largeur après retrait des séquences ANSI.
 - [ ] **6 · Ensemble · Valider le rendu.** Rejouer l'accueil, les trois écrans et l'épinglage
       depuis un autre réseau, puis vérifier le navigateur sur la même URL. Conserver l'URL et les
       commandes de démonstration et garder le site en ligne jusqu'au vendredi 11 décembre 2026.

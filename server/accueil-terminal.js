@@ -1,13 +1,19 @@
 import { INVENTIONS, formaterAnnee, getInvention } from '../src/data/inventions.js'
 import { ZONES } from '../src/casino/plan.js'
-import { contenuPalais, dessinerPalais } from './plan-terminal.js'
+import { VUES_SALLES, contenuPalais, dessinerPalais } from './plan-terminal.js'
 
 // Or, néon et tapis rouge reprennent les couleurs de la salle 3D dans theme.css.
 const OR = '48;2;20;12;16;38;2;212;175;55'
 const NEON = '48;2;20;12;16;38;2;255;63;164'
 const TAPIS_ROUGE = '48;2;139;30;30;38;2;243;233;210'
+const TAPIS_VERT = '48;2;14;77;51;38;2;243;233;210'
 const peindre = (style, texte) => `\u001b[${style}m${texte}\u001b[0m`
 const BORDURE = peindre(OR, `+${'='.repeat(74)}+`)
+const colorerCarte = (ligne) =>
+  ligne.replace(
+    /[:@]/g,
+    (repere) => `${peindre(repere === '@' ? NEON : TAPIS_ROUGE, repere)}\u001b[${OR}m`,
+  )
 
 function ligneSalle(texte, style = OR) {
   const marge = 74 - [...texte].length
@@ -19,9 +25,7 @@ const SALLE = [
   BORDURE,
   ligneSalle('*  *  *     Le Casino des Inventions     *  *  *', NEON),
   ligneSalle('Le Grand Palais  /  NORD : VIP'),
-  ...dessinerPalais().map((ligne) =>
-    ligneSalle(ligne).replaceAll(':', `${peindre(TAPIS_ROUGE, ':')}\u001b[${OR}m`),
-  ),
+  ...dessinerPalais().map((ligne) => colorerCarte(ligneSalle(ligne))),
   ligneSalle('@ Vous êtes ici · Hall d’entrée'),
   BORDURE,
 ].join('\n')
@@ -41,11 +45,16 @@ ${peindre(NEON, ' Commandes disponibles ')}
   curl -sL --max-time 10 "$URL/souvenirs"        Mur des souvenirs
 `
 
-function ecran(titre, contenu) {
+function ecran(titre, contenu, illustration = []) {
   const couper = (ligne) =>
     (ligne.match(/.{1,73}(?:\s|$)|\S{1,73}/gu) ?? ['']).map((partie) => partie.trimEnd())
   const entete = couper(titre).map((ligne) => ligneSalle(ligne, NEON))
-  return [BORDURE, ...entete, BORDURE, '', ...contenu.flatMap(couper), ''].join('\n')
+  const largeur = Math.max(0, ...illustration.map((ligne) => ligne.length))
+  const vue = illustration.map((ligne) => ligneSalle(ligne.padEnd(largeur), TAPIS_VERT))
+  const corps = contenu
+    .flatMap(couper)
+    .map((ligne) => (/^#{2}.*#{2}$/.test(ligne) ? colorerCarte(ligneSalle(ligne)) : ligne))
+  return [BORDURE, ...entete, ...vue, BORDURE, '', ...corps, ''].join('\n')
 }
 
 function repondre(res, corps, statut = 200, json = false) {
@@ -72,7 +81,16 @@ async function epingler(req, res, souvenirs) {
   if (!invention) return repondre(res, 'Invention introuvable.\n', 404)
   const nouveau = !souvenirs.has(id)
   souvenirs.add(id)
-  repondre(res, ecran('Souvenir épinglé', [invention.nom, 'Mur : /souvenirs']), nouveau ? 201 : 200)
+  const action = ecran(
+    'Souvenir épinglé',
+    [invention.nom, 'Mur : /souvenirs'],
+    [
+      '      .------.       ',
+      `      | ${nouveau ? '  +  ' : '  =  '}|       `,
+      '      `------´       ',
+    ],
+  )
+  repondre(res, action, nouveau ? 201 : 200)
 }
 
 function accueilTerminal(req, res, next, souvenirs) {
@@ -108,46 +126,71 @@ function accueilTerminal(req, res, next, souvenirs) {
   if (chemin === '/palais' || salle) {
     const zone = ZONES.find(({ id }) => id === salle?.[1])
     if (salle && !zone) return repondre(res, 'Salle introuvable.\nPlan : /palais\n', 404)
-    corps = ecran(zone?.nom ?? 'Le Grand Palais', contenuPalais(zone))
+    corps = ecran(zone?.nom ?? 'Le Grand Palais', contenuPalais(zone), VUES_SALLES[zone?.id])
   }
   if (chemin === '/inventions') {
-    corps = ecran('Catalogue des inventions', [
-      'ANNÉE               | INVENTION',
-      `--------------------+${'-'.repeat(52)}`,
-      ...[...INVENTIONS]
-        .reverse()
-        .flatMap((inv) => [
-          `${formaterAnnee(inv.annee, inv.environ).padEnd(20)}| ${inv.nom}`,
-          `  /inventions/${inv.id}`,
-        ]),
-      '',
-      'Accueil : /   Mur : /souvenirs',
-    ])
+    corps = ecran(
+      'Catalogue des inventions',
+      [
+        'ANNÉE               | INVENTION',
+        `--------------------+${'-'.repeat(52)}`,
+        ...[...INVENTIONS]
+          .reverse()
+          .flatMap((inv) => [
+            `${formaterAnnee(inv.annee, inv.environ).padEnd(20)}| ${inv.nom}`,
+            `  /inventions/${inv.id}`,
+          ]),
+        '',
+        'Accueil : /   Plan : /palais   Mur : /souvenirs',
+      ],
+      [
+        '    +-------------+   VITRINE DU MUSÉE   +-------------+',
+        '    |   [2006]    |-----> [2026] ------->|   [2046]    |',
+        '    +-------------+                     +-------------+',
+      ],
+    )
   }
   if (fiche) {
     const inv = getInvention(fiche[1])
     if (!inv) return repondre(res, 'Invention introuvable.\nCatalogue : /inventions\n', 404)
-    corps = ecran(inv.nom, [
-      `${formaterAnnee(inv.annee, inv.environ)} | ${inv.inventeur} | ${inv.lieu}`,
-      '',
-      inv.resume,
-      '',
-      inv.source ? `Source : ${inv.source}` : 'Souvenir fictif.',
-      '',
-      `curl -sL -d 'id=${inv.id}' "$URL/souvenirs"`,
-      'Catalogue : /inventions',
-    ])
+    corps = ecran(
+      inv.nom,
+      [
+        `${formaterAnnee(inv.annee, inv.environ)} | ${inv.inventeur} | ${inv.lieu}`,
+        '',
+        inv.resume,
+        '',
+        inv.source ? `Source : ${inv.source}` : 'Souvenir fictif.',
+        '',
+        `curl -sL -d 'id=${inv.id}' "$URL/souvenirs"`,
+        'Catalogue : /inventions   Mur : /souvenirs',
+      ],
+      [
+        '           +---------- CARTEL DU MUSÉE ----------+',
+        `           |  ${String(inv.annee).padEnd(10)}   ${inv.categorie.padEnd(22)} |`,
+        '           +-------------------------------------+',
+      ],
+    )
   }
   if (chemin === '/souvenirs') {
-    corps = ecran('Mur des souvenirs', [
-      `${souvenirs.size} / ${INVENTIONS.length} souvenirs épinglés`,
-      '',
-      ...(souvenirs.size
-        ? [...souvenirs].map((id) => getInvention(id).nom)
-        : ['Aucun souvenir épinglé.']),
-      '',
-      'Catalogue : /inventions',
-    ])
+    const epingles = Math.round((souvenirs.size / INVENTIONS.length) * 28)
+    corps = ecran(
+      'Mur des souvenirs',
+      [
+        `${souvenirs.size} / ${INVENTIONS.length} souvenirs épinglés`,
+        '',
+        ...(souvenirs.size
+          ? [...souvenirs].map((id) => getInvention(id).nom)
+          : ['Aucun souvenir épinglé.']),
+        '',
+        'Catalogue : /inventions   Plan : /palais',
+      ],
+      [
+        '            +-------------- ÉPINGLES --------------+',
+        `            |     ${'*'.repeat(epingles)}${'.'.repeat(28 - epingles)}     |`,
+        '            +--------------------------------------+',
+      ],
+    )
   }
   repondre(res, corps)
 }
