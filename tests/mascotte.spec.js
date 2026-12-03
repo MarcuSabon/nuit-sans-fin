@@ -334,3 +334,45 @@ test('les réponses produisent un seul résultat, une aide adaptée et des fiche
     await expect(page.getByRole('list', { name: 'Inventions révélées' })).toBeFocused()
   }
 })
+
+test('parcours entièrement au clavier : Tab, retour arrière, Entrée, Espace et Échap', async ({
+  page,
+}) => {
+  async function atteindre(nom) {
+    const bouton = page.getByRole('button', { name: nom, exact: true })
+    await expect(bouton).toBeVisible()
+    for (let passage = 0; passage < 40; passage++) {
+      if (await bouton.evaluate((el) => el === document.activeElement)) return
+      await page.keyboard.press('Tab')
+    }
+    throw new Error(`Le clavier n’atteint pas « ${nom} ».`)
+  }
+  await page.goto('/')
+  await atteindre('Aide de Mémo')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.memo-conseil')).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(page.getByRole('button', { name: 'Faire taire Mémo', exact: true })).toBeFocused()
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('button', { name: 'Réactiver les suggestions' })).toBeFocused()
+  await page.keyboard.press('Space')
+  await atteindre('Aide de Mémo')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.memo-conseil')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Découvrir le Jackpot' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Le Jackpot des époques' })).toBeFocused()
+  await atteindre('Réglages de Mémo')
+  await page.keyboard.press('Enter')
+  await expect(page.getByLabel('Fréquence des suggestions')).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(page.getByLabel('Fréquence des suggestions')).toHaveValue('bavarde')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Réglages de Mémo', exact: true })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).not.toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Le Jackpot des époques', exact: true }),
+  ).toBeFocused()
+})

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useMascotte } from '../../hooks/useMascotte.js'
 import { usePrefereMoinsDeMouvement } from '../../hooks/usePrefereMoinsDeMouvement.js'
 import ReglagesMascotte from './ReglagesMascotte.jsx'
@@ -12,6 +12,10 @@ export default function Mascotte() {
   const boutonReglages = useRef(null)
   const contenu = useRef(null)
   const moinsDeMouvement = usePrefereMoinsDeMouvement()
+  const [demande, setDemande] = useState(0)
+  useLayoutEffect(() => {
+    if (demande > 0) contenu.current?.focus()
+  }, [demande])
 
   function fermerReglages() {
     setReglages(false)
@@ -25,7 +29,7 @@ export default function Mascotte() {
   function demanderAide() {
     setErreurAction('')
     controleur.demanderAide()
-    requestAnimationFrame(() => contenu.current?.focus())
+    setDemande((numero) => numero + 1)
   }
   return (
     <aside
