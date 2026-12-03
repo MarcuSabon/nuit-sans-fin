@@ -49,7 +49,8 @@
    (Wikipédia FR au minimum) ; ne jamais inventer une date ou un fait réel (en cas de doute,
    `aVerifier: true`). Les inventions imaginées (2027–2046) portent `fiction: true` et
    l'interface les signale toujours comme « Souvenir du futur », sans ambiguïté possible.
-6. **`main` est en ligne** (déployé à chaque push) : `npm run check` doit passer avant tout commit.
+6. **`main` et `dev` sont en ligne** (déployés à chaque push, voir §10) : `npm run check` doit
+   passer avant tout commit. Le jeu se développe sur `dev`, jamais directement sur `main`.
 7. **Sécurité** : jamais de secret dans le code, jamais lire ni commiter `.env.local`,
    jamais `git push --force` sur `main`.
 8. **Jamais d'attribution IA** dans les commits ou PR (pas de ligne `Co-Authored-By`).
@@ -87,6 +88,9 @@ src/
   styles/                  theme.css (charte) et base.css
 public/                    Fichiers servis tels quels (modèles .glb, sons, images)
 ```
+
+**Ce code vit sur la branche `dev`** (voir §10) : `main` ne porte que les règles communes et la
+version stable mise en ligne.
 
 **Une zone = une personne à la fois.** Un agent ne modifie pas la zone d'un autre : il décrit son
 besoin dans sa PR ou son résumé. Pour cadrer un agent, commence ta demande par « Rôle : … ».
@@ -145,7 +149,7 @@ besoin dans sa PR ou son résumé. Pour cadrer un agent, commence ta demande par
 - Pistes évaluées : embeddings multilingues via `@huggingface/transformers`
   (environ 118 Mo, sur processeur, marche sur tous les PC ; le modèle 23 Mo ne comprend que
   l'anglais) ; LLM local via WebLLM (environ 1 Go, carte graphique WebGPU obligatoire).
-- État actuel : `src/ia/index.js` expose l'API ; l'implémentation est un repli heuristique
+- État actuel (branche `dev`) : `src/ia/index.js` expose l'API ; l'implémentation est un repli heuristique
   (privilégie les inventions jamais vues). À remplacer par un vrai modèle sans changer l'API.
 
 ## 8. Contenu : schéma d'une invention
@@ -191,21 +195,31 @@ La progression (jetons, découvertes) est stockée dans le navigateur (`localSto
 
 ## 10. Git et travail en équipe
 
-- Une tâche = une branche `feat/…` ou `fix/…`, puis une pull request vers `main`.
-  La PR reçoit un lien d'aperçu Firebase : on teste dessus avant de fusionner.
+- **Deux branches principales :**
+  - `main` : les règles communes (ce fichier et ses copies) et la version stable, en ligne sur
+    <https://nuit-sans-fin.web.app>. On n'y pousse que des changements de règles, et la fusion
+    finale de `dev`.
+  - `dev` : le jeu en cours, mis en ligne à chaque push sur le canal d'aperçu Firebase `dev`
+    (lien dans l'onglet Actions de GitHub, tâche Deploy).
+- Une tâche = une branche `feat/…` ou `fix/…` **créée depuis `dev`**, puis une pull request
+  **vers `dev`**. La PR reçoit un lien d'aperçu Firebase : on teste dessus avant de fusionner.
+- **Rendu : au plus tard vers 7 h 30**, pull request de `dev` vers `main` pour mettre le jeu en
+  ligne avant 8 h 01.
+- Une règle commune change ? Modifier AGENTS.md sur `main` (puis `npm run agents:sync`), et
+  fusionner `main` dans `dev` pour que tout le monde l'ait.
 - `git pull --rebase` souvent, petits commits, messages courts à l'impératif.
-- Fusionner seulement si la CI est verte. `main` doit toujours marcher : il est en ligne.
+- Fusionner seulement si la CI est verte.
 
 ## 11. Recettes
 
 - **Ajouter une machine** : copier `src/casino/machines/_modele/` vers `machines/<id>/`, remplir
   `index.js` (choisir une `position` libre), ajouter une ligne dans `registre.js`,
-  puis vérifier en vue 3D **et** en vue 2D. Exemple complet : `machines/jackpot/`.
+  puis vérifier en vue 3D **et** en vue 2D. Exemple complet : `machines/jackpot/` (sur `dev`).
 - **Ajouter une invention** : une entrée dans `src/data/inventions.js`, avec une source.
 - **Ajouter un modèle 3D** : fichier `.glb` compressé dans `public/modeles/`, licence notée
   dans `public/modeles/CREDITS.md` (privilégier CC0, par exemple les kits de Kenney).
-- **Bonus casino visés** : 404 « Rien ne va plus » (fait), mode aléatoire « Faites vos jeux »
-  (fait), sons, avatars-jetons, code Konami → jackpot, favicon en jeton.
+- **Bonus casino visés** : 404 « Rien ne va plus » et mode aléatoire « Faites vos jeux »
+  (faits sur `dev`), sons, avatars-jetons, code Konami → jackpot, favicon en jeton.
 
 ## 12. Avant de dire « terminé »
 

@@ -7,19 +7,29 @@ Défi visé : **CGI — « All in sur l'expérience utilisateur »** (ergonomie 
 Le musée est un casino en 3D dans le navigateur : chaque machine est une salle du musée.
 On joue pour découvrir des inventions, on apprend pour gagner des jetons. Aucun argent réel.
 
-- **Site en ligne** : <https://nuit-sans-fin.web.app> (mis à jour à chaque push sur `main`)
 - **Règles pour toute l'équipe et toutes les IA** : [AGENTS.md](AGENTS.md) — à lire en premier
+
+## Les branches
+
+| Branche | Contenu                                    | En ligne                                          |
+| ------- | ------------------------------------------ | ------------------------------------------------- |
+| `main`  | Règles communes + version stable           | <https://nuit-sans-fin.web.app>                   |
+| `dev`   | **Le jeu en cours** : c'est ici qu'on code | canal d'aperçu `dev` (lien dans Actions → Deploy) |
+
+On part toujours de `dev`, on revient dans `dev` par pull request. **Vers 7 h 30 au plus tard** :
+pull request de `dev` vers `main` pour mettre le jeu en ligne avant le rendu de 8 h 01.
 
 ## Démarrer
 
 ```bash
 git clone git@github.com:MarcuSabon/nuit-sans-fin.git && cd nuit-sans-fin
+git switch dev               # le jeu est sur dev
 npm install
 cp .env.example .env.local   # config Firebase : demander à l'équipe (jamais sur Git)
 npm run dev                  # http://localhost:5173
 ```
 
-La page Démo (`/demo`) a besoin de `.env.local` ; le casino fonctionne sans.
+La page Démo (`/demo`) a besoin de `.env.local` ; le casino (sur `dev`) fonctionne sans.
 
 ## Se répartir le travail
 
@@ -34,9 +44,10 @@ Chaque personne prend **une zone** (détail : AGENTS.md §4) et travaille sur sa
 | 1 personne | Charte, accessibilité, relecture : `src/styles/`, tests clavier     |
 
 ```bash
-git switch -c feat/ma-tache     # une branche par tâche
-npm run check                   # avant chaque commit
-git push -u origin feat/ma-tache  # puis ouvrir une PR : un lien d'aperçu est posté dedans
+git switch dev && git pull                # toujours partir de dev à jour
+git switch -c feat/ma-tache               # une branche par tâche
+npm run check                             # avant chaque commit
+git push -u origin feat/ma-tache          # puis PR vers dev : un lien d'aperçu est posté dedans
 ```
 
 ## Utiliser les agents IA
@@ -71,8 +82,8 @@ Dans Claude Code : « Utilise l'agent machine pour… ». Rôles : `machine`, `s
 ## Infrastructure (déjà en place)
 
 - Hébergement **Firebase Hosting**, base **Firestore** (région `nam5`), projet `nuit-sans-fin`.
-- **GitHub Actions** : `ci.yml` vérifie chaque push et PR ; `deploy.yml` met en ligne `main` et
-  crée un aperçu pour chaque PR. Secrets GitHub : `FIREBASE_SERVICE_ACCOUNT_NUIT_SANS_FIN` et
+- **GitHub Actions** : `ci.yml` vérifie chaque push (`main`, `dev`) et chaque PR ; `deploy.yml`
+  met en ligne `main`, publie `dev` sur le canal d'aperçu `dev` et crée un aperçu pour chaque PR. Secrets GitHub : `FIREBASE_SERVICE_ACCOUNT_NUIT_SANS_FIN` et
   les six `VITE_FIREBASE_*`.
 - La config Web Firebase n'est pas un vrai secret (elle finit dans le JS du site) : la sécurité
   repose sur `firestore.rules`.

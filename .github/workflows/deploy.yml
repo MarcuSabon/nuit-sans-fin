@@ -1,12 +1,13 @@
 # Déploie sur Firebase Hosting :
 #  - push sur main   -> site en ligne (canal "live")
+#  - push sur dev    -> canal d'aperçu "dev" (le jeu en cours ; lien affiché dans cette tâche)
 #  - pull request    -> URL d'aperçu temporaire postée en commentaire de la PR
-# Secrets GitHub nécessaires : voir README (section Déploiement).
+# Secrets GitHub nécessaires : voir README (section Infrastructure).
 name: Deploy
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
 
 permissions:
@@ -39,4 +40,6 @@ jobs:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_NUIT_SANS_FIN }}
           projectId: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
-          channelId: ${{ github.event_name == 'push' && 'live' || '' }}
+          # main -> live ; dev -> canal "dev" ; PR -> canal temporaire choisi par l'action
+          channelId: ${{ github.event_name == 'push' && (github.ref_name == 'main' && 'live' || 'dev') || '' }}
+          expires: 30d
