@@ -14,8 +14,9 @@ Règles :
 - Rendu `frameloop="demand"` : aucune animation continue sans raison ; appelle `invalidate()`.
 - Couleurs uniquement via `useCouleursCasino()` (variables `--casino-*` de theme.css).
 - Modèles `.glb` < 2 Mo, textures ≤ 1024 px, licence notée dans `public/modeles/CREDITS.md`.
-- La 3D est `aria-hidden` : toute action possible en 3D doit l'être aussi via la liste des machines.
-- Respecte `prefers-reduced-motion` (caméra sans transition).
+- La 3D est `aria-hidden` : ce qui compte (machine visée, lieu, résultats) est aussi annoncé en HTML.
+- Le plan (murs, meubles, places des machines) ne se modifie que dans `plan.js`.
+- Respecte `prefers-reduced-motion` (caméra sans transition, pas de balancement de marche).
 
 Termine par `npm run check`, vérifie la scène dans le navigateur (aucune erreur en console),
 puis résume les changements.
