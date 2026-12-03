@@ -186,7 +186,6 @@ export const PLACES = {
   roue: { x: 0, z: Z(200), rotation: 0 },
   // Hall d'entrée, côté est, tournée vers le départ : à droite dès l'arrivée, à l'écart de
   // l'accueil et du tapis rouge (on contourne le comptoir par l'ouest comme par l'est).
-  navette: { x: X(1320), z: Z(1560), rotation: -Math.PI / 2 },
 }
 
 // Obstacles pour les collisions : boîtes et cercles.
@@ -201,7 +200,8 @@ export const BOITES = [
   ...RANGEES,
 ]
 export const CERCLES = [
-  ...PERSONNAGES.map(({ x, z }) => ({ x, z, rayon: RAYON_PERSONNAGE })),
+  // Les personnages qui marchent (guide) ne sont pas fixes : voir personnagesMobiles.js.
+  ...PERSONNAGES.filter((p) => !p.guide).map(({ x, z }) => ({ x, z, rayon: RAYON_PERSONNAGE })),
   ...PLANTES.map(({ x, z }) => ({ x, z, rayon: 0.4 })),
   ...CANAPES.map(({ x, z }) => ({ x, z, rayon: 0.9 })),
 ]

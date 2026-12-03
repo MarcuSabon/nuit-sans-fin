@@ -32,7 +32,7 @@ export default function Casino() {
   const [Casino3D, setCasino3D] = useState(charger3D)
   const [focus, setFocus] = useState(null) // machine choisie (le visiteur s'y rend)
   const { t } = useTraduction()
-  const { machine: traduire } = useContenus()
+  const { machine: traduire, lieu } = useContenus()
   const [ouvert, setOuvert] = useState(false) // panneau de jeu ouvert
   const [regardee, setRegardee] = useState(null) // machine visée et à portée
   const [menuOuvert, setMenuOuvert] = useState(true) // menu des touches (à l'arrivée, sur Échap)
@@ -59,11 +59,16 @@ export default function Casino() {
   const personnageVise = PERSONNAGES.find((p) => p.id === pnjVise) ?? null
   const dialogueOuvert = ouvert || Boolean(pnjOuvert) // un jeu ou une conversation
 
+  // Peut être appelé pendant le rendu (lien /?machine=…) : seulement des changements d'état.
   function choisir(id) {
     setFocus(id)
     setOuvert(Boolean(id))
-    if (id) marquerJouee(id)
   }
+
+  // Une machine ouverte est notée « jouée » (stockage du navigateur) après le rendu.
+  useEffect(() => {
+    if (ouvert && focus) marquerJouee(focus)
+  }, [ouvert, focus, marquerJouee])
 
   // Choix dans la liste du menu : la scène place le visiteur face à la machine (Visiteur.jsx,
   // instantané : aucune animation), puis le jeu s'ouvre. En le fermant, on est devant elle.
@@ -108,7 +113,7 @@ export default function Casino() {
   }, [versLaListe, key])
 
   // Lien direct vers une machine : /?machine=<id> l'ouvre, puis le paramètre est retiré
-  // (ex. « Jouer en famille » pendant la traversée → /?machine=navette).
+  // (ex. /?machine=jackpot).
   const [parametres, setParametres] = useSearchParams()
   const demandee = parametres.get('machine')
   const [traitee, setTraitee] = useState(null)
@@ -276,9 +281,9 @@ export default function Casino() {
               )}
               {!dialogueOuvert && !menuOuvert && !machineRegardee && personnageVise && (
                 <>
-                  <span>{personnageVise.nom}</span>
+                  <Traduit valeur={lieu(personnageVise.nom)} />
                   <button className="btn btn-small" onClick={() => setPnjOuvert(personnageVise.id)}>
-                    Parler <kbd>clic</kbd> <kbd>F</kbd>
+                    {t('casino.parler')} <kbd>{t('casino.toucheClic')}</kbd> <kbd>F</kbd>
                   </button>
                 </>
               )}

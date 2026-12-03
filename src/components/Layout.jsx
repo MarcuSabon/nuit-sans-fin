@@ -29,7 +29,7 @@ export default function Layout() {
     setRegieOuverte(true)
   }
 
-  // Un lien suivi depuis le tableau de bord (ex. « Jouer en famille ») le referme.
+  // Un lien suivi depuis le tableau de bord le referme.
   const [adresse, setAdresse] = useState(pathname + search)
   if (adresse !== pathname + search) {
     setAdresse(pathname + search)

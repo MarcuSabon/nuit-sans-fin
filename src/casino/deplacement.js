@@ -2,7 +2,10 @@
 // Fonctions pures (sans React ni three.js) : faciles à tester et à relire.
 // Le « cap » est l'angle du regard autour de l'axe vertical : on regarde vers (sin cap, cos cap).
 import { MACHINES } from './machines/registre'
-import { BOITES, CERCLES, DEPART_PLAN, PERSONNAGES } from './plan'
+import { BOITES, CERCLES, DEPART_PLAN, PERSONNAGES, RAYON_PERSONNAGE } from './plan'
+import { positionPersonnage } from './personnagesMobiles'
+
+const PERSONNAGES_MOBILES = PERSONNAGES.filter((p) => p.guide)
 
 export const RAYON_VISITEUR = 0.4
 export const HAUTEUR_YEUX = 1.6
@@ -103,6 +106,10 @@ export function corrigerPosition(x, z) {
   for (let passe = 0; passe < 2; passe++) {
     for (const boite of BOITES) p = horsDeLaBoite(p.x, p.z, RAYON_VISITEUR, boite)
     for (const c of CERCLES) p = horsDuCercle(p.x, p.z, RAYON_VISITEUR, c.x, c.z, c.rayon)
+    for (const pnj of PERSONNAGES_MOBILES) {
+      const { x: px, z: pz } = positionPersonnage(pnj)
+      p = horsDuCercle(p.x, p.z, RAYON_VISITEUR, px, pz, RAYON_PERSONNAGE)
+    }
     for (const { position, emprise = RAYON_MACHINE } of MACHINES) {
       p = horsDuCercle(p.x, p.z, RAYON_VISITEUR, position[0], position[2], emprise)
     }
@@ -136,8 +143,9 @@ export function personnageRegarde(x, z, cap) {
   let meilleur = null
   let meilleureDistance = PORTEE_PERSONNAGE
   for (const p of PERSONNAGES) {
-    const vx = p.x - x
-    const vz = p.z - z
+    const ici = positionPersonnage(p) // là où il est vraiment (l'hôtesse peut être partie)
+    const vx = ici.x - x
+    const vz = ici.z - z
     const distance = Math.hypot(vx, vz)
     const devant = distance && (vx * Math.sin(cap) + vz * Math.cos(cap)) / distance
     if (distance < meilleureDistance && devant > CHAMP_INTERACTION) {

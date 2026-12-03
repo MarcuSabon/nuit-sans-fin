@@ -32,6 +32,7 @@ const fr = {
     "La salle 3D n'a pas pu se charger (connexion coupée ?) : choisis une machine ci-dessous.",
   'casino.reessayer3D': 'Réessayer la 3D',
   'casino.jouer': 'Jouer',
+  'casino.parler': 'Parler',
   'casino.toucheClic': 'clic',
   'casino.menuTouches': 'menu et touches',
 
@@ -122,6 +123,7 @@ const en = {
   'casino.echec3D': 'The 3D room could not load (connection lost?): choose a machine below.',
   'casino.reessayer3D': 'Retry 3D',
   'casino.jouer': 'Play',
+  'casino.parler': 'Talk',
   'casino.toucheClic': 'click',
   'casino.menuTouches': 'menu and keys',
 

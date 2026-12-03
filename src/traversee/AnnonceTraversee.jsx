@@ -9,7 +9,6 @@
 //  - Un changement de langue est annoncé dans les deux langues.
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useNavigate } from 'react-router'
 import { useTraduction } from '../i18n/useTraduction'
 import { EVENEMENTS } from './evenements'
 import { fermerAnnonce, useTraversee } from './moteur'
@@ -87,7 +86,6 @@ export default function AnnonceTraversee() {
 
 function CarteAnnonce({ ev }) {
   const { t, langue } = useTraduction(TEXTES_TRAVERSEE)
-  const navigate = useNavigate()
   const [survol, setSurvol] = useState(false)
   const [focusDedans, setFocusDedans] = useState(false)
   const autre = langue === 'fr' ? 'en' : 'fr'
@@ -130,22 +128,6 @@ function CarteAnnonce({ ev }) {
           <p className="annonce-texte annonce-autre-langue" lang={autre}>
             {secondaire.texte}
           </p>
-        )}
-        {ev.action === 'famille' && (
-          <div className="row">
-            <button
-              className="btn btn-small"
-              onClick={() => {
-                fermerAnnonce()
-                navigate('/?machine=navette')
-              }}
-            >
-              <span aria-hidden="true">🎲</span> {t('annonce.jouer')}
-            </button>
-            <button className="btn btn-secondary btn-small" onClick={fermerAnnonce}>
-              {t('annonce.plusTard')}
-            </button>
-          </div>
         )}
       </div>
       <button

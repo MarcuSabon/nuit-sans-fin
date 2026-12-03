@@ -15,7 +15,6 @@ const fr = {
   'bandeau.escale': ({ min }) => `Escale, départ du retour dans ~${min} min`,
   'bandeau.demo': 'démo accélérée',
   'bandeau.pause': 'en pause',
-  'bandeau.famille': 'Pause en famille',
   'bandeau.tableau': 'Tableau de bord',
   'bandeau.courtArrivee': 'Arrivée dans',
   'bandeau.courtEscale': 'Départ du retour dans',
@@ -34,13 +33,8 @@ const fr = {
   'reseau.simule': '(simulé)',
   'reseau.libelle': 'Réseau :',
   'marche.en-ligne': 'Tout fonctionne.',
-  'marche.faible':
-    'Le casino et les jeux marchent normalement ; les cartes postales peuvent mettre du temps à partir.',
-  'marche.hors-ligne':
-    'Ce qui marche encore : tout le casino, tes jetons et les jeux en famille. Les cartes postales partiront au retour du réseau.',
-  'cartes.attente': ({ n }) =>
-    `${n} carte${n > 1 ? 's' : ''} postale${n > 1 ? 's' : ''} en attente`,
-
+  'marche.faible': 'Le casino et les jeux marchent normalement.',
+  'marche.hors-ligne': 'Ce qui marche encore : tout le casino, tes jetons et les jeux.',
   'regie.titre': 'Tableau de bord de la traversée',
   'regie.intro':
     'Simule une traversée Coquelles ⇄ Folkestone : le site réagit à chaque événement (tunnel, réseau coupé, remous, langue…).',
@@ -85,8 +79,6 @@ const fr = {
 
   'annonce.region': 'Annonce de la traversée',
   'annonce.fermer': 'Fermer l’annonce',
-  'annonce.jouer': 'Jouer en famille',
-  'annonce.plusTard': 'Plus tard',
 }
 
 const en = {
@@ -103,7 +95,6 @@ const en = {
   'bandeau.escale': ({ min }) => `Stopover, return trip leaves in ~${min} min`,
   'bandeau.demo': 'fast demo',
   'bandeau.pause': 'paused',
-  'bandeau.famille': 'Family break',
   'bandeau.tableau': 'Dashboard',
   'bandeau.courtArrivee': 'Arriving in',
   'bandeau.courtEscale': 'Return trip leaves in',
@@ -122,10 +113,8 @@ const en = {
   'reseau.simule': '(simulated)',
   'reseau.libelle': 'Network:',
   'marche.en-ligne': 'Everything works.',
-  'marche.faible': 'The casino and games work as usual; postcards may take a while to send.',
-  'marche.hors-ligne':
-    'Still working: the whole casino, your tokens and the family games. Postcards will be sent when the network is back.',
-  'cartes.attente': ({ n }) => `${n} postcard${n === 1 ? '' : 's'} waiting`,
+  'marche.faible': 'The casino and games work as usual.',
+  'marche.hors-ligne': 'Still working: the whole casino, your tokens and the games.',
 
   'regie.titre': 'Crossing dashboard',
   'regie.intro':
@@ -171,8 +160,6 @@ const en = {
 
   'annonce.region': 'Crossing announcement',
   'annonce.fermer': 'Close the announcement',
-  'annonce.jouer': 'Play as a family',
-  'annonce.plusTard': 'Later',
 }
 
 export const TEXTES_TRAVERSEE = { fr, en }

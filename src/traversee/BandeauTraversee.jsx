@@ -1,12 +1,10 @@
 // Bandeau sous l'en-tête : où en est le train, l'état du réseau (icône + texte, jamais la
-// couleur seule), ce qui marche encore, et les raccourcis (pause en famille, tableau de bord).
+// couleur seule), ce qui marche encore, et le raccourci vers le tableau de bord.
 // Il apparaît pendant une traversée, et aussi sans traversée si le VRAI réseau tombe.
 // Sur téléphone, il tient sur une ligne (réseau + minutes restantes) et se déplie à la demande,
 // pour laisser la place à la salle.
 import { useEffect, useId, useState } from 'react'
-import { Link } from 'react-router'
 import { useTraduction } from '../i18n/useTraduction'
-import { useBoiteEnvoi } from './boiteEnvoi'
 import CarteTrajet from './CarteTrajet'
 import { ecoule, useTraversee } from './moteur'
 import { useReseau } from './reseau'
@@ -25,7 +23,6 @@ function lieu(trajet, fraction) {
 export default function BandeauTraversee({ onOuvrirRegie }) {
   const traversee = useTraversee()
   const reseau = useReseau()
-  const { attente } = useBoiteEnvoi()
   const { t } = useTraduction(TEXTES_TRAVERSEE)
   const [maintenant, setMaintenant] = useState(Date.now)
   const [deplie, setDeplie] = useState(false) // détails dépliés (téléphone seulement)
@@ -38,8 +35,7 @@ export default function BandeauTraversee({ onOuvrirRegie }) {
     return () => clearInterval(minuterie)
   }, [traversee.active, traversee.pauseDepuis])
 
-  const visible =
-    traversee.active || reseau.etat !== 'en-ligne' || traversee.reseau !== 'normal' || attente > 0
+  const visible = traversee.active || reseau.etat !== 'en-ligne' || traversee.reseau !== 'normal'
   if (!visible) return null
 
   const pos = traversee.active
@@ -141,17 +137,9 @@ export default function BandeauTraversee({ onOuvrirRegie }) {
           </p>
           {pastille}
           <p className="bandeau-marche">{t(`marche.${reseau.etat}`)}</p>
-          {attente > 0 && (
-            <p className="bandeau-cartes">
-              <span aria-hidden="true">✉️</span> {t('cartes.attente', { n: attente })}
-            </p>
-          )}
         </div>
 
         <div className="bandeau-actions">
-          <Link className="btn btn-small" to="/?machine=navette">
-            <span aria-hidden="true">🎲</span> {t('bandeau.famille')}
-          </Link>
           <button className="btn btn-secondary btn-small" onClick={onOuvrirRegie}>
             <span aria-hidden="true">🚆</span> {t('bandeau.tableau')}
           </button>
