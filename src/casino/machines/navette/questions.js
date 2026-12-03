@@ -7,7 +7,8 @@
 //   indice:   { fr, en },  // « Indice : voir dans ma langue » (langue de l'équipe)
 //   choix: [{ fr, en }],   // réponses, affichées dans la langue du défi
 //   indiceChoix: bool,     // l'indice traduit aussi les réponses (culture, inventions)
-//   bonne: index, savais: { fr, en }, inventions?: [id]
+//   bonne: index, savais: { fr, en }, inventions?: [id],
+//   illustration?: emoji      // affiché en grand au-dessus des réponses (vocabulaire)
 // }
 import { INVENTIONS } from '../../../data/inventions'
 import { inventionTraduite } from '../../../i18n/contenus'
@@ -276,7 +277,8 @@ function vocabulaire(item, hasard) {
   return {
     cle: `vocabulaire:${item.en}`,
     type: 'vocabulaire',
-    question: { fr: `Qu’est-ce que c’est ? ${item.emoji}`, en: `What is this? ${item.emoji}` },
+    question: { fr: 'Qu’est-ce que c’est ?', en: 'What is this?' },
+    illustration: item.emoji,
     indice: {
       fr: `Comment dit-on ${item.emoji} en anglais ?`,
       en: `What is ${item.emoji} called in French?`,

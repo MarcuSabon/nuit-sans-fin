@@ -197,7 +197,18 @@ export default function Jonction({ allerVers }) {
       {phase === 'question' && (
         <>
           <fieldset className="quiz">
-            <legend lang={L}>{question.question[L]}</legend>
+            <legend lang={L}>
+              {question.question[L]}
+              {/* L'emoji est lu ici par les lecteurs d'écran, et dessiné en grand ci-dessous. */}
+              {question.illustration && (
+                <span className="visually-hidden"> {question.illustration}</span>
+              )}
+            </legend>
+            {question.illustration && (
+              <p className="jonction-illustration" aria-hidden="true">
+                {question.illustration}
+              </p>
+            )}
             {question.choix.map((c, i) => (
               <button
                 key={i}
