@@ -4,9 +4,11 @@ import { PLACES } from '../../plan'
 export default {
   id: 'roue',
   nom: 'La Roue de la fortune',
-  accroche: 'La roue choisit pour toi un thème du musée, adapté à ce que tu aimes déjà.',
+  accroche:
+    'Une visite gratuite de trois souvenirs : un thème, puis des passerelles vers d’autres découvertes.',
   mecanique: 'Roue de la fortune',
-  probabilites: 'à afficher : la taille de chaque case dépend de tes centres d’intérêt.',
+  probabilites:
+    '100 % des tours révèlent trois souvenirs. Aucune mise ni gain de jetons. Les chances de chaque thème au prochain tour sont affichées ci-dessous.',
   position: [PLACES.roue.x, 0, PLACES.roue.z], // voir ../../plan.js
   rotation: PLACES.roue.rotation,
   Modele: lazy(() => import('./Modele')),

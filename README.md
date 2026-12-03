@@ -12,6 +12,7 @@ On joue pour découvrir des inventions, on apprend pour gagner des jetons. Aucun
   pour « Faire revenir une mascotte d'antan » (distinct du défi CGI décrit ci-dessus).
 - **Travail à réaliser pour la mascotte** : [TODO détaillé](TODO.md), avec dépendances,
   responsabilités et critères de validation.
+- **Mémo est intégré** : [recette, vérifications et livraison](docs/mascotte/recette.md).
 
 ## Les branches
 
@@ -20,7 +21,9 @@ On joue pour découvrir des inventions, on apprend pour gagner des jetons. Aucun
 | `main`  | Règles communes + version stable           | <https://nuit-sans-fin.web.app>                   |
 | `dev`   | **Le jeu en cours** : c'est ici qu'on code | canal d'aperçu `dev` (lien dans Actions → Deploy) |
 
-On part toujours de `dev`, on revient dans `dev` par pull request. **Vers 7 h 30 au plus tard** :
+Chaque défi possède sa branche de travail (notamment `dev-mascotte`). Les tâches partent
+de la branche du défi et y reviennent par pull request, puis le défi rejoint `dev`.
+**Vers 7 h 30 au plus tard** :
 pull request de `dev` vers `main` pour mettre le jeu en ligne avant le rendu de 8 h 01.
 
 ## Démarrer
@@ -48,10 +51,10 @@ Chaque personne prend **une zone** (détail : AGENTS.md §4) et travaille sur sa
 | 1 personne | Charte, accessibilité, relecture : `src/styles/`, tests clavier     |
 
 ```bash
-git switch dev && git pull                # toujours partir de dev à jour
+git switch dev-mascotte && git pull       # branche du défi concerné
 git switch -c feat/ma-tache               # une branche par tâche
 npm run check                             # avant chaque commit
-git push -u origin feat/ma-tache          # puis PR vers dev : un lien d'aperçu est posté dedans
+git push -u origin feat/ma-tache          # puis PR vers dev-mascotte : aperçu dans la PR
 ```
 
 ## Utiliser les agents IA

@@ -3,7 +3,7 @@
 // Implémentation actuelle = REPLI HEURISTIQUE, sans modèle : il privilégie les inventions
 // jamais vues ou ratées. Le rôle « ia » la remplace par un vrai modèle (embeddings…)
 // SANS changer ces signatures, et garde ce repli si le modèle n'est pas chargé.
-import { INVENTIONS } from '../data/inventions'
+import { INVENTIONS } from '../data/inventions.js'
 
 export const POIDS = { jamaisVue: 3, aRevoir: 2, connue: 1 }
 

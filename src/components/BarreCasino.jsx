@@ -2,9 +2,9 @@ import { INVENTIONS } from '../data/inventions'
 import { useProgression } from '../hooks/useProgression'
 
 // Bandeau du casino : solde de jetons, progression, mode aléatoire.
-export default function BarreCasino({ onAleatoire }) {
+export default function BarreCasino({ onAleatoire, onMenu }) {
   const { jetons, decouvertes } = useProgression()
-  const nbDecouvertes = Object.keys(decouvertes).length
+  const nbDecouvertes = INVENTIONS.filter((inv) => decouvertes[inv.id]).length
 
   return (
     <div className="barre-casino">
@@ -16,6 +16,9 @@ export default function BarreCasino({ onAleatoire }) {
         {nbDecouvertes} / {INVENTIONS.length} inventions découvertes
       </p>
       <div className="barre-actions">
+        <button className="btn btn-small btn-secondary" onClick={onMenu}>
+          Menu et aide
+        </button>
         <button className="btn btn-small" onClick={onAleatoire}>
           <span aria-hidden="true">🎲</span> Faites vos jeux
         </button>

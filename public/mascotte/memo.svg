@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="titre">
+  <title id="titre">Mémo, le jeton des souvenirs, dessin original de l’équipe</title>
+  <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="80" cy="80" r="70"/><circle cx="80" cy="80" r="59"/>
+    <path d="M111 12h20v36l-10-8-10 8zM74 11v9h12v-9M11 74h9v12h-9M74 149v-9h12v9"/>
+    <circle cx="60" cy="70" r="4"/><circle cx="100" cy="70" r="4"/>
+    <path d="M55 96q25 34 50 0z"/>
+  </g>
+</svg>

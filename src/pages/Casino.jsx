@@ -1,101 +1,129 @@
-// Page principale : le musée est un casino en 3D, visité à la première personne.
-// Le menu (à l'arrivée et sur Échap) fait « entrer » : la souris tourne alors le regard
-// (verrouillage du pointeur), ZQSD déplace, un clic ou F sur la machine visée ouvre son jeu.
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import BarreCasino from '../components/BarreCasino'
 import ErreurBoundary from '../components/ErreurBoundary'
 import MenuPause from '../components/MenuPause'
 import MiniCarte from '../components/MiniCarte'
 import PanneauMachine from '../components/PanneauMachine'
+import FournisseurMascotte from '../components/mascotte/ContexteMascotte.jsx'
+import { useMascotte } from '../hooks/useMascotte.js'
 import { MACHINES } from '../casino/machines/registre'
 import { webglDisponible } from '../lib/webgl'
 
-// La 3D (three.js) est téléchargée à part, pour un premier affichage rapide.
 const Casino3D = lazy(() => import('../casino/Casino'))
 
 export default function Casino() {
+  return (
+    <FournisseurMascotte>
+      <VisiteCasino />
+    </FournisseurMascotte>
+  )
+}
+
+function VisiteCasino() {
+  const { controleur } = useMascotte()
   const [webgl] = useState(webglDisponible)
   const [erreur3D, setErreur3D] = useState(false)
-  const [focus, setFocus] = useState(null) // machine choisie (le visiteur s'y rend)
-  const [ouvert, setOuvert] = useState(false) // panneau de jeu ouvert
-  const [regardee, setRegardee] = useState(null) // machine visée et à portée
-  const [menuOuvert, setMenuOuvert] = useState(true) // menu des touches (à l'arrivée, sur Échap)
+  const [selection, setSelection] = useState(null)
+  const [regardee, setRegardee] = useState(null)
+  const [menuOuvert, setMenuOuvert] = useState(true)
   const [dejaEntre, setDejaEntre] = useState(false)
-  const entrer = useRef(null) // fonction fournie par la scène pour reverrouiller la souris
-  const suivi = useRef(null) // fonction de la mini-carte, appelée quand le visiteur bouge
-  const [zone, setZone] = useState('') // lieu actuel (nom de la zone du plan)
-
-  const machine = MACHINES.find((m) => m.id === focus) ?? null
+  const entrer = useRef(null)
+  const suivi = useRef(null)
+  const [zone, setZone] = useState('')
+  const sans3D = !webgl || erreur3D
+  const machine = MACHINES.find((m) => m.id === selection?.machineId) ?? null
   const machineRegardee = MACHINES.find((m) => m.id === regardee) ?? null
+  const ouvert = Boolean(machine)
+  const surface = ouvert ? 'jeu' : menuOuvert || sans3D ? 'accueil' : 'salle'
 
-  function choisir(id) {
-    setFocus(id)
-    setOuvert(Boolean(id))
+  const choisir = useCallback((id) => {
+    if (!MACHINES.some((m) => m.id === id)) return false
+    setSelection({ machineId: id, ouvertureId: crypto.randomUUID() })
+    setMenuOuvert(true)
+    return true
+  }, [])
+
+  // Le contexte est prêt avant les effets des jeux, y compris au chargement différé.
+  useLayoutEffect(() => {
+    controleur.publierContexte({
+      surface,
+      machineId: selection?.machineId ?? null,
+      ouvertureId: selection?.ouvertureId ?? null,
+    })
+  }, [controleur, surface, selection])
+
+  useEffect(
+    () =>
+      controleur.enregistrerAction('ouvrir-jackpot', () => {
+        if (controleur.lire().contexte.surface === 'jeu') return false
+        return choisir('jackpot')
+      }),
+    [controleur, choisir],
+  )
+
+  useEffect(() => {
+    if (surface === 'accueil')
+      controleur.signalerEvenement({ id: 'arrivee:visite', type: 'arrivee-casino' })
+  }, [controleur, surface])
+
+  function ouvrirMenu() {
+    document.exitPointerLock?.()
+    setMenuOuvert(true)
   }
 
   function entrerDansLaSalle() {
+    if (sans3D) return
     setMenuOuvert(false)
     setDejaEntre(true)
-    entrer.current?.() // verrouille la souris (autorisé : on est dans un clic)
+    entrer.current?.()
   }
 
-  // Souris libérée (Échap) hors d'un jeu : le menu s'ouvre. Reverrouillée : il se ferme.
-  function quandImmersion(verrouillee) {
-    setMenuOuvert(!verrouillee)
-  }
-
-  // Échap sans souris verrouillée (sinon c'est le navigateur qui la gère) : ouvre ou ferme le menu.
   useEffect(() => {
-    if (ouvert) return // Échap ferme alors le jeu
+    if (ouvert || sans3D) return
     function menu(e) {
       if (e.key !== 'Escape' || e.repeat) return
-      setMenuOuvert((actuel) => !actuel)
+      document.exitPointerLock?.()
+      setMenuOuvert(true)
     }
     window.addEventListener('keydown', menu)
     return () => window.removeEventListener('keydown', menu)
-  }, [ouvert])
+  }, [ouvert, sans3D])
 
-  // F (ou Entrée hors d'un bouton) : jouer à la machine visée.
   useEffect(() => {
     if (!machineRegardee || ouvert || menuOuvert) return
     function interagir(e) {
-      const surLaPage = e.target === document.body
-      if (e.repeat || !(e.code === 'KeyF' || (e.key === 'Enter' && surLaPage))) return
-      if (!surLaPage && e.target.closest('input, textarea, select, [contenteditable]')) return
+      if (e.repeat || !(e.code === 'KeyF' || (e.key === 'Enter' && e.target === document.body)))
+        return
+      if (
+        e.target.closest?.('button, a, input, textarea, select, [contenteditable], [data-mascotte]')
+      )
+        return
       e.preventDefault()
       choisir(machineRegardee.id)
     }
     window.addEventListener('keydown', interagir)
     return () => window.removeEventListener('keydown', interagir)
-  }, [machineRegardee, ouvert, menuOuvert])
+  }, [machineRegardee, ouvert, menuOuvert, choisir])
 
-  // Bonus casino : « Faites vos jeux » envoie vers une machine au hasard.
   function auHasard() {
-    choisir(MACHINES[Math.floor(Math.random() * MACHINES.length)].id)
+    const disponibles = MACHINES.filter((m) => ['jackpot', 'roue'].includes(m.id))
+    choisir(disponibles[Math.floor(Math.random() * disponibles.length)].id)
   }
-
-  const sans3D = !webgl || erreur3D
 
   return (
     <div className="casino">
-      <BarreCasino onAleatoire={auHasard} />
-
+      <BarreCasino onAleatoire={auHasard} onMenu={ouvrirMenu} />
       <div className="casino-scene">
-        {sans3D ? (
-          <p className="casino-chargement">
-            Ce navigateur n'arrive pas à afficher la 3D. Essaie avec un navigateur récent (Firefox,
-            Chrome, Edge, Safari).
-          </p>
-        ) : (
+        {!sans3D && dejaEntre && (
           <ErreurBoundary onErreur={() => setErreur3D(true)}>
             <Suspense fallback={<p className="casino-chargement">Ouverture du casino…</p>}>
               <Casino3D
-                focus={focus}
+                focus={selection?.machineId ?? null}
                 regardee={regardee}
                 bloque={ouvert || menuOuvert}
                 onRegardee={setRegardee}
                 onJouer={choisir}
-                onImmersion={quandImmersion}
+                onImmersion={(verrouillee) => setMenuOuvert(!verrouillee)}
                 entrerRef={entrer}
                 onZone={setZone}
                 suiviRef={suivi}
@@ -103,39 +131,44 @@ export default function Casino() {
             </Suspense>
           </ErreurBoundary>
         )}
-
-        {!sans3D && (
+        {!sans3D && dejaEntre && !menuOuvert && !ouvert && (
           <>
             <span className="casino-viseur" aria-hidden="true" />
             <MiniCarte zone={zone} suiviRef={suivi} />
-            {/* Annoncée aux lecteurs d'écran : la 3D elle-même est aria-hidden. */}
             <div className="casino-bulle" aria-live="polite">
-              {machineRegardee && !ouvert && !menuOuvert && (
+              {machineRegardee && (
                 <>
                   <span>{machineRegardee.nom}</span>
                   <button className="btn btn-small" onClick={() => choisir(machineRegardee.id)}>
-                    Jouer <kbd>clic</kbd> <kbd>F</kbd>
+                    Jouer <kbd>F</kbd>
                   </button>
                 </>
               )}
             </div>
-            {!ouvert && !menuOuvert && (
-              <p className="casino-entrer">
-                <kbd>Échap</kbd> menu et touches
-              </p>
-            )}
-            {!ouvert && menuOuvert && (
-              <MenuPause premiereFois={!dejaEntre} onEntrer={entrerDansLaSalle} />
-            )}
+            <p className="casino-entrer">
+              Clique pour activer la souris · <kbd>Échap</kbd> menu et aide
+            </p>
           </>
         )}
+        {!ouvert && (menuOuvert || sans3D) && (
+          <MenuPause
+            premiereFois={!dejaEntre}
+            onEntrer={entrerDansLaSalle}
+            onChoisir={choisir}
+            sans3D={sans3D}
+          />
+        )}
       </div>
-
       <PanneauMachine
         machine={machine}
         ouvert={ouvert}
-        onFermer={() => choisir(null)}
-        onRetour={entrerDansLaSalle}
+        onFermer={(reprendre) => {
+          setSelection(null)
+          setMenuOuvert(!(reprendre && dejaEntre && !sans3D))
+        }}
+        onRetour={() => {
+          if (dejaEntre && !sans3D) entrerDansLaSalle()
+        }}
       />
     </div>
   )

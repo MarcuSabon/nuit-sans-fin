@@ -1,9 +1,13 @@
 # M0 — Cadrage de Mémo
 
-Ce document réalise les tâches M0.1 à M0.6 du [TODO](../../TODO.md).
+Ce document conserve le cadrage initial du [TODO](../../TODO.md).
+La réalisation demandée ensuite en autonomie est décrite dans le [README actuel](README.md).
+Les API effectives sont celles du contrôleur et du hook livrés ; la proposition initiale
+de champ `visiteId` n'est pas nécessaire : les ouvertures et parties utilisent des UUID,
+et l'accueil est mémorisé par un indicateur de session d'onglet.
 Il fixe les choix de départ pour M1 à M4, à partir du code `270ede0` et du plan `6f34af0`.
-Les contrats ci-dessous sont définis mais pas encore implémentés. Les tâches M0.7 et M0.8
-restent ouvertes : les responsables et réservations ne sont pas connus dans le dépôt.
+Le contrat est désormais implémenté via `useMascotte()`, qui expose `contexte`, `preferences`,
+`message` et `controleur`. Les méthodes de signalement et d'action appartiennent au contrôleur.
 
 ## 1. Identité retenue — M0.1
 
@@ -226,28 +230,20 @@ Le plafond de fréquence peut filtrer certains conseils de ce parcours : les mon
 des visites espacées ou demander l'aide manuellement. Aucun contournement public à ajouter.
 Cette revue vérifie le contrat contre le code existant ; elle n'est pas un test de la future interface.
 
-## 8. Réservations et dépendances — M0.7 et M0.8
+## 8. Zones et dépendances prises en charge — M0.7 et M0.8
 
-Le cadrage modifie uniquement `TODO.md` et `docs/mascotte/`. Aucune zone applicative n'est
-réservée par ce document. Aucun message n'a été envoyé aux autres membres de l'équipe.
-Une demande d'attribution a été adressée au pilote de ce chantier dans la conversation.
+La demande suivante de réalisation autonome couvre l'ensemble du TODO. Ce chantier prend
+en charge les composants Mémo, les adaptations du menu et du dialogue, les hooks et le
+stockage local, les styles et le dessin, les événements du Jackpot et la visite de la Roue.
+Aucun travail n'est attribué à une autre personne et aucun message n'est envoyé à l'équipe.
 
-| Zone à réserver                                      | Rôle attendu      | Modification prévue                                                         | Responsable / accord |
-| ---------------------------------------------------- | ----------------- | --------------------------------------------------------------------------- | -------------------- |
-| `src/components/mascotte/`                           | Frontend          | Personnage HTML, contexte, textes et réglages.                              | À confirmer.         |
-| `src/components/MenuPause.jsx`, `PanneauMachine.jsx` | Frontend          | Surface active, aide au clavier et gestion du focus.                        | À confirmer.         |
-| `src/pages/Casino.jsx`                               | Frontend          | Contexte de visite, action d'ouverture et branchement de l'aide.            | À confirmer.         |
-| `src/hooks/useMascotte.js`                           | Data et frontend  | Accès au contexte et signalement depuis le jeu ; un seul auteur à désigner. | À confirmer.         |
-| `src/lib/preferencesMascotte.js`                     | Data              | Préférences validées via les utilitaires existants.                         | À confirmer.         |
-| `src/styles/`, `public/mascotte/`                    | Designer          | Asset de production, couleurs du thème et adaptation mobile.                | À confirmer.         |
-| `src/casino/machines/jackpot/`                       | Auteur du Jackpot | Événements de partie et références des actions.                             | À confirmer.         |
+Les deux dépendances ont été réalisées dans cette contribution :
 
-| Dépendance séparée       | Besoin concret à transmettre                                                                                  | Propriétaire à identifier       | Validation bloquée tant que le besoin manque                   |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------- |
-| D1 — Navigation HTML     | Rétablir l'accès déterministe aux machines et à l'aide sans WebGL ; le simple bouton aléatoire ne suffit pas. | Frontend, personne à confirmer. | M4.10, M5.18 et recette finale sans WebGL.                     |
-| D2 — Catalogue 2006–2046 | Remplacer le catalogue provisoire, sourcer les faits et identifier les entrées `fiction: true`.               | Contenu, personne à confirmer.  | M4.8 et démonstration finale cohérente avec le sujet national. |
+| Dépendance      | Réalisation                                                 | Vérification                                                 |
+| --------------- | ----------------------------------------------------------- | ------------------------------------------------------------ |
+| D1 — Accès HTML | Machines et aide accessibles dans le menu, même sans WebGL. | Scénario navigateur avec refus de WebGL et du stockage.      |
+| D2 — Catalogue  | Cinq faits sourcés et huit fictions, de 2006 à 2046.        | Contrôle du schéma et des liens et mentions dans les fiches. |
 
-Ces besoins sont consignés ici ; ils ne sont pas réputés acceptés par leurs futurs propriétaires.
-Le travail sur M1 peut être préparé à partir de cette fiche, mais les zones doivent être
-attribuées avant toute modification applicative. M0 ne sera entièrement clos qu'après
-confirmation des responsables et réservations, puis mise à jour des deux dernières cases.
+Le socle 3D récent a été intégré depuis `dev` avant ces modifications. La contribution
+est isolée sur `feat/mascotte-contextuelle`, destinée à la branche du défi `dev-mascotte`.
+Les résultats de recette et les étapes de remise sont suivis dans [recette.md](recette.md).

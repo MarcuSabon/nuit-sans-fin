@@ -1,5 +1,7 @@
 // Menu affiché à l'arrivée et à chaque Échap : rappelle les touches et relance la visite.
 import { useEffect, useRef } from 'react'
+import Mascotte from './mascotte/Mascotte.jsx'
+import { MACHINES } from '../casino/machines/registre.js'
 
 const TOUCHES = [
   { touches: ['Z', 'Q', 'S', 'D'], action: 'Se déplacer (ou flèches ↑ ↓)' },
@@ -11,36 +13,62 @@ const TOUCHES = [
   { touches: ['Échap'], action: 'Ouvrir ce menu' },
 ]
 
-export default function MenuPause({ premiereFois, onEntrer }) {
+export default function MenuPause({ premiereFois, onEntrer, onChoisir, sans3D }) {
   const bouton = useRef(null)
 
   // Le focus va sur « Entrer » : Entrée ou Espace relance aussitôt la visite.
   useEffect(() => bouton.current?.focus(), [])
 
   return (
-    <div
-      className="casino-menu"
-      // Un clic à côté du panneau relance aussi la visite.
-      onClick={(e) => e.target === e.currentTarget && onEntrer()}
-    >
-      <section className="casino-menu-panneau" role="dialog" aria-labelledby="menu-titre">
+    <div className="casino-menu">
+      <section className="casino-menu-panneau" aria-labelledby="menu-titre">
         <h2 id="menu-titre">{premiereFois ? 'Bienvenue au Casino des Inventions' : 'Pause'}</h2>
-        <button ref={bouton} className="btn" onClick={onEntrer}>
-          {premiereFois ? 'Entrer dans la salle' : 'Reprendre la visite'}
-        </button>
-        <h3>Les touches</h3>
-        <dl className="casino-menu-touches">
-          {TOUCHES.map(({ touches, action }) => (
-            <div key={action}>
-              <dt>
-                {touches.map((t) => (
-                  <kbd key={t}>{t}</kbd>
-                ))}
-              </dt>
-              <dd>{action}</dd>
-            </div>
+        {sans3D && (
+          <p>
+            La 3D n'est pas disponible sur cet appareil. Tu peux découvrir les mêmes jeux depuis ce
+            menu.
+          </p>
+        )}
+        {!sans3D && (
+          <button ref={bouton} className="btn" onClick={onEntrer}>
+            {premiereFois ? 'Entrer dans la salle' : 'Reprendre la visite'}
+          </button>
+        )}
+        <h3>Choisir une machine</h3>
+        <ul className="menu-machines">
+          {MACHINES.map((machine) => (
+            <li key={machine.id}>
+              <button className="btn btn-secondary" onClick={() => onChoisir(machine.id)}>
+                {machine.nom}
+                {!['jackpot', 'roue'].includes(machine.id) && (
+                  <span className="hint"> — En construction</span>
+                )}
+              </button>
+            </li>
           ))}
-        </dl>
+        </ul>
+        <Mascotte />
+        {!sans3D && (
+          <details className="menu-touches">
+            <summary>Les touches et l’aide à la visite</summary>
+            <dl className="casino-menu-touches">
+              {TOUCHES.map(({ touches, action }) => (
+                <div key={action}>
+                  <dt>
+                    {touches.map((t) => (
+                      <kbd key={t}>{t}</kbd>
+                    ))}
+                  </dt>
+                  <dd>{action}</dd>
+                </div>
+              ))}
+            </dl>
+            <p>
+              Après être entré, clique dans la salle pour activer le regard à la souris. Les flèches
+              permettent aussi de regarder. Échap libère la souris et ouvre le menu.
+            </p>
+          </details>
+        )}
       </section>
     </div>
   )
