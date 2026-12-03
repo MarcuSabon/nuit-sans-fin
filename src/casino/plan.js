@@ -144,11 +144,12 @@ export const PERSONNAGES = [
     rehausseur: 0.5,
     guide: true, // elle peut emmener le visiteur (Hotesse.jsx) : pas dessinée par Decor.jsx
   },
-  { id: 'marc', nom: 'Marc, croupier', x: 455, y: 1005, modele: 'male-c' },
-  { id: 'thomas', nom: 'Thomas, croupier', x: 305, y: 805, modele: 'male-e' },
-  { id: 'lucas', nom: 'Lucas, croupier', x: 625, y: 805, modele: 'male-a' },
-  { id: 'sofia', nom: 'Sofia, croupière', x: 1675, y: 985, modele: 'female-d' },
-  { id: 'hugo', nom: 'Hugo, croupier', x: 1580, y: 785, modele: 'male-b' },
+  // croupiers : petite estrade pour dépasser de leur table de jeu
+  { id: 'marc', nom: 'Marc, croupier', x: 455, y: 1005, modele: 'male-c', rehausseur: 0.25 },
+  { id: 'thomas', nom: 'Thomas, croupier', x: 305, y: 805, modele: 'male-e', rehausseur: 0.25 },
+  { id: 'lucas', nom: 'Lucas, croupier', x: 625, y: 805, modele: 'male-a', rehausseur: 0.25 },
+  { id: 'sofia', nom: 'Sofia, croupière', x: 1675, y: 985, modele: 'female-d', rehausseur: 0.25 },
+  { id: 'hugo', nom: 'Hugo, croupier', x: 1580, y: 785, modele: 'male-b', rehausseur: 0.25 },
   // rehausseur : comme Claire, pour qu'il dépasse du comptoir du bar
   { id: 'julian', nom: 'Julian, barman', x: 1100, y: 805, modele: 'male-f', rehausseur: 0.5 },
   { id: 'garde', nom: 'Le garde du salon VIP', x: 950, y: 535, modele: 'male-g' },
