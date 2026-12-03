@@ -636,6 +636,14 @@ select {
   text-align: left;
 }
 
+/* Jonction : l'image de la question de vocabulaire, en grand pour les petits lecteurs */
+.jonction-illustration {
+  margin: 0;
+  font-size: 4rem;
+  line-height: 1.1;
+  text-align: center;
+}
+
 .fiches {
   display: grid;
   gap: var(--space-2);
@@ -1031,6 +1039,29 @@ a.btn {
 
   .barre-casino {
     gap: var(--space-1) var(--space-3);
+  }
+
+  /* Un seul lien de navigation, vers l'accueil : la marque y mène déjà. */
+  .site-header nav {
+    display: none;
+  }
+
+  .brand {
+    font-size: 1rem;
+  }
+
+  /* Le titre reste lu par les lecteurs d'écran, mais ne prend plus une ligne entière. */
+  .barre-titre {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .barre-info {
+    font-size: 0.9rem;
   }
 
   /* La salle 3D garde au moins 55 % de la hauteur de l'écran. */
