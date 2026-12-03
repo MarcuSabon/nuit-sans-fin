@@ -31,10 +31,11 @@ Jugé sur : originalité, qualité de réalisation, mécaniques, plaisir de jeu 
 
 ## 3. Mécaniques « fun » (originalité et plaisir de jeu : critères du jury)
 
-- [ ] Briques spéciales (résistantes, explosives, qui révèlent un fragment du souvenir…)
+- [x] Briques spéciales : rangée du haut renforcée (2 coups, fissure visible), 2 plaques explosives (✸) qui fissurent leurs voisines
 - [ ] Bonus et malus (raquette large, multi-balles, balle lente…)
-- [ ] Effets de casse visibles (secousse, débris, animation CSS)
-- [ ] Plusieurs niveaux ou vitesse croissante (aujourd'hui : un seul mur, vitesse fixe)
+- [x] Effets de casse : éclat animé à chaque plaque brisée (coupé si `prefers-reduced-motion`)
+- [x] Vitesse croissante (×1 → ×1,5 selon les plaques cassées, affichée) et « Nouveau mur » après une victoire
+- [ ] Plusieurs niveaux avec des dispositions de plaques différentes
 - [ ] (Optionnel) Sons, avec un bouton pour les couper
 
 ## 4. Contrôles et accessibilité
@@ -49,11 +50,13 @@ Jugé sur : originalité, qualité de réalisation, mécaniques, plaisir de jeu 
 
 ## 5. Intégration au casino
 
-- [ ] Victoire : gagner des jetons et enregistrer le souvenir via `useProgression()`
+- [x] Victoire : gagner des jetons (+3) et enregistrer le souvenir via `useProgression()`
       (`gagnerJetons`, `enregistrer`), comme dans `jackpot/Jeu.jsx`
-- [ ] Souvenir tiré de `src/data/inventions.js` (aujourd'hui « Le béton qui respire » est écrit
-      en dur dans `Jeu.jsx`), un différent par mur
-- [x] Sauvegarde : conserver les plaques cassées dans un cookie, y compris au changement de langue
+- [x] Souvenir tiré de `src/data/inventions.js` par l'IA (`tirerInventions`, jamais vus privilégiés, indice de catégorie affiché), un différent par mur, traduit via `useContenus()`
+- [ ] Le catalogue actuel est provisoire (inventions anciennes) : le jeu suivra tout seul quand le
+      rôle `contenu` aura ajouté les réussites 2006–2046
+- [x] Sauvegarde : passer du cookie au `localStorage`, comme le reste de la progression (AGENTS.md),
+      y compris au changement de langue
 - [x] Couleurs et tailles via les variables CSS du thème
 
 ## 6. Qualité et rendu
