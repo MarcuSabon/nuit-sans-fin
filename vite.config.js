@@ -4,7 +4,6 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // three.js + React Three Fiber pèsent ~980 kB, mais ne sont chargés qu'en vue 3D
-  // (et Firebase ~560 kB seulement sur les pages qui l'utilisent) : seuil relevé en conséquence.
-  build: { chunkSizeWarningLimit: 1000 },
+  // Le SDK Firebase pèse ~560 kB : seuil relevé pour éviter un avertissement inutile.
+  build: { chunkSizeWarningLimit: 700 },
 })
