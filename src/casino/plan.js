@@ -184,6 +184,9 @@ export const PLACES = {
   cartes: { ...centre(boite({ x: 360, y: 1030, w: 190, h: 105 })), rotation: 0 },
   roulette: { ...centre(boite({ x: 1560, y: 1010, w: 230, h: 115 })), rotation: 0 },
   roue: { x: 0, z: Z(200), rotation: 0 },
+  // Hall d'entrée, côté est, tournée vers le départ : à droite dès l'arrivée, à l'écart de
+  // l'accueil et du tapis rouge (on contourne le comptoir par l'ouest comme par l'est).
+  navette: { x: X(1320), z: Z(1560), rotation: -Math.PI / 2 },
 }
 
 // Obstacles pour les collisions : boîtes et cercles.

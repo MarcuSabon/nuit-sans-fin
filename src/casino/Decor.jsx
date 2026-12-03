@@ -1,5 +1,6 @@
 // Décor non jouable : machines à sous, tables, bar, accueil, coffre, plantes et personnages.
 // Modèles low-poly des kits Kenney (CC0, voir modeles.js) ; tables et comptoirs dessinés ici.
+import { useContenus } from '../i18n/contenus'
 import Etiquette from './Etiquette'
 import {
   ACCUEIL,
@@ -98,6 +99,7 @@ function Comptoir({ zone, teinte, hauteur = 1.1 }) {
 /** Personnage (modèle Kenney) et son nom au-dessus, éventuellement sur une estrade. */
 function Personnage({ nom, x, z, rotation, modele, rehausseur = 0 }) {
   const c = useCouleursCasino()
+  const { lieu } = useContenus()
   return (
     <group position={[x, 0, z]} rotation-y={rotation}>
       {rehausseur > 0 && (
@@ -113,7 +115,7 @@ function Personnage({ nom, x, z, rotation, modele, rehausseur = 0 }) {
         </group>
       )}
       <Objet nom={`personnage-${modele}`} x={0} y={rehausseur} z={0} />
-      <Etiquette texte={nom} position={[0, 2.05 + rehausseur, 0]} hauteur={0.2} />
+      <Etiquette texte={lieu(nom).texte} position={[0, 2.05 + rehausseur, 0]} hauteur={0.2} />
     </group>
   )
 }
@@ -123,6 +125,7 @@ const BAR_HAUTEUR = 1.18 // dessus des comptoirs (bar, accueil)
 
 export default function Decor() {
   const c = useCouleursCasino()
+  const { lieu } = useContenus()
   return (
     <group>
       {MACHINES_DECOR.map(({ x, z, rotation }, i) => (
@@ -142,10 +145,16 @@ export default function Decor() {
       ))}
 
       <Comptoir zone={ACCUEIL} teinte={c.bois} />
-      <Etiquette texte="Accueil" position={[milieu(ACCUEIL), 3, (ACCUEIL.z1 + ACCUEIL.z2) / 2]} />
+      <Etiquette
+        texte={lieu('Accueil').texte}
+        position={[milieu(ACCUEIL), 3, (ACCUEIL.z1 + ACCUEIL.z2) / 2]}
+      />
 
       <Comptoir zone={BAR} teinte={c.violet} />
-      <Etiquette texte="Bar Lounge" position={[milieu(BAR), 3, (BAR.z1 + BAR.z2) / 2]} />
+      <Etiquette
+        texte={lieu('Bar Lounge').texte}
+        position={[milieu(BAR), 3, (BAR.z1 + BAR.z2) / 2]}
+      />
       {TABOURETS.map(({ x, z }, i) => (
         <Objet key={i} nom="tabouret" x={x} z={z} />
       ))}

@@ -25,7 +25,7 @@ export const LONGUEUR_PAS = 0.75 // mètres parcourus par pas
 export const AMPLITUDE_PAS = 0.05 // mètres de haut en bas
 export const AMPLITUDE_BALANCEMENT = 0.012 // radians de roulis
 
-const RAYON_MACHINE = 1 // emprise au sol d'une machine jouable
+const RAYON_MACHINE = 1 // emprise au sol d'une machine jouable (sa fiche peut la changer : `emprise`)
 const PORTEE = 2.8 // distance à laquelle on peut jouer à une machine
 const CHAMP_INTERACTION = Math.cos((55 * Math.PI) / 180) // la machine doit être devant soi
 const RECUL_TELEPORT = 2.2 // distance devant la machine quand on y est téléporté
@@ -103,8 +103,8 @@ export function corrigerPosition(x, z) {
   for (let passe = 0; passe < 2; passe++) {
     for (const boite of BOITES) p = horsDeLaBoite(p.x, p.z, RAYON_VISITEUR, boite)
     for (const c of CERCLES) p = horsDuCercle(p.x, p.z, RAYON_VISITEUR, c.x, c.z, c.rayon)
-    for (const { position } of MACHINES) {
-      p = horsDuCercle(p.x, p.z, RAYON_VISITEUR, position[0], position[2], RAYON_MACHINE)
+    for (const { position, emprise = RAYON_MACHINE } of MACHINES) {
+      p = horsDuCercle(p.x, p.z, RAYON_VISITEUR, position[0], position[2], emprise)
     }
   }
   return p
@@ -114,14 +114,16 @@ export function corrigerPosition(x, z) {
 export function machineRegardee(x, z, cap) {
   let meilleure = null
   let meilleureDistance = PORTEE
-  for (const { id, position } of MACHINES) {
+  for (const { id, position, emprise = RAYON_MACHINE } of MACHINES) {
     const vx = position[0] - x
     const vz = position[2] - z
     const distance = Math.hypot(vx, vz)
     const devant = distance && (vx * Math.sin(cap) + vz * Math.cos(cap)) / distance
-    if (distance < meilleureDistance && devant > CHAMP_INTERACTION) {
+    // Distance comptée depuis le bord de la machine : une grande machine se joue d'aussi loin.
+    const bord = distance - (emprise - RAYON_MACHINE)
+    if (bord < meilleureDistance && devant > CHAMP_INTERACTION) {
       meilleure = id
-      meilleureDistance = distance
+      meilleureDistance = bord
     }
   }
   return meilleure
@@ -147,10 +149,11 @@ export function personnageRegarde(x, z, cap) {
 }
 
 /** Place devant la façade d'une machine, le regard tourné vers elle. */
-export function placeDevant({ position: [mx, , mz], rotation = 0 }) {
+export function placeDevant({ position: [mx, , mz], rotation = 0, emprise = RAYON_MACHINE }) {
+  const recul = RECUL_TELEPORT + emprise - RAYON_MACHINE
   return {
-    x: mx + Math.sin(rotation) * RECUL_TELEPORT,
-    z: mz + Math.cos(rotation) * RECUL_TELEPORT,
+    x: mx + Math.sin(rotation) * recul,
+    z: mz + Math.cos(rotation) * recul,
     cap: rotation + Math.PI,
     inclinaison: -0.15, // regard un peu baissé, vers l'écran de la machine
   }

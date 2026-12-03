@@ -1,5 +1,6 @@
 // Le bâtiment : sols des zones, tapis rouge, murs, plafond, panneaux et lumières.
 // Tout est construit depuis plan.js. Formes simples = rendu léger.
+import { useContenus } from '../i18n/contenus'
 import Etiquette from './Etiquette'
 import {
   ENCEINTE,
@@ -57,6 +58,7 @@ function Tapis({ largeur, hauteur, couleur }) {
 
 export default function Salle() {
   const c = useCouleursCasino()
+  const { lieu } = useContenus()
   const enceinte = dimensions(ENCEINTE)
 
   return (
@@ -118,7 +120,7 @@ export default function Salle() {
 
       {/* Panneaux d'orientation */}
       {PANNEAUX.map(({ texte, x, z }) => (
-        <Etiquette key={texte} texte={texte} position={[x, 3.7, z]} hauteur={0.38} />
+        <Etiquette key={texte} texte={lieu(texte).texte} position={[x, 3.7, z]} hauteur={0.38} />
       ))}
     </group>
   )

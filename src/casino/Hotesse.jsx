@@ -7,6 +7,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimationMixer, LoopRepeat } from 'three'
 import { usePrefereMoinsDeMouvement } from '../hooks/usePrefereMoinsDeMouvement'
+import { useContenus } from '../i18n/contenus'
 import { longueur, pointA, trouverChemin } from './chemin'
 import { placeDevant } from './deplacement'
 import Etiquette from './Etiquette'
@@ -71,6 +72,7 @@ function poser(animation, nom) {
 
 export default function Hotesse({ guide, positionRef, onArrivee }) {
   const c = useCouleursCasino()
+  const { lieu } = useContenus()
   const invalidate = useThree((s) => s.invalidate)
   const mouvementReduit = usePrefereMoinsDeMouvement()
   const nomModele = `personnage-${HOTESSE.modele}`
@@ -197,7 +199,7 @@ export default function Hotesse({ guide, positionRef, onArrivee }) {
 
       <group ref={groupe}>
         <primitive object={corps} />
-        <Etiquette texte={HOTESSE.nom} position={[0, 2.05, 0]} hauteur={0.2} />
+        <Etiquette texte={lieu(HOTESSE.nom).texte} position={[0, 2.05, 0]} hauteur={0.2} />
       </group>
 
       {trajet && <LigneGuide chemin={trajet.sien} />}

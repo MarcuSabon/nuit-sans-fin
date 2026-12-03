@@ -26,15 +26,15 @@ import {
   VITESSE_COURSE,
   VITESSE_ROTATION,
 } from './deplacement'
+import { toucheHorsVisite } from './clavier'
 import { usePrefereMoinsDeMouvement } from '../hooks/usePrefereMoinsDeMouvement'
 import { MACHINES } from './machines/registre'
 import { zoneA } from './plan'
 
-function estChampDeSaisie(cible) {
-  return cible instanceof HTMLElement && cible.closest('input, textarea, select, [contenteditable]')
-}
-
-/** Touches de déplacement enfoncées (ignorées quand un jeu est ouvert ou qu'on écrit). */
+/**
+ * Touches de déplacement enfoncées. Ignorées quand un jeu est ouvert, qu'on écrit dans un champ,
+ * ou que le tableau de bord / une annonce de la traversée a le focus (voir clavier.js).
+ */
 function useTouchesEnfoncees(bloque) {
   const invalidate = useThree((s) => s.invalidate)
   const enfoncees = useRef(new Set())
@@ -45,7 +45,7 @@ function useTouchesEnfoncees(bloque) {
     if (bloque) return
 
     function appui(e) {
-      if (!TOUCHES_DEPLACEMENT.has(e.code) || estChampDeSaisie(e.target)) return
+      if (!TOUCHES_DEPLACEMENT.has(e.code) || toucheHorsVisite(e)) return
       // Espace sur un bouton : on le laisse cliquer le bouton.
       if (e.code === 'Space' && e.target instanceof HTMLElement && e.target.closest('button, a'))
         return
