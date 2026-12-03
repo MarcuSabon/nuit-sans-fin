@@ -32,6 +32,9 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
   assert.match(salle, /Le Casino des Inventions/)
   assert.match(salle, /Le Grand Palais/)
   assert.match(salle, /@/)
+  for (const nom of ['BLACKJACK', 'ROULETTE', 'BAR LOUNGE', 'SALON VIP', 'HALL']) {
+    assert.match(salle, new RegExp(nom))
+  }
   assert.match(salle, /\+[-=]+\+/)
   assert.equal(propos.split('\n').length, 3)
   assert.match(commandes, /curl -sL --max-time 10/)
@@ -68,16 +71,16 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
   assert.match(favicon.headers.get('content-type'), /^image\/svg\+xml\b/)
   await favicon.arrayBuffer()
 
-  for (const [chemin, attendu] of [
-    ['inventions', /Le World Wide Web/],
-    ['inventions/web', /Tim Berners-Lee/],
-    ['souvenirs', /Aucun souvenir/],
-    ['palais', /Bar Lounge & Machines à sous/],
-    ['palais/accueil', /Claire, hôtesse/],
-    ['palais/blackjack', /Cartes/],
-    ['palais/roulette', /Roulette/],
-    ['palais/bar', /Julian, barman/],
-    ['palais/vip', /Roue de la fortune/],
+  for (const [chemin, attendu, illustration] of [
+    ['inventions', /Le World Wide Web/, /VITRINE DU MUSÉE/],
+    ['inventions/web', /Tim Berners-Lee/, /CARTEL DU MUSÉE/],
+    ['souvenirs', /Aucun souvenir/, /ÉPINGLES/],
+    ['palais', /Bar Lounge & Machines à sous/, /BAR LOUNGE/],
+    ['palais/accueil', /Claire, hôtesse/, /RÉCEPTION/],
+    ['palais/blackjack', /Cartes/, /\[A\].*\[K\]/],
+    ['palais/roulette', /Roulette/, /\[0\].*\[32\]/],
+    ['palais/bar', /Julian, barman/, /\[7\]\[7\]\[7\]/],
+    ['palais/vip', /Roue de la fortune/, /ROUE DE LA FORTUNE.*COFFRE-FORT/],
   ]) {
     const ecran = await fetch(new URL(chemin, url), { headers: curl })
     assert.equal(ecran.status, 200)
@@ -86,6 +89,7 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
     assert.ok(brut.includes('\u001b['))
     const contenu = stripVTControlCharacters(brut)
     assert.match(contenu, attendu)
+    assert.match(contenu, illustration)
     assert.ok(contenu.split('\n').every((ligne) => [...ligne].length <= 80))
   }
 
