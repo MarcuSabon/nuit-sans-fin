@@ -54,6 +54,7 @@ const fr = {
   'arrivee.touches':
     'Z Q S D ou flèches : marcher · souris ou ← → : regarder · F : parler · Échap : passer',
   'arrivee.cliquer': 'Clique sur la scène pour regarder avec la souris.',
+  'arrivee.cliquerCourt': 'Clique pour regarder avec la souris',
   'arrivee.parler': ({ nom }) => `Parler : ${nom}`,
   'arrivee.monter': 'Monter à bord',
   'arrivee.suivant': 'Suite',
@@ -87,6 +88,7 @@ const en = {
   'arrivee.directement': 'Board right away',
   'arrivee.touches': 'W A S D or arrows: walk · mouse or ← →: look · F: talk · Esc: skip',
   'arrivee.cliquer': 'Click the scene to look around with the mouse.',
+  'arrivee.cliquerCourt': 'Click to look around with the mouse',
   'arrivee.parler': ({ nom }) => `Talk: ${nom}`,
   'arrivee.monter': 'Board the shuttle',
   'arrivee.suivant': 'Next',

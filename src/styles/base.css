@@ -1196,6 +1196,29 @@ a.btn {
   right: var(--space-3);
 }
 
+.arrivee-cliquer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 2px solid var(--casino-or);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Écran tactile : on regarde au doigt, pas de souris à verrouiller. */
+@media (hover: none) {
+  .arrivee-cliquer {
+    display: none;
+  }
+}
+
 .arrivee-bulle {
   position: absolute;
   top: calc(50% + 2.5rem);

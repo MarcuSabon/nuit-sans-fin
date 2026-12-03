@@ -37,6 +37,7 @@ export default function Arrivee({ onFin }) {
   const [phase, setPhase] = useState('quai') // quai | wagon | tunnel
   const [fondu, setFondu] = useState(false)
   const [cible, setCible] = useState(null) // personnage ou porte visé
+  const [sourisVerrouillee, setSourisVerrouillee] = useState(false)
   const [conversation, setConversation] = useState(null) // { id, i }
   const [tampon, setTampon] = useState(0) // augmente à chaque tampon du douanier
   const [sousTitre, setSousTitre] = useState('') // annonce du conducteur (lue et affichée)
@@ -149,9 +150,14 @@ export default function Arrivee({ onFin }) {
             camera={{ position: [DEPART_QUAI.x, 1.6, DEPART_QUAI.z], fov: 70 }}
           >
             {phase === 'quai' ? (
-              <Quai onCible={setCible} bloque={fondu} />
+              <Quai onCible={setCible} onVerrou={setSourisVerrouillee} bloque={fondu} />
             ) : (
-              <Interieur debut={debutWagon} depart={depart} tunnel={phase === 'tunnel'} />
+              <Interieur
+                debut={debutWagon}
+                depart={depart}
+                tunnel={phase === 'tunnel'}
+                onVerrou={setSourisVerrouillee}
+              />
             )}
           </Canvas>
         </div>
@@ -189,7 +195,15 @@ export default function Arrivee({ onFin }) {
           {t('arrivee.passer')} <span aria-hidden="true">⏭</span>
         </button>
 
-        {phase === 'quai' && <span className="casino-viseur" aria-hidden="true" />}
+        {/* Souris libre (Échap, changement de fenêtre, refus du navigateur) : on le dit, au
+            centre, à la place du viseur. Le clic traverse le message jusqu'à la scène. */}
+        {sourisVerrouillee ? (
+          phase === 'quai' && <span className="casino-viseur" aria-hidden="true" />
+        ) : (
+          <p className="arrivee-cliquer" aria-hidden="true">
+            🖱️ {t('arrivee.cliquerCourt')}
+          </p>
+        )}
 
         {/* Ce qu'on vise, annoncé : la 3D elle-même est aria-hidden. */}
         <div className="arrivee-bulle" aria-live="polite">

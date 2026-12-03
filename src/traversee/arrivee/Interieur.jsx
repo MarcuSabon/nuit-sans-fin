@@ -13,13 +13,9 @@ import {
   Object3D,
   SphereGeometry,
 } from 'three'
-import {
-  INCLINAISON_MAX,
-  SENSIBILITE_DOIGT,
-  SENSIBILITE_SOURIS,
-  VITESSE_ROTATION,
-} from '../../casino/deplacement'
+import { INCLINAISON_MAX, VITESSE_ROTATION } from '../../casino/deplacement'
 import { useCouleursArrivee } from './couleurs'
+import { useRegard } from './premiere-personne/useRegard'
 
 const VITESSE_MAX = 30 // unités par seconde, couche proche
 const MISE_EN_VITESSE = 3000 // ms pour atteindre la vitesse
@@ -223,59 +219,32 @@ function Tunnel({ avance, c, geometries }) {
 }
 
 /** Regard du voyageur assis : souris verrouillée, flèches, doigt ; secousse au démarrage. */
-function Regard({ debut, depart }) {
-  const { camera, gl } = useThree()
+function Regard({ debut, depart, onVerrou }) {
+  const camera = useThree((s) => s.camera)
   const regard = useRef({ cap: CAP_DEPART, inclinaison: 0, touche: false })
   const touches = useRef(new Set())
 
+  useRegard(regard, { onVerrou, onTourne: () => (regard.current.touche = true) })
+
+  // Flèches : regarder (toujours, même sans souris verrouillée).
   useEffect(() => {
-    const surface = gl.domElement
-    const verrouille = () => document.pointerLockElement === surface
-    let doigt = null
-    const tourner = (dx, dy, s) => {
-      const r = regard.current
-      r.touche = true // le visiteur a pris la main : plus de rotation automatique
-      r.cap -= dx * s
-      r.inclinaison = Math.max(-INCLINAISON_MAX, Math.min(INCLINAISON_MAX, r.inclinaison - dy * s))
-    }
-    const clic = () => {
-      if (!verrouille()) Promise.resolve(surface.requestPointerLock?.()).catch(() => {})
-    }
-    const souris = (e) => verrouille() && tourner(e.movementX, e.movementY, SENSIBILITE_SOURIS)
-    const pose = (e) => {
-      if (e.pointerType === 'touch') doigt = { x: e.clientX, y: e.clientY }
-    }
-    const glisse = (e) => {
-      if (e.pointerType !== 'touch' || !doigt) return
-      tourner(e.clientX - doigt.x, e.clientY - doigt.y, SENSIBILITE_DOIGT)
-      doigt = { x: e.clientX, y: e.clientY }
-    }
-    const leve = () => (doigt = null)
+    const enfoncees = touches.current
     const appui = (e) => {
       if (!e.code.startsWith('Arrow')) return
-      if (e.target instanceof Element && e.target.closest('button, a')) return
       e.preventDefault()
-      touches.current.add(e.code)
+      enfoncees.add(e.code)
     }
-    const relache = (e) => touches.current.delete(e.code)
-    surface.addEventListener('click', clic)
-    surface.addEventListener('pointerdown', pose)
-    window.addEventListener('pointermove', glisse)
-    window.addEventListener('pointerup', leve)
-    document.addEventListener('mousemove', souris)
+    const relache = (e) => enfoncees.delete(e.code)
+    const toutRelacher = () => enfoncees.clear()
     window.addEventListener('keydown', appui)
     window.addEventListener('keyup', relache)
+    window.addEventListener('blur', toutRelacher)
     return () => {
-      surface.removeEventListener('click', clic)
-      surface.removeEventListener('pointerdown', pose)
-      window.removeEventListener('pointermove', glisse)
-      window.removeEventListener('pointerup', leve)
-      document.removeEventListener('mousemove', souris)
       window.removeEventListener('keydown', appui)
       window.removeEventListener('keyup', relache)
-      if (verrouille()) document.exitPointerLock()
+      window.removeEventListener('blur', toutRelacher)
     }
-  }, [gl])
+  }, [])
 
   useFrame((_, delta) => {
     const r = regard.current
@@ -305,7 +274,7 @@ function Regard({ debut, depart }) {
   return null
 }
 
-export default function Interieur({ debut, depart, tunnel }) {
+export default function Interieur({ debut, depart, tunnel, onVerrou }) {
   const c = useCouleursArrivee()
   const avance = useRef(0)
   const porte = useRef(null)
@@ -436,7 +405,7 @@ export default function Interieur({ debut, depart, tunnel }) {
       ) : (
         <Paysage avance={avance} c={c} geometries={geometries} />
       )}
-      <Regard debut={debut} depart={depart} />
+      <Regard debut={debut} depart={depart} onVerrou={onVerrou} />
     </>
   )
 }

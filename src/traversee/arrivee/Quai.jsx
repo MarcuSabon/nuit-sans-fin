@@ -9,10 +9,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { BoxGeometry } from 'three'
 import {
-  INCLINAISON_MAX,
   intention,
-  SENSIBILITE_DOIGT,
-  SENSIBILITE_SOURIS,
   TOUCHES_DEPLACEMENT,
   VITESSE,
   VITESSE_COURSE,
@@ -28,6 +25,7 @@ import Navette from './Navette'
 import Paysage from './Paysage'
 import { CHAMP, CIBLES, DEPART_QUAI, LIGNE, OBSTACLES, PORTEE, QUAI } from './plan'
 import { TEXTES_ARRIVEE } from './textes'
+import { useRegard } from './premiere-personne/useRegard'
 import { melange } from './textures'
 import Vie from './Vie'
 
@@ -64,8 +62,8 @@ function cibleRegardee(x, z, cap) {
 }
 
 /** Le visiteur à pied : clavier (mêmes touches que le casino), souris verrouillée, doigt. */
-function Marcheur({ onCible, bloque }) {
-  const { camera, gl, invalidate } = useThree()
+function Marcheur({ onCible, onVerrou, bloque }) {
+  const { camera, invalidate } = useThree()
   const etat = useRef({ ...DEPART_QUAI })
   const touches = useRef(new Set())
   const cible = useRef(undefined)
@@ -80,8 +78,9 @@ function Marcheur({ onCible, bloque }) {
     if (bloque) return undefined
     function appui(e) {
       if (!TOUCHES_DEPLACEMENT.has(e.code)) return
-      // Espace ou Entrée sur un bouton : on le laisse cliquer le bouton.
-      if (e.target instanceof Element && e.target.closest('button, a, input, textarea')) return
+      // Espace sur un bouton : on le laisse cliquer le bouton. Les flèches marchent toujours.
+      const surBouton = e.target instanceof Element && e.target.closest('button, a')
+      if (e.code === 'Space' && surBouton) return
       if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault()
       enfoncees.add(e.code)
       invalidate()
@@ -99,46 +98,7 @@ function Marcheur({ onCible, bloque }) {
   }, [bloque, invalidate])
 
   // Regard : souris verrouillée (clic sur la scène) ou glissé du doigt.
-  useEffect(() => {
-    const surface = gl.domElement
-    const verrouille = () => document.pointerLockElement === surface
-    let doigt = null
-    function tourner(dx, dy, sensibilite) {
-      const e = etat.current
-      e.cap -= dx * sensibilite
-      e.inclinaison = Math.max(
-        -INCLINAISON_MAX,
-        Math.min(INCLINAISON_MAX, e.inclinaison - dy * sensibilite),
-      )
-      invalidate()
-    }
-    const clic = () => {
-      if (!verrouille()) Promise.resolve(surface.requestPointerLock?.()).catch(() => {})
-    }
-    const souris = (e) => verrouille() && tourner(e.movementX, e.movementY, SENSIBILITE_SOURIS)
-    const pose = (e) => {
-      if (e.pointerType === 'touch') doigt = { x: e.clientX, y: e.clientY }
-    }
-    const glisse = (e) => {
-      if (e.pointerType !== 'touch' || !doigt) return
-      tourner(e.clientX - doigt.x, e.clientY - doigt.y, SENSIBILITE_DOIGT)
-      doigt = { x: e.clientX, y: e.clientY }
-    }
-    const leve = () => (doigt = null)
-    surface.addEventListener('click', clic)
-    surface.addEventListener('pointerdown', pose)
-    window.addEventListener('pointermove', glisse)
-    window.addEventListener('pointerup', leve)
-    document.addEventListener('mousemove', souris)
-    return () => {
-      surface.removeEventListener('click', clic)
-      surface.removeEventListener('pointerdown', pose)
-      window.removeEventListener('pointermove', glisse)
-      window.removeEventListener('pointerup', leve)
-      document.removeEventListener('mousemove', souris)
-      if (verrouille()) document.exitPointerLock()
-    }
-  }, [gl, invalidate])
+  useRegard(etat, { onVerrou })
 
   useFrame((_, delta) => {
     const e = etat.current
@@ -171,7 +131,7 @@ function Personnage({ modele, echelle, x, z, rotation }) {
   )
 }
 
-export default function Quai({ onCible, bloque }) {
+export default function Quai({ onCible, onVerrou, bloque }) {
   const c = useCouleursArrivee()
   const { t, langue } = useTraduction(TEXTES_ARRIVEE)
   const atelier = useAtelier(c)
@@ -231,7 +191,7 @@ export default function Quai({ onCible, bloque }) {
         <Vie atelier={atelier} />
       </Suspense>
 
-      <Marcheur onCible={onCible} bloque={bloque} />
+      <Marcheur onCible={onCible} onVerrou={onVerrou} bloque={bloque} />
     </>
   )
 }

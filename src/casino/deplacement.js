@@ -16,7 +16,7 @@ export const VITESSE_COURSE = 6 // avec Maj enfoncée
 export const VITESSE_ROTATION = 2 // radians par seconde (flèches gauche / droite)
 export const SENSIBILITE_SOURIS = 0.0022 // radians par pixel de souris
 export const SENSIBILITE_DOIGT = 0.005 // radians par pixel glissé au doigt
-export const INCLINAISON_MAX = 0.7 // on ne peut pas regarder plus haut / plus bas
+export const INCLINAISON_MAX = 1.25 // limite du regard haut / bas (≈ 72°), sert seulement au regard
 export const DEPART = { ...DEPART_PLAN, inclinaison: 0 } // à l'entrée, face au nord
 
 // Saut : impulsion verticale puis gravité (environ 80 cm de haut).
