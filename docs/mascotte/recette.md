@@ -2,11 +2,11 @@
 
 ## Exécution locale
 
-Recette réalisée le 3 décembre 2026, sur la branche `feat/mascotte-contextuelle`, dans Edge
+Recette réalisée le 3 décembre 2026, sur les branches de contribution et d'intégration, dans Edge
 avec rendu WebGL logiciel. Les profils navigateur sont isolés : aucun jeton ni réglage
 du profil habituel du visiteur n'est modifié.
 
-- `npm run check` : règles communes, lint, format, 11 tests de logique et compilation.
+- `npm run check` : règles communes, lint, format, 12 tests Node (logique et terminal HTTP) et compilation.
 - `npm run test:navigateur` : 14 scénarios couvrant le menu, les jeux, les réglages, la salle 3D,
   le parcours intégralement au clavier, la Navette et la bascule de langue.
 - Audit axe WCAG A/AA et 2.1 AA sur le menu, le dialogue et les réglages, en clair et sombre :
@@ -68,6 +68,11 @@ du navigateur reste utile lors de la revue humaine.
 10. **Contraste pendant le changement de thème** : le texte et son fond basculent ensemble ;
     la transition des bordures est conservée. L'interpolation précédente pouvait produire un
     texte gris sur fond gris. L'audit attend aussi que le vrai menu soit affiché.
+11. **Musée et terminal de dev** : fusion du socle `3df9913`, conservation des nouvelles routes,
+    du serveur terminal et des identifiants du catalogue. Le suivi TODO rassemble les deux défis
+    sans modifier leurs responsables. Les fictions sont explicitement signalées aussi dans
+    le musée et les écrans du terminal. Les tests HTTP utilisent le catalogue actuel et la
+    véritable catégorie tirée, plutôt qu'une invention ancienne ou un numéro de choix figé.
 
 ## Livraison
 
@@ -75,8 +80,9 @@ PR de contribution : [#27 vers dev-mascotte](https://github.com/MarcuSabon/nuit-
 
 Aperçu Firebase : [ouvrir le musée avec Mémo](https://nuit-sans-fin--pr27-feat-mascotte-contex-l35i36er.web.app).
 Les 14 scénarios ont été rejoués avec succès sur cet aperçu pour la version `f20eebe`,
-après intégration des dernières modifications de `dev`. Un nouveau pull de `dev` a confirmé
-que cette base était à jour à la fin de la recette.
+après intégration du socle `3b4297b` de `dev`. L'intégration suivante du terminal et du musée
+reprend `3df9913` : les 12 tests Node et les 14 scénarios Edge locaux passent sur cette version.
+Sa CI et son aperçu sont contrôlés avant fusion.
 La CI contrôle également les tests de logique et les scénarios Chromium à chaque mise à jour.
 
 Pour rejouer la recette contre cet hébergement depuis PowerShell :

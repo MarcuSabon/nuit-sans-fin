@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.js",
+    "test": "node --test test/*.test.js tests/*.test.js",
     "test:navigateur": "playwright test",
     "lint": "oxlint",
     "format": "prettier --write .",
@@ -16,7 +16,8 @@
     "deploy": "npm run build && firebase deploy --only hosting",
     "deploy:rules": "firebase deploy --only firestore:rules",
     "agents:sync": "node scripts/agents-sync.mjs",
-    "agents:check": "node scripts/agents-sync.mjs --check"
+    "agents:check": "node scripts/agents-sync.mjs --check",
+    "terminal": "node scripts/visiter-terminal.js"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

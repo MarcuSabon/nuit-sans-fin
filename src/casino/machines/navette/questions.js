@@ -10,8 +10,8 @@
 //   bonne: index, savais: { fr, en }, inventions?: [id],
 //   illustration?: emoji      // affiché en grand au-dessus des réponses (vocabulaire)
 // }
-import { INVENTIONS } from '../../../data/inventions'
-import { inventionTraduite } from '../../../i18n/contenus'
+import { INVENTIONS } from '../../../data/inventions.js'
+import { inventionTraduite } from '../../../i18n/contenus.js'
 
 const VOCABULAIRE = [
   ['🍎', 'une pomme', 'an apple'],

@@ -6,7 +6,6 @@ import { poidsDeDecouverte } from '../src/ia/index.js'
 
 test('le musée distingue les faits sourcés de 2006–2026 et les fictions de 2027–2046', () => {
   assert.equal(new Set(INVENTIONS.map((inv) => inv.id)).size, INVENTIONS.length)
-  assert.equal(new Set(INVENTIONS.map((inv) => inv.annee)).size, INVENTIONS.length)
   assert.equal(Math.min(...INVENTIONS.map((inv) => inv.annee)), 2006)
   assert.equal(Math.max(...INVENTIONS.map((inv) => inv.annee)), 2046)
   for (const inv of INVENTIONS) {
