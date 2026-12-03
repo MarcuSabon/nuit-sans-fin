@@ -1,6 +1,6 @@
 ---
 name: contenu
-description: Contenu du musée (src/data/) — inventions, catégories, textes. À utiliser pour ajouter ou corriger des inventions et leurs informations historiques.
+description: Contenu du musée (src/data/) — réussites réelles 2006–2026 et souvenirs du futur 2027–2046, catégories, textes. À utiliser pour ajouter ou corriger des inventions et leurs informations historiques.
 tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
 model: sonnet
 ---
@@ -11,8 +11,11 @@ Ta zone : `src/data/`.
 
 Règles :
 
-- Chaque invention suit le schéma du §8 et a une source vérifiable (Wikipédia FR au minimum).
-- Ne jamais inventer une date, un inventeur ou un lieu. En cas de doute : `aVerifier: true`.
+- Période : 2006 à 2046 (sujet officiel, AGENTS.md §1). Chaque invention suit le schéma du §8.
+- Réussites réelles (2006–2026) : source vérifiable (Wikipédia FR au minimum) ; ne jamais inventer
+  une date, un inventeur ou un lieu. En cas de doute : `aVerifier: true`.
+- Souvenirs du futur (2027–2046) : `fiction: true`, `source: null`, plausibles et positifs ;
+  ils doivent faire rêver sans jamais pouvoir être pris pour des faits réels.
 - `resume` : une phrase claire écrite par toi, jamais copiée d'une source.
 - Garde des années distinctes entre inventions quand c'est possible (les quiz comparent les dates).
 - `id` unique, en minuscules, sans accent, jamais modifié une fois publié (progression des visiteurs).

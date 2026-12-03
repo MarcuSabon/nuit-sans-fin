@@ -8,8 +8,20 @@
 
 ## 1. Le projet
 
-- **Événement** : Nuit de l'Info 2026 (nuit du 3 au 4 décembre), équipe de 3 à 6 personnes.
-- **Sujet national** : un musée des inventions humaines remarquables.
+- **Événement** : Nuit de l'Info 2026, 20ᵉ édition, du jeudi 3 décembre 16 h 39 au
+  **vendredi 4 décembre 8 h 01 (rendu final)**. Équipe de 3 à 6 personnes.
+- **Sujet national** (sujet 1 sur 3, résumé du PDF officiel) : en tapant n'importe quoi dans
+  une obscure IA, l'équipe a été projetée en 2046 et en revient avec des souvenirs qui
+  s'effacent déjà. Mission : créer **le musée des réussites de l'Humanité entre 2006 et 2046**
+  — inventions, découvertes et innovations (savants un peu fous, inventeurs du concours Lépine,
+  collectifs passionnés, hasards heureux…), avec visites guidées, salles thématiques,
+  collections insolites, expositions permanentes ou éphémères. Le musée doit être **ouvert à
+  toutes et tous, accessible au plus grand nombre**, transmettre, inspirer et donner envie de
+  construire cet avenir. Ton attendu : faire rêver, et s'amuser.
+- **Conséquences pour le contenu** : la période exposée va de **2006 à 2046**. De 2006 à 2026 :
+  des réussites réelles et sourcées. De 2027 à 2046 : des « souvenirs du futur » imaginés par
+  l'équipe, toujours présentés comme de la fiction (voir §8). Le catalogue actuel (inventions
+  anciennes) est provisoire et **hors sujet** : à remplacer (rôle `contenu`).
 - **Défi visé** : CGI — « All in sur l'expérience utilisateur » (thème : ergonomie et accessibilité).
   Une fonctionnalité inspirée du casino, intégrée au projet principal, qui apporte une vraie valeur,
   avec une composante IA utile, et **sans aucun argent réel**.
@@ -18,9 +30,11 @@
   Bonus : +1 par clin d'œil casino (easter egg, 404 thématisée, mode aléatoire, avatars, sons…)
   et +1 si le site est en ligne (il l'est : déploiement automatique de `main`).
 - **Concept : le Casino des Inventions.** Le musée EST un casino en 3D dans le navigateur.
-  Chaque machine est une salle du musée : jouer, c'est découvrir des inventions.
+  Chaque machine est une salle du musée : jouer, c'est faire ressurgir des souvenirs du futur.
   Les jetons se gagnent en apprenant (jamais achetés). L'IA adapte ce que révèlent les machines
-  aux intérêts et au niveau du visiteur.
+  aux intérêts et au niveau du visiteur. Pistes liées au sujet : l'IA « obscure » du voyage
+  devient le croupier ; les souvenirs flous se précisent à mesure qu'on joue ; la roue propose
+  une visite guidée ; une machine peut accueillir une exposition éphémère.
 
 ## 2. Règles d'or (non négociables)
 
@@ -31,8 +45,10 @@
 3. **Accessibilité d'abord** (c'est le thème du défi) : voir §6.
 4. **Site rapide et sobre** : la 3D est chargée à la demande, rendu `frameloop="demand"`,
    modèles glTF < 2 Mo chacun, textures ≤ 1024 px, aucune dépendance lourde sans accord.
-5. **Contenu historique sourcé** : chaque invention a une source (Wikipédia FR au minimum).
-   Ne jamais inventer une date ou un fait ; en cas de doute, `aVerifier: true`.
+5. **Réel sourcé, futur assumé** : chaque réussite réelle (2006–2026) a une source
+   (Wikipédia FR au minimum) ; ne jamais inventer une date ou un fait réel (en cas de doute,
+   `aVerifier: true`). Les inventions imaginées (2027–2046) portent `fiction: true` et
+   l'interface les signale toujours comme « Souvenir du futur », sans ambiguïté possible.
 6. **`main` est en ligne** (déployé à chaque push) : `npm run check` doit passer avant tout commit.
 7. **Sécurité** : jamais de secret dans le code, jamais lire ni commiter `.env.local`,
    jamais `git push --force` sur `main`.
@@ -134,18 +150,34 @@ besoin dans sa PR ou son résumé. Pour cadrer un agent, commence ta demande par
 
 ## 8. Contenu : schéma d'une invention
 
+Période exposée : **2006 à 2046**. Années distinctes si possible (les quiz comparent les dates).
+
 ```js
+// Réussite réelle (2006–2026) : sourcée.
 {
-  id: 'imprimerie',            // identifiant unique, minuscules, sans accent
-  nom: "L'imprimerie à caractères mobiles",
-  annee: 1450,                 // nombre ; négatif = avant J.-C.
-  environ: true,               // date approximative (« vers 1450 »)
-  inventeur: 'Johannes Gutenberg',
-  lieu: 'Mayence',
-  categorie: 'communication',  // une clé de CATEGORIES
-  resume: 'Une phrase claire, écrite par l\'équipe (pas copiée).',
-  source: 'https://fr.wikipedia.org/wiki/…',
+  id: 'crispr',                // identifiant unique, minuscules, sans accent, jamais modifié
+  nom: 'Les ciseaux génétiques CRISPR-Cas9',
+  annee: 2012,
+  environ: false,              // true = date approximative (« vers 2012 »)
+  inventeur: 'Emmanuelle Charpentier et Jennifer Doudna',
+  lieu: 'Umeå (Suède) et Berkeley (États-Unis)',
+  categorie: 'sante',          // une clé de CATEGORIES
+  resume: 'Une phrase claire, écrite par l\'équipe (jamais copiée).',
+  source: 'https://fr.wikipedia.org/wiki/CRISPR-Cas9',
   aVerifier: false,            // true si un doute subsiste
+}
+
+// Souvenir du futur (2027–2046) : imaginé par l'équipe, signalé comme fiction.
+{
+  id: 'beton-respirant',
+  nom: 'Le béton qui respire',
+  annee: 2038,
+  inventeur: 'Un collectif de maçons et de biologistes',
+  lieu: 'Marseille',
+  categorie: 'energie',
+  resume: 'Une phrase qui fait rêver, plausible et positive.',
+  source: null,                // pas de source pour la fiction
+  fiction: true,               // obligatoire : l'interface affiche « Souvenir du futur »
 }
 ```
 

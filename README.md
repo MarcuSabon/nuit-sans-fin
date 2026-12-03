@@ -1,6 +1,7 @@
 # 🎰 Le Casino des Inventions
 
-Projet de la **Nuit de l'Info 2026**. Sujet : un musée des inventions humaines remarquables.
+Projet de la **Nuit de l'Info 2026** (rendu le vendredi 4 décembre à 8 h 01).
+Sujet : le musée des réussites de l'Humanité entre 2006 et 2046 (souvenirs d'un voyage en 2046).
 Défi visé : **CGI — « All in sur l'expérience utilisateur »** (ergonomie et accessibilité).
 
 Le musée est un casino en 3D dans le navigateur : chaque machine est une salle du musée.
