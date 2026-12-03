@@ -12,7 +12,7 @@ const fr = {
   'layout.lienSouvenirs': 'Le mur des souvenirs',
   'layout.langue': 'English',
   'layout.langueAide': 'Switch to English',
-  'layout.outils': 'Langue et traversée',
+  'layout.outils': 'Réseau et langue',
   'erreur.page':
     "Cette page n'a pas pu s'afficher. Le reste du site reste disponible : essaie de recharger la page.",
   'erreur.recharger': 'Recharger la page',
@@ -39,7 +39,10 @@ const fr = {
   // Menu de pause (touches de la visite)
   'menu.bienvenue': 'Bienvenue au Casino des Inventions',
   'menu.pause': 'Pause',
-  'menu.entrer': 'Entrer dans la salle',
+  'menu.entrer': 'Entrer dans le casino',
+  'menu.arriverNavette': 'Arriver en navette (2 min)',
+  'menu.arriverAide':
+    'Une courte balade en 3D : le quai de Coquelles, la navette, puis le tunnel sous la Manche. Le site passe ensuite en anglais.',
   'menu.reprendre': 'Reprendre la visite',
   'menu.touches': 'Les touches',
   'menu.deplacer': 'Se déplacer (ou flèches ↑ ↓)',
@@ -51,6 +54,9 @@ const fr = {
   'guide.depart': ({ nom }) => `Claire t'emmène : ${nom}. Suis-la, ou suis la ligne dorée au sol.`,
   'guide.arrivee': ({ nom }) => `Te voici devant ${nom}. Clic ou F pour jouer.`,
   'menu.ouvrir': 'Ouvrir ce menu',
+  'menu.traversee': 'Traversée sous la Manche',
+  'menu.tableau': 'Tableau de bord de la traversée',
+  'menu.revoirArrivee': 'Revoir l’arrivée en navette',
 
   // Liste des machines (menu Échap, lien d'évitement, secours si la 3D est en panne)
   'liste.titre': 'Machines du musée',
@@ -106,7 +112,7 @@ const en = {
   'layout.lienSouvenirs': 'The memory wall',
   'layout.langue': 'Français',
   'layout.langueAide': 'Passer en français',
-  'layout.outils': 'Language and crossing',
+  'layout.outils': 'Network and language',
   'erreur.page':
     'This page could not be displayed. The rest of the site is still available: try reloading the page.',
   'erreur.recharger': 'Reload the page',
@@ -128,7 +134,10 @@ const en = {
 
   'menu.bienvenue': 'Welcome to the Casino of Inventions',
   'menu.pause': 'Paused',
-  'menu.entrer': 'Enter the room',
+  'menu.entrer': 'Enter the casino',
+  'menu.arriverNavette': 'Arrive by shuttle (2 min)',
+  'menu.arriverAide':
+    'A short 3D walk: the Coquelles platform, the shuttle, then the Channel Tunnel. The site then switches to English.',
   'menu.reprendre': 'Resume the visit',
   'menu.touches': 'Keys',
   'menu.deplacer': 'Move (or arrows ↑ ↓)',
@@ -141,6 +150,9 @@ const en = {
     `Claire is taking you to: ${nom}. Follow her, or follow the golden line on the floor.`,
   'guide.arrivee': ({ nom }) => `Here you are at ${nom}. Click or press F to play.`,
   'menu.ouvrir': 'Open this menu',
+  'menu.traversee': 'Channel crossing',
+  'menu.tableau': 'Crossing dashboard',
+  'menu.revoirArrivee': 'Replay the shuttle arrival',
 
   'liste.titre': 'Museum machines',
   'liste.dejaJouee': 'Already played',

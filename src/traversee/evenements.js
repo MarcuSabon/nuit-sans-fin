@@ -3,6 +3,7 @@
 //
 // effets : { langue: 'fr'|'en', tunnel: bool, reseau: 'normal'|'faible'|'coupe', remous: true }
 // bilingue : la carte affiche les deux langues (changement de langue).
+// tableau : la langue change par le tableau à palettes (TableauPalettes.jsx), sans carte.
 
 export const EVENEMENTS = {
   embarquement: {
@@ -35,17 +36,16 @@ export const EVENEMENTS = {
   },
   'controle-uk': {
     symbole: '🛂',
-    effets: { langue: 'en' },
-    bilingue: true,
+    effets: {},
     fr: {
       titre: 'Contrôle britannique',
       texte:
-        'Les douaniers britanniques vérifient les passeports ici, à Coquelles, avant le départ. L’écran passe en anglais ; le bouton « Français » en haut le remet en français.',
+        'Les douaniers britanniques vérifient les passeports ici, à Coquelles, avant le départ. L’écran passera en anglais au milieu du tunnel, à la frontière.',
     },
     en: {
       titre: 'UK border control',
       texte:
-        'British officers check passports here in Coquelles, before departure. The screen switches to English; the “Français” button at the top switches it back.',
+        'British officers check passports here in Coquelles, before departure. The screen will switch to English in the middle of the tunnel, at the border.',
     },
   },
   'controle-fr': {
@@ -116,21 +116,24 @@ export const EVENEMENTS = {
   },
   'frontiere-uk': {
     symbole: '🇬🇧',
-    effets: {},
+    effets: { langue: 'en' },
+    tableau: true, // le tableau à palettes change la langue et fait l'annonce
+    bilingue: true,
     fr: {
       titre: 'Frontière sous la mer',
       texte:
-        'Tu passes sous la frontière, au milieu de la Manche. Au Royaume-Uni, il est une heure de moins : recule ta montre d’une heure !',
+        'Tu passes la frontière, au milieu de la Manche : l’écran passe en anglais. Le bouton « Français » en haut le remet en français. Au Royaume-Uni, il est une heure de moins !',
     },
     en: {
       titre: 'Border under the sea',
       texte:
-        'You are passing under the border, in the middle of the Channel. In the UK it is one hour earlier: put your watch back one hour!',
+        'You are crossing the border in the middle of the Channel: the screen switches to English. The “Français” button at the top switches it back. In the UK it is one hour earlier!',
     },
   },
   'retour-fr': {
     symbole: '🇫🇷',
     effets: { langue: 'fr' },
+    tableau: true,
     bilingue: true,
     fr: {
       titre: 'Retour côté français',
@@ -204,7 +207,7 @@ export const EVENEMENTS_MANUELS = [
   'remous',
   'entree-tunnel',
   'sortie-tunnel',
-  'controle-uk',
+  'frontiere-uk',
   'retour-fr',
   'coupure',
   'reseau-faible',
