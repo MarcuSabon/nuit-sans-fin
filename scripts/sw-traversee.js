@@ -11,7 +11,9 @@
 //
 // Réseau simulé (message RESEAU_SIMULE envoyé par la page, gardé dans le Cache API pour
 // survivre à un redémarrage du service worker) :
-//  - 'normal' : comportement ci-dessus ; les autres sites et les non-GET ne sont pas touchés ;
+//  - 'normal' : comportement ci-dessus ; les autres sites et les non-GET ne sont pas touchés
+//    (sauf pendant les quelques millisecondes où, juste après son réveil, le service worker
+//    relit le réglage : il les laisse alors passer lui-même, pour que « coupe » tienne) ;
 //  - 'faible' : 1,5 à 3 s de délai sur tout ce qui passe par le réseau ;
 //  - 'coupe'  : AUCUNE requête ne sort (cache seulement ; Firestore est vraiment coupé).
 
@@ -57,6 +59,10 @@ const cacheDe = (url) => (TROIS_D.has(url.pathname) ? CACHE_3D : CACHE_COEUR)
 
 async function garder(url, reponse) {
   if (!reponse || !reponse.ok || reponse.type === 'opaque') return
+  // Un fichier absent est servi comme index.html (réécriture « ** ») : ne pas le garder
+  // sous le nom du fichier (ancien /assets/x.js après un déploiement…).
+  const html = reponse.headers.get('content-type')?.includes('text/html')
+  if (html && url.pathname !== '/' && url.pathname !== '/index.html') return
   const cache = await caches.open(cacheDe(url))
   await cache.put(url.pathname, reponse)
 }
@@ -65,8 +71,13 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_COEUR)
-      // cache: 'reload' : on veut les fichiers frais du serveur, pas ceux du cache HTTP.
-      await cache.addAll(MANIFESTE.coeur.map((url) => new Request(url, { cache: 'reload' })))
+      // Pages et fichiers de public/ : frais du serveur ; /assets/ (noms hachés) : le cache
+      // HTTP suffit, inutile de retélécharger ce que la page vient de charger.
+      await cache.addAll(
+        MANIFESTE.coeur.map(
+          (url) => new Request(url, { cache: url.startsWith('/assets/') ? 'default' : 'reload' }),
+        ),
+      )
       await self.skipWaiting()
     })(),
   )

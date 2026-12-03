@@ -116,7 +116,12 @@ function progresser(e, t) {
 
 // Appelée toutes les 500 ms par <MoteurTraversee>.
 export function avancer() {
-  if (!etat.active || etat.pauseDepuis) return
+  if (!etat.active) return
+  if (etat.pauseDepuis) {
+    // Une traversée laissée en pause (dans le tunnel, réseau coupé…) ne dure pas des jours.
+    if (Date.now() - etat.pauseDepuis > OUBLI) terminer()
+    return
+  }
   const t = ecoule()
   if (t > dureeTotale(etat.parcours, etat.vitesse) + OUBLI) {
     terminer()
@@ -164,7 +169,8 @@ export function terminer() {
   mettreAJour({ ...etatInitial(), journal: etat.journal })
 }
 
-// Au chargement : le service worker reçoit l'état du réseau simulé (il a pu redémarrer).
+// Au chargement : une traversée oubliée se termine, et le service worker reçoit l'état du réseau simulé (il a pu redémarrer).
+avancer()
 envoyerReseauSimule(etat.reseau)
 
 // Garde les onglets ouverts synchronisés.

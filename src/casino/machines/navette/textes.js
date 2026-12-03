@@ -49,20 +49,21 @@ const fr = {
   // Chasse au trésor
   'chasse.titre': 'Chasse au trésor du Shuttle',
   'chasse.regles':
-    'Trouvez ces 8 choses autour de vous, sans quitter votre place. Bonus : dites-les aussi dans l’autre langue ! +4 jetons quand la chasse est complète.',
+    'Trouvez ces 8 choses autour de vous, sans quitter votre place. Bonus : dites-les aussi dans l’autre langue ! +4 jetons pour la première chasse complète.',
   'chasse.securite': 'Restez à bord et suivez les consignes de l’équipage.',
   'chasse.trouve': 'Trouvé !',
   'chasse.bonus': 'Dit dans l’autre langue',
   'chasse.progression': ({ n, total, bonus }) =>
     `${n} / ${total} trouvé${n > 1 ? 's' : ''} · ${bonus} bonus`,
   'chasse.complete': 'Chasse complète, bravo ! +4 jetons.',
-  'chasse.dejaComplete': 'Chasse complète ! (les jetons de cette chasse sont déjà gagnés)',
+  'chasse.dejaComplete':
+    'Chasse complète, bravo ! (les 4 jetons de la chasse sont déjà gagnés pendant cette visite)',
   'chasse.nouvelle': 'Nouvelle chasse',
 
   // Carte postale
   'carte.titre': 'Carte postale',
   'carte.aide':
-    'Écrivez un petit mot (280 caractères au plus). Sans réseau, il attend dans la boîte d’envoi et part tout seul quand le réseau revient.',
+    'Écrivez un petit mot (280 caractères au plus). Sans réseau, il attend dans la boîte d’envoi et part tout seul quand le réseau revient. Attention : les cartes sont visibles publiquement sur le site, n’y mettez ni nom de famille ni coordonnées.',
   'carte.champ': 'Votre carte postale',
   'carte.exemple': 'Coucou de sous la mer ! On a creusé le tunnel en famille…',
   'carte.compteur': ({ n, max }) => `${n} / ${max} caractères`,
@@ -123,18 +124,19 @@ const en = {
 
   'chasse.titre': 'Shuttle treasure hunt',
   'chasse.regles':
-    'Find these 8 things around you, without leaving your seat. Bonus: say them in the other language too! +4 tokens when the hunt is complete.',
+    'Find these 8 things around you, without leaving your seat. Bonus: say them in the other language too! +4 tokens for your first completed hunt.',
   'chasse.securite': 'Stay on board and follow the crew’s instructions.',
   'chasse.trouve': 'Found it!',
   'chasse.bonus': 'Said in the other language',
   'chasse.progression': ({ n, total, bonus }) => `${n} / ${total} found · ${bonus} bonus`,
   'chasse.complete': 'Hunt complete, well done! +4 tokens.',
-  'chasse.dejaComplete': 'Hunt complete! (the tokens for this hunt are already won)',
+  'chasse.dejaComplete':
+    'Hunt complete, well done! (the 4 hunt tokens were already won during this visit)',
   'chasse.nouvelle': 'New hunt',
 
   'carte.titre': 'Postcard',
   'carte.aide':
-    'Write a short note (280 characters max). Without a network, it waits in the outbox and is sent on its own when the network comes back.',
+    'Write a short note (280 characters max). Without a network, it waits in the outbox and is sent on its own when the network comes back. Note: postcards are publicly visible on the site, so do not include surnames or contact details.',
   'carte.champ': 'Your postcard',
   'carte.exemple': 'Hello from under the sea! We dug the tunnel as a family…',
   'carte.compteur': ({ n, max }) => `${n} / ${max} characters`,

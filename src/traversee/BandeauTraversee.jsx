@@ -87,7 +87,12 @@ export default function BandeauTraversee({ onOuvrirRegie }) {
       )}
 
       <div className="bandeau-reseau">
-        <p className={`pastille-reseau pastille-${reseau.etat}`} role="status">
+        {/* Les changements simulés sont déjà lus par l'annonce : seule une panne réelle
+            est annoncée ici (pas de double lecture). */}
+        <p className="visually-hidden" role="status">
+          {reseau.cause === 'reel' && reseau.etat !== 'en-ligne' ? t(`reseau.${reseau.etat}`) : ''}
+        </p>
+        <p className={`pastille-reseau pastille-${reseau.etat}`}>
           <span className="visually-hidden">{t('reseau.libelle')} </span>
           <span aria-hidden="true">{ICONES[reseau.etat]}</span> {t(`reseau.${reseau.etat}`)}
           {reseau.cause === 'simulation' && <> {t('reseau.simule')}</>}

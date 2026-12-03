@@ -77,6 +77,9 @@ function RepliJeu() {
         <strong>{t('panneau.erreur')}</strong>
       </p>
       <p className="hint">{t('panneau.erreurAide')}</p>
+      <button className="btn btn-secondary btn-small" onClick={() => window.location.reload()}>
+        {t('erreur.recharger')}
+      </button>
     </div>
   )
 }

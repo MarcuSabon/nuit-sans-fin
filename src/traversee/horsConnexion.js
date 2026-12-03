@@ -40,8 +40,19 @@ function garderDejaCharges() {
 }
 
 // Envoie le réseau simulé ('normal' | 'faible' | 'coupe') au service worker, qui le garde.
+// Il est renvoyé chaque fois qu'un nouveau service worker prend le contrôle de la page.
+let dernierReseau = null
 export function envoyerReseauSimule(valeur) {
   if (!swDisponible()) return
+  if (dernierReseau === null) {
+    navigator.serviceWorker.addEventListener('controllerchange', () =>
+      navigator.serviceWorker.controller?.postMessage({
+        type: 'RESEAU_SIMULE',
+        valeur: dernierReseau,
+      }),
+    )
+  }
+  dernierReseau = valeur
   navigator.serviceWorker.ready
     .then((enregistrement) => enregistrement.active?.postMessage({ type: 'RESEAU_SIMULE', valeur }))
     .catch(() => {})

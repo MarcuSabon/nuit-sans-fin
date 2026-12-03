@@ -7,6 +7,9 @@ import { TEXTES } from './textes'
 
 const NOMBRE = 8
 const GAIN_CHASSE = 4
+// Les cases se cochent sur parole : les 4 jetons ne sont versés qu'une fois par visite
+// (sinon « Nouvelle chasse » en boucle donnerait des jetons sans rien apprendre, AGENTS.md §2).
+let chasseRecompensee = false
 
 const DEFIS = [
   ['bleu', '🔵', 'Quelque chose de bleu', 'Something blue'],
@@ -52,7 +55,6 @@ export default function Chasse() {
   const [defis, setDefis] = useState(tirerDefis)
   const [trouves, setTrouves] = useState(() => new Set())
   const [bonus, setBonus] = useState(() => new Set())
-  const [recompensee, setRecompensee] = useState(false)
   const [message, setMessage] = useState('') // clé de texte : suit la langue
   const titre = useRef(null)
   const autre = langue === 'fr' ? 'en' : 'fr'
@@ -70,9 +72,9 @@ export default function Chasse() {
   function trouver(id) {
     const suivant = basculer(trouves, setTrouves, id)
     if (suivant.size === defis.length) {
-      if (!recompensee) {
+      if (!chasseRecompensee) {
         gagnerJetons(GAIN_CHASSE)
-        setRecompensee(true)
+        chasseRecompensee = true
         setMessage('chasse.complete')
       } else {
         setMessage('chasse.dejaComplete')
@@ -86,7 +88,6 @@ export default function Chasse() {
     setDefis(tirerDefis())
     setTrouves(new Set())
     setBonus(new Set())
-    setRecompensee(false)
     setMessage('')
     titre.current?.focus()
   }

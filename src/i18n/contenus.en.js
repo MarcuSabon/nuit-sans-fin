@@ -36,7 +36,7 @@ export const MACHINES_EN = {
       'A family break, even without a network: a bilingual team game, a treasure hunt on board and a postcard to send.',
     mecanique: 'Family game',
     probabilites:
-      'no luck involved: 1 token per correct answer, +3 at the breakthrough, +4 per completed hunt.',
+      'no luck involved: 1 token per correct answer, +3 at the breakthrough, +4 for the first completed hunt.',
   },
 }
 
