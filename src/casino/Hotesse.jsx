@@ -60,6 +60,15 @@ function LigneGuide({ chemin }) {
   )
 }
 
+/** Passe en douceur à l'animation `nom` (sans effet si c'est déjà elle). */
+function poser(animation, nom) {
+  const suivante = animation.actions[nom]
+  if (!suivante || animation.actuelle === suivante) return
+  suivante.reset().play()
+  if (animation.actuelle) animation.actuelle.crossFadeTo(suivante, 0.25, false)
+  animation.actuelle = suivante
+}
+
 export default function Hotesse({ guide, positionRef, onArrivee }) {
   const c = useCouleursCasino()
   const invalidate = useThree((s) => s.invalidate)
@@ -69,18 +78,24 @@ export default function Hotesse({ guide, positionRef, onArrivee }) {
   const clips = useAnimationsModele(nomModele)
   const groupe = useRef(null)
 
-  // Animation de marche (jouée seulement pendant qu'elle se déplace), créée hors du rendu.
+  // Animations du modèle Kenney : 'walk' quand elle marche, 'idle' quand elle attend le
+  // visiteur (debout, les deux pieds au sol), 'static' au repos. Créées hors du rendu.
   const anim = useRef(null)
   useEffect(() => {
     const mixer = new AnimationMixer(corps)
-    const clip = clips.find((k) => k.name === 'walk')
-    const marche = clip && mixer.clipAction(clip).setLoop(LoopRepeat, Infinity)
-    anim.current = { mixer, marche }
+    const actions = {}
+    for (const nom of ['walk', 'idle', 'static']) {
+      const clip = clips.find((k) => k.name === nom)
+      if (clip) actions[nom] = mixer.clipAction(clip).setLoop(LoopRepeat, Infinity)
+    }
+    anim.current = { mixer, actions, actuelle: null }
+    poser(anim.current, 'static')
+    mixer.update(0)
     return () => mixer.stopAllAction()
   }, [corps, clips])
 
-  // Trajets (calculés quand le guidage change, au moment où l'on connaît la position du
-  // visiteur) : le sien jusqu'à côté de la machine, et celui du visiteur (la ligne au sol).
+  // Trajet (calculé quand le guidage change) : de l'accueil jusqu'à côté de la machine.
+  // La ligne dorée au sol suit exactement ce trajet : le visiteur marche dans ses pas.
   const [trajet, setTrajet] = useState(null)
 
   // État de la marche : distance parcourue sur son trajet, sens (aller / retour / repos).
@@ -99,14 +114,8 @@ export default function Hotesse({ guide, positionRef, onArrivee }) {
     const devant = placeDevant(machine)
     // Elle se place à côté de l'emplacement du visiteur, pour ne pas lui barrer la route.
     const cote = { x: devant.x + Math.cos(machine.rotation ?? 0) * 1.1, z: devant.z }
-    const nouveau = {
-      machine,
-      devant,
-      sien: trouverChemin(MAISON, cote, [MAISON]),
-      ligne: trouverChemin(positionRef.current ?? MAISON, devant),
-    }
+    const nouveau = { machine, devant, sien: trouverChemin(MAISON, cote, [MAISON]) }
     Object.assign(e, { d: 0, sens: 'aller', arrive: false, chemin: nouveau.sien, trajet: nouveau })
-    anim.current?.marche?.reset().play()
     setTrajet(nouveau)
   }
 
@@ -146,10 +155,13 @@ export default function Hotesse({ guide, positionRef, onArrivee }) {
       e.d = Math.max(0, e.d - VITESSE * dt)
       enMarche = e.d > 0
       if (!enMarche) {
+        // De retour sur l'estrade : pose de repos immédiate (la scène va s'arrêter de calculer).
         e.sens = 'repos'
-        // Retour à la pose de repos (sinon elle resterait figée en plein pas).
-        animation?.marche?.stop()
-        corps.traverse((o) => o.isSkinnedMesh && o.skeleton.pose())
+        if (animation) {
+          animation.mixer.stopAllAction()
+          animation.actuelle = null
+          poser(animation, 'static')
+        }
       }
     }
 
@@ -160,11 +172,13 @@ export default function Hotesse({ guide, positionRef, onArrivee }) {
       g.rotation.y = Math.atan2(visiteur.x - p.x, visiteur.z - p.z) // elle se tourne vers lui
     }
 
-    if (animation?.marche) {
-      animation.marche.paused = !enMarche || mouvementReduit
-      animation.mixer.update(enMarche ? dt : 0)
+    if (animation) {
+      // Mouvement réduit : pas d'animation du corps, elle glisse en restant droite.
+      const pose = mouvementReduit || e.sens === 'repos' ? 'static' : enMarche ? 'walk' : 'idle'
+      poser(animation, pose)
+      animation.mixer.update(dt)
     }
-    if (enMarche || e.sens === 'aller') invalidate()
+    if (enMarche || e.sens === 'aller' || e.sens === 'retour') invalidate()
   })
 
   return (
@@ -186,7 +200,7 @@ export default function Hotesse({ guide, positionRef, onArrivee }) {
         <Etiquette texte={HOTESSE.nom} position={[0, 2.05, 0]} hauteur={0.2} />
       </group>
 
-      {trajet && <LigneGuide chemin={trajet.ligne} />}
+      {trajet && <LigneGuide chemin={trajet.sien} />}
     </group>
   )
 }
