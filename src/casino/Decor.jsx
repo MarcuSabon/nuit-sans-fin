@@ -1,27 +1,24 @@
-// Décor non jouable : machines à sous éteintes, tables, bar, accueil, coffre et personnages.
-// Les machines à sous sont « instanciées » : une seule commande de dessin par pièce
-// (socle, corps, écran…), quel que soit le nombre de machines. Rendu léger.
-import { useLayoutEffect, useMemo, useRef } from 'react'
-import { Color, Object3D } from 'three'
+// Décor non jouable : machines à sous, tables, bar, accueil, coffre, plantes et personnages.
+// Modèles low-poly des kits Kenney (CC0, voir modeles.js) ; tables et comptoirs dessinés ici.
 import { useContenus } from '../i18n/contenus'
 import Etiquette from './Etiquette'
 import {
   ACCUEIL,
   BAR,
+  BOISSONS,
+  CAISSE,
+  CANAPES,
   COFFRE,
-  LARGEUR_MACHINE,
   MACHINES_DECOR,
   PERSONNAGES,
+  PLANTES,
   TABLES_BLACKJACK,
   TABLES_ROULETTE,
   TABLES_VIP,
   TABOURETS,
 } from './plan'
+import { useModele } from './modeles'
 import { useCouleursCasino } from './useCouleursCasino'
-
-const objet = new Object3D()
-const couleur = new Color()
-const L = LARGEUR_MACHINE // largeur d'une machine à sous
 
 const dimensions = ({ x1, x2, z1, z2 }) => ({
   cx: (x1 + x2) / 2,
@@ -30,71 +27,10 @@ const dimensions = ({ x1, x2, z1, z2 }) => ({
   lz: z2 - z1,
 })
 
-/**
- * Une pièce répétée sur chaque machine à sous de décor.
- * decalage : position de la pièce dans le repère de la machine (façade vers +z).
- * couleurs : liste de couleurs alternées d'une machine à l'autre (facultatif).
- */
-function Piece({ dimensions: taille, decalage, couleurs, ...materiau }) {
-  const maillage = useRef(null)
-
-  useLayoutEffect(() => {
-    const m = maillage.current
-    MACHINES_DECOR.forEach(({ x, z, rotation }, i) => {
-      objet.position.set(x, 0, z)
-      objet.rotation.set(0, rotation, 0)
-      objet.translateX(decalage[0])
-      objet.translateY(decalage[1])
-      objet.translateZ(decalage[2])
-      objet.updateMatrix()
-      m.setMatrixAt(i, objet.matrix)
-      if (couleurs) m.setColorAt(i, couleur.set(couleurs[i % couleurs.length]))
-    })
-    m.instanceMatrix.needsUpdate = true
-    if (m.instanceColor) m.instanceColor.needsUpdate = true
-  }, [decalage, couleurs])
-
-  return (
-    <instancedMesh ref={maillage} args={[undefined, undefined, MACHINES_DECOR.length]}>
-      <boxGeometry args={taille} />
-      <meshStandardMaterial {...materiau} />
-    </instancedMesh>
-  )
-}
-
-// Positions des pièces, définies une fois (références stables pour les effets).
-const SOCLE = [0, 0.06, 0]
-const CORPS = [0, 0.9, 0]
-const ECRAN = [0, 1.22, 0.43]
-const TABLETTE = [0, 0.72, 0.5]
-const CHAPEAU = [0, 1.83, 0]
-
-function MachinesASous() {
-  const c = useCouleursCasino()
-  const carrosseries = useMemo(() => [c.violet, c.rouge, c.bois, c.violet], [c])
-
-  return (
-    <group>
-      <Piece dimensions={[L, 0.12, 0.95]} decalage={SOCLE} color={c.bois} roughness={0.8} />
-      <Piece
-        dimensions={[L - 0.08, 1.55, 0.85]}
-        decalage={CORPS}
-        couleurs={carrosseries}
-        color="#ffffff"
-        roughness={0.55}
-      />
-      {/* Écran éteint : c'est ce qui distingue le décor des machines jouables, allumées */}
-      <Piece dimensions={[L - 0.25, 0.5, 0.02]} decalage={ECRAN} color={c.fond} roughness={0.3} />
-      <Piece dimensions={[L - 0.15, 0.08, 0.3]} decalage={TABLETTE} color={c.metal} />
-      <Piece
-        dimensions={[L, 0.3, 0.9]}
-        decalage={CHAPEAU}
-        color={c.or}
-        metalness={0.6}
-        roughness={0.35}
-      />
-    </group>
-  )
+/** Un modèle Kenney posé à un endroit (voir modeles.js). */
+function Objet({ nom, x, y = 0, z, rotation = 0 }) {
+  const objet = useModele(nom)
+  return <primitive object={objet} position={[x, y, z]} rotation-y={rotation} />
 }
 
 /** Table rectangulaire : pied, plateau en bois, tapis de jeu. */
@@ -160,39 +96,41 @@ function Comptoir({ zone, teinte, hauteur = 1.1 }) {
   )
 }
 
-/** Personnage : corps, tête, chapeau éventuel et son nom au-dessus. */
-function Personnage({ nom, x, z, tenue, chapeau }) {
+/** Personnage (modèle Kenney) et son nom au-dessus, éventuellement sur une estrade. */
+function Personnage({ nom, x, z, rotation, modele, rehausseur = 0 }) {
   const c = useCouleursCasino()
   const { lieu } = useContenus()
   return (
-    <group position={[x, 0, z]}>
-      <mesh position-y={0.75}>
-        <capsuleGeometry args={[0.28, 0.9, 6, 16]} />
-        <meshStandardMaterial color={c[tenue]} roughness={0.7} />
-      </mesh>
-      <mesh position-y={1.62}>
-        <sphereGeometry args={[0.2, 20, 20]} />
-        <meshStandardMaterial color={c.creme} roughness={0.8} />
-      </mesh>
-      {chapeau && (
-        <mesh position-y={1.82}>
-          <cylinderGeometry args={[0.16, 0.18, 0.14, 16]} />
-          <meshStandardMaterial color={c.fond} roughness={0.6} />
-        </mesh>
+    <group position={[x, 0, z]} rotation-y={rotation}>
+      {rehausseur > 0 && (
+        <group>
+          <mesh position-y={rehausseur / 2}>
+            <boxGeometry args={[0.9, rehausseur, 0.7]} />
+            <meshStandardMaterial color={c.bois} roughness={0.7} />
+          </mesh>
+          <mesh position-y={rehausseur + 0.01}>
+            <boxGeometry args={[0.94, 0.02, 0.74]} />
+            <meshStandardMaterial color={c.or} metalness={0.6} roughness={0.35} />
+          </mesh>
+        </group>
       )}
-      <Etiquette texte={lieu(nom).texte} position={[0, 2.35, 0]} hauteur={0.2} />
+      <Objet nom={`personnage-${modele}`} x={0} y={rehausseur} z={0} />
+      <Etiquette texte={lieu(nom).texte} position={[0, 2.05 + rehausseur, 0]} hauteur={0.2} />
     </group>
   )
 }
 
 const milieu = (b) => (b.x1 + b.x2) / 2
+const BAR_HAUTEUR = 1.18 // dessus des comptoirs (bar, accueil)
 
 export default function Decor() {
   const c = useCouleursCasino()
   const { lieu } = useContenus()
   return (
     <group>
-      <MachinesASous />
+      {MACHINES_DECOR.map(({ x, z, rotation }, i) => (
+        <Objet key={i} nom="machineASous" x={x} z={z} rotation={rotation} />
+      ))}
 
       {TABLES_BLACKJACK.map((t, i) => (
         <Table key={`bj${i}`} zone={t} tapis={c.tapis} />
@@ -218,16 +156,17 @@ export default function Decor() {
         position={[milieu(BAR), 3, (BAR.z1 + BAR.z2) / 2]}
       />
       {TABOURETS.map(({ x, z }, i) => (
-        <group key={i} position={[x, 0, z]}>
-          <mesh position-y={0.35}>
-            <cylinderGeometry args={[0.05, 0.08, 0.7, 10]} />
-            <meshStandardMaterial color={c.metal} />
-          </mesh>
-          <mesh position-y={0.72}>
-            <cylinderGeometry args={[0.22, 0.22, 0.08, 20]} />
-            <meshStandardMaterial color={c.violet} roughness={0.6} />
-          </mesh>
-        </group>
+        <Objet key={i} nom="tabouret" x={x} z={z} />
+      ))}
+      {BOISSONS.map(({ modele, x, z }, i) => (
+        <Objet key={i} nom={modele} x={x} y={BAR_HAUTEUR} z={z} />
+      ))}
+      <Objet nom="caisse" {...CAISSE} y={BAR_HAUTEUR} />
+      {PLANTES.map((p, i) => (
+        <Objet key={i} nom="plante" {...p} />
+      ))}
+      {CANAPES.map((p, i) => (
+        <Objet key={i} nom="canape" {...p} />
       ))}
 
       {/* Coffre-fort du salon VIP, avec sa roue dorée */}
@@ -237,7 +176,7 @@ export default function Decor() {
         <meshStandardMaterial color={c.or} metalness={0.8} roughness={0.25} />
       </mesh>
 
-      {PERSONNAGES.map((p) => (
+      {PERSONNAGES.filter((p) => !p.guide).map((p) => (
         <Personnage key={p.nom} {...p} />
       ))}
     </group>

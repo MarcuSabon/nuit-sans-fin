@@ -2,17 +2,22 @@
 // Le visiteur s'y promène à la première personne (voir Visiteur.jsx et deplacement.js).
 // Rendu « à la demande » : rien n'est recalculé tant que rien ne bouge (sobriété, batterie).
 import { Canvas } from '@react-three/fiber'
-import { Suspense } from 'react'
+import { Suspense, useRef } from 'react'
 import { useContenus } from '../i18n/contenus'
 import { MACHINES } from './machines/registre'
 import { DEPART, HAUTEUR_YEUX } from './deplacement'
 import Decor from './Decor'
+import { prechargerModeles } from './modeles'
 import Etiquette from './Etiquette'
+import Hotesse from './Hotesse'
 import Salle from './Salle'
 import Visiteur from './Visiteur'
 import { useCouleursCasino } from './useCouleursCasino'
 
 // Une machine dans la salle. Elle s'illumine quand le visiteur la vise (survol) ou y joue (actif).
+// Les modèles se téléchargent dès l'ouverture de la 3D, en parallèle.
+prechargerModeles()
+
 function MachineDansLaSalle({ machine, nom, actif, survol }) {
   const c = useCouleursCasino()
   // Halo au sol à la mesure de la machine (une grande machine a une `emprise` plus large).
@@ -49,7 +54,12 @@ export default function Casino({
   entrerRef,
   onZone,
   suiviRef,
+  onPersonnage,
+  onParler,
+  guide,
+  onArriveeGuide,
 }) {
+  const positionVisiteur = useRef(null) // { x, z }, mis à jour par Visiteur
   const c = useCouleursCasino()
   // Étiquettes dans la langue du visiteur (calculées hors du Canvas).
   const { machine: traduire } = useContenus()
@@ -64,7 +74,10 @@ export default function Casino({
         <color attach="background" args={[c.fond]} />
         <fog attach="fog" args={[c.fond, 22, 48]} />
         <Salle />
-        <Decor />
+        <Suspense fallback={null}>
+          <Decor />
+          <Hotesse guide={guide} positionRef={positionVisiteur} onArrivee={onArriveeGuide} />
+        </Suspense>
         {MACHINES.map((m) => (
           <MachineDansLaSalle
             key={m.id}
@@ -83,6 +96,9 @@ export default function Casino({
           entrerRef={entrerRef}
           onZone={onZone}
           suiviRef={suiviRef}
+          onPersonnage={onPersonnage}
+          onParler={onParler}
+          positionRef={positionVisiteur}
         />
       </Canvas>
     </div>

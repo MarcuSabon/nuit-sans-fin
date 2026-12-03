@@ -44,7 +44,9 @@ const fr = {
   'menu.courir': 'Courir',
   'menu.sauter': 'Sauter',
   'menu.accroupir': "S'accroupir (maintenir)",
-  'menu.jouer': 'Jouer à la machine visée',
+  'menu.jouer': 'Jouer à la machine visée, parler à un personnage',
+  'guide.depart': ({ nom }) => `Claire t'emmène : ${nom}. Suis-la, ou suis la ligne dorée au sol.`,
+  'guide.arrivee': ({ nom }) => `Te voici devant ${nom}. Clic ou F pour jouer.`,
   'menu.ouvrir': 'Ouvrir ce menu',
 
   // Liste des machines (menu Échap, lien d'évitement, secours si la 3D est en panne)
@@ -129,7 +131,10 @@ const en = {
   'menu.courir': 'Run',
   'menu.sauter': 'Jump',
   'menu.accroupir': 'Crouch (hold)',
-  'menu.jouer': 'Play the machine you are facing',
+  'menu.jouer': 'Play the machine you are facing, talk to a character',
+  'guide.depart': ({ nom }) =>
+    `Claire is taking you to: ${nom}. Follow her, or follow the golden line on the floor.`,
+  'guide.arrivee': ({ nom }) => `Here you are at ${nom}. Click or press F to play.`,
   'menu.ouvrir': 'Open this menu',
 
   'liste.titre': 'Museum machines',

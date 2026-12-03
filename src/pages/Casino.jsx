@@ -12,6 +12,8 @@ import ListeMachines, { ID_LISTE_MACHINES } from '../components/ListeMachines'
 import MenuPause from '../components/MenuPause'
 import MiniCarte from '../components/MiniCarte'
 import PanneauMachine from '../components/PanneauMachine'
+import PanneauPersonnage from '../components/PanneauPersonnage'
+import { PERSONNAGES } from '../casino/plan'
 import { MACHINES } from '../casino/machines/registre'
 import { toucheHorsVisite } from '../casino/clavier'
 import { useMachinesJouees } from '../hooks/useMachinesJouees'
@@ -43,6 +45,10 @@ export default function Casino() {
   const { marquerJouee } = useMachinesJouees()
   const suivi = useRef(null) // fonction de la mini-carte, appelée quand le visiteur bouge
   const [zone, setZone] = useState('') // lieu actuel (nom de la zone du plan)
+  const [pnjVise, setPnjVise] = useState(null) // personnage visé et à portée
+  const [pnjOuvert, setPnjOuvert] = useState(null) // personnage à qui l'on parle
+  const [guide, setGuide] = useState(null) // machine vers laquelle l'hôtesse emmène le visiteur
+  const [annonce, setAnnonce] = useState('') // message du guidage (lu par les lecteurs d'écran)
 
   const machine = MACHINES.find((m) => m.id === focus) ?? null
   const machineRegardee = MACHINES.find((m) => m.id === regardee) ?? null
@@ -50,6 +56,8 @@ export default function Casino() {
 
   // Le menu se referme : la prochaine ouverture (Échap) remet le focus sur « Reprendre ».
   if (!menuOuvert && versListe) setVersListe(false)
+  const personnageVise = PERSONNAGES.find((p) => p.id === pnjVise) ?? null
+  const dialogueOuvert = ouvert || Boolean(pnjOuvert) // un jeu ou une conversation
 
   function choisir(id) {
     setFocus(id)
@@ -118,6 +126,29 @@ export default function Casino() {
       { replace: true },
     )
   }, [demandee, setParametres])
+  const nomMachine = (id) => {
+    const m = MACHINES.find((x) => x.id === id)
+    return m ? traduire(m).nom.texte : ''
+  }
+
+  // L'hôtesse emmène le visiteur : il suit la ligne dorée (appelé pendant un clic).
+  function guider(id) {
+    setGuide(id)
+    setAnnonce(t('guide.depart', { nom: nomMachine(id) }))
+    entrerDansLaSalle()
+  }
+
+  function arriveeGuide(id) {
+    setGuide(null)
+    setAnnonce(t('guide.arrivee', { nom: nomMachine(id) }))
+  }
+
+  // Le message d'arrivée s'efface tout seul après quelques secondes.
+  useEffect(() => {
+    if (!annonce || guide) return
+    const minuteur = setTimeout(() => setAnnonce(''), 6000)
+    return () => clearTimeout(minuteur)
+  }, [annonce, guide])
 
   function entrerDansLaSalle() {
     setMenuOuvert(false)
@@ -133,30 +164,33 @@ export default function Casino() {
   // Échap sans souris verrouillée (sinon c'est le navigateur qui la gère) : ouvre ou ferme le menu.
   // Pas quand il ferme autre chose : tableau de bord de la traversée, annonce, champ…
   useEffect(() => {
-    if (ouvert) return // Échap ferme alors le jeu
+    if (dialogueOuvert) return // Échap ferme alors le jeu ou la conversation
     function menu(e) {
       if (e.key !== 'Escape' || e.repeat || toucheHorsVisite(e)) return
       setMenuOuvert((actuel) => !actuel)
     }
     window.addEventListener('keydown', menu)
     return () => window.removeEventListener('keydown', menu)
-  }, [ouvert])
+  }, [dialogueOuvert])
 
-  // F (ou Entrée hors d'un bouton) : jouer à la machine visée.
-  const jouerALaMachineVisee = useEffectEvent(() => choisir(machineRegardee.id))
+  // F (ou Entrée hors d'un bouton) : jouer à la machine visée, ou parler au personnage visé.
+  const interagirAvecLaCible = useEffectEvent(() => {
+    if (machineRegardee) choisir(machineRegardee.id)
+    else setPnjOuvert(personnageVise.id)
+  })
   useEffect(() => {
-    if (!machineRegardee || ouvert || menuOuvert) return
+    if ((!machineRegardee && !personnageVise) || dialogueOuvert || menuOuvert) return
     function interagir(e) {
       const surLaPage = e.target === document.body
       if (e.repeat || !(e.code === 'KeyF' || (e.key === 'Enter' && surLaPage))) return
       // Pas pendant qu'on écrit, ni dans le tableau de bord ou une annonce de la traversée.
       if (toucheHorsVisite(e)) return
       e.preventDefault()
-      jouerALaMachineVisee()
+      interagirAvecLaCible()
     }
     window.addEventListener('keydown', interagir)
     return () => window.removeEventListener('keydown', interagir)
-  }, [machineRegardee, ouvert, menuOuvert])
+  }, [machineRegardee, personnageVise, dialogueOuvert, menuOuvert])
 
   // Bonus casino : « Faites vos jeux » envoie vers une machine au hasard.
   function auHasard() {
@@ -203,13 +237,17 @@ export default function Casino() {
               <Casino3D
                 focus={focus}
                 regardee={regardee}
-                bloque={ouvert || menuOuvert}
+                bloque={dialogueOuvert || menuOuvert}
                 onRegardee={setRegardee}
                 onJouer={choisir}
                 onImmersion={quandImmersion}
                 entrerRef={entrer}
                 onZone={setZone}
                 suiviRef={suivi}
+                onPersonnage={setPnjVise}
+                onParler={setPnjOuvert}
+                guide={guide}
+                onArriveeGuide={arriveeGuide}
               />
             </Suspense>
           </ErreurBoundary>
@@ -218,10 +256,13 @@ export default function Casino() {
         {!sans3D && (
           <>
             <span className="casino-viseur" aria-hidden="true" />
+            <p className="casino-annonce" aria-live="polite">
+              {annonce}
+            </p>
             <MiniCarte zone={zone} suiviRef={suivi} />
             {/* Annoncée aux lecteurs d'écran : la 3D elle-même est aria-hidden. */}
             <div className="casino-bulle" aria-live="polite">
-              {machineRegardee && !ouvert && !menuOuvert && (
+              {!dialogueOuvert && !menuOuvert && machineRegardee && (
                 <>
                   <Traduit valeur={traduire(machineRegardee).nom} />
                   <button
@@ -233,13 +274,21 @@ export default function Casino() {
                   </button>
                 </>
               )}
+              {!dialogueOuvert && !menuOuvert && !machineRegardee && personnageVise && (
+                <>
+                  <span>{personnageVise.nom}</span>
+                  <button className="btn btn-small" onClick={() => setPnjOuvert(personnageVise.id)}>
+                    Parler <kbd>clic</kbd> <kbd>F</kbd>
+                  </button>
+                </>
+              )}
             </div>
-            {!ouvert && !menuOuvert && (
+            {!dialogueOuvert && !menuOuvert && (
               <p className="casino-entrer">
                 <kbd>{t('touche.echap')}</kbd> {t('casino.menuTouches')}
               </p>
             )}
-            {!ouvert && menuOuvert && (
+            {!dialogueOuvert && menuOuvert && (
               <MenuPause
                 premiereFois={!dejaEntre}
                 onEntrer={entrerDansLaSalle}
@@ -257,6 +306,13 @@ export default function Casino() {
         ouvert={ouvert}
         onFermer={() => choisir(null)}
         onRetour={entrerDansLaSalle}
+      />
+      <PanneauPersonnage
+        id={pnjOuvert}
+        onFermer={() => setPnjOuvert(null)}
+        onRetour={entrerDansLaSalle}
+        onJouer={choisir}
+        onGuider={guider}
       />
     </div>
   )
