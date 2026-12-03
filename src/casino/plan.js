@@ -126,9 +126,12 @@ export const EMPLACEMENTS_MACHINES = RANGEES.flatMap((r) =>
     rotation: 0,
   })),
 )
-/** Emplacement de machine à sous réservé à une machine jouable (rangée ouest, 3ᵉ place). */
+// Emplacements réservés aux machines jouables dans les rangées ouest et est.
 export const PLACE_JACKPOT = EMPLACEMENTS_MACHINES[2]
-export const MACHINES_DECOR = EMPLACEMENTS_MACHINES.filter((m) => m !== PLACE_JACKPOT)
+const PLACE_CASSE_SITE = EMPLACEMENTS_MACHINES[5]
+export const MACHINES_DECOR = EMPLACEMENTS_MACHINES.filter(
+  (m) => m !== PLACE_JACKPOT && m !== PLACE_CASSE_SITE,
+)
 
 // Personnages (décor) : hôtesse, croupiers, barman, garde et directeur.
 export const PERSONNAGES = [
@@ -147,6 +150,7 @@ export const RAYON_PERSONNAGE = 0.35
 // Emplacements des machines jouables (lus par les index.js des machines).
 export const PLACES = {
   jackpot: { ...PLACE_JACKPOT },
+  'casse-site': { ...PLACE_CASSE_SITE },
   cartes: { ...centre(boite({ x: 360, y: 1030, w: 190, h: 105 })), rotation: 0 },
   roulette: { ...centre(boite({ x: 1560, y: 1010, w: 230, h: 115 })), rotation: 0 },
   roue: { x: 0, z: Z(200), rotation: 0 },

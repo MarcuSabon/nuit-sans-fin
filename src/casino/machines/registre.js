@@ -4,8 +4,9 @@
 // de Roulette. Nouvelle machine à sous jouable : retirer un emplacement de MACHINES_DECOR (plan.js)
 // et l'ajouter à PLACES.
 import cartes from './cartes'
+import casseSite from './casse-site'
 import jackpot from './jackpot'
 import roue from './roue'
 import roulette from './roulette'
 
-export const MACHINES = [jackpot, roulette, cartes, roue]
+export const MACHINES = [jackpot, roulette, cartes, roue, casseSite]
