@@ -1,0 +1,156 @@
+// Calcul d'un chemin praticable dans le casino (A* sur une grille), qui évite murs, meubles,
+// tables, personnages et machines. Sert au guidage : l'hôtesse emmène le visiteur à une machine.
+// Fonctions pures, calculées à la demande (une grille de quelques milliers de cases).
+import { MACHINES } from './machines/registre'
+import { BOITES, CERCLES, ENCEINTE } from './plan'
+
+const PAS = 0.5 // taille d'une case, en mètres
+const MARGE = 0.55 // distance minimale aux obstacles (largeur d'une personne)
+const RAYON_MACHINE = 1
+
+const colonnes = Math.ceil((ENCEINTE.x2 - ENCEINTE.x1) / PAS)
+const lignes = Math.ceil((ENCEINTE.z2 - ENCEINTE.z1) / PAS)
+const versX = (i) => ENCEINTE.x1 + (i + 0.5) * PAS
+const versZ = (j) => ENCEINTE.z1 + (j + 0.5) * PAS
+const colonne = (x) => Math.min(colonnes - 1, Math.max(0, Math.floor((x - ENCEINTE.x1) / PAS)))
+const ligne = (z) => Math.min(lignes - 1, Math.max(0, Math.floor((z - ENCEINTE.z1) / PAS)))
+
+/** Grille des cases bloquées (recalculée à chaque chemin : quelques ms). `ignorer` : cercles exclus. */
+function grille(ignorer) {
+  const bloquee = new Uint8Array(colonnes * lignes)
+  const cercles = [
+    ...CERCLES.filter((c) => !ignorer.some((p) => Math.hypot(p.x - c.x, p.z - c.z) < 0.01)),
+    ...MACHINES.map(({ position }) => ({ x: position[0], z: position[2], rayon: RAYON_MACHINE })),
+  ]
+  for (let j = 0; j < lignes; j++) {
+    for (let i = 0; i < colonnes; i++) {
+      const x = versX(i)
+      const z = versZ(j)
+      const dansBoite = BOITES.some(
+        (b) => x > b.x1 - MARGE && x < b.x2 + MARGE && z > b.z1 - MARGE && z < b.z2 + MARGE,
+      )
+      const dansCercle = cercles.some((c) => Math.hypot(x - c.x, z - c.z) < c.rayon + MARGE)
+      if (dansBoite || dansCercle) bloquee[j * colonnes + i] = 1
+    }
+  }
+  return bloquee
+}
+
+/** Case libre la plus proche (le départ ou l'arrivée peuvent tomber contre un obstacle). */
+function caseLibre(bloquee, i, j) {
+  for (let r = 0; r < 6; r++) {
+    for (let dj = -r; dj <= r; dj++) {
+      for (let di = -r; di <= r; di++) {
+        const a = i + di
+        const b = j + dj
+        if (a >= 0 && b >= 0 && a < colonnes && b < lignes && !bloquee[b * colonnes + a]) {
+          return [a, b]
+        }
+      }
+    }
+  }
+  return [i, j]
+}
+
+/** Vrai si on peut aller en ligne droite de a à b sans traverser de case bloquée. */
+function aVue(bloquee, a, b) {
+  const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / (PAS / 2))
+  for (let k = 1; k < n; k++) {
+    const x = a.x + ((b.x - a.x) * k) / n
+    const z = a.z + ((b.z - a.z) * k) / n
+    if (bloquee[ligne(z) * colonnes + colonne(x)]) return false
+  }
+  return true
+}
+
+/**
+ * Chemin de `depart` à `arrivee` ({ x, z }) : liste de points, lissée (lignes droites tant que
+ * possible). `ignorer` : obstacles ronds à ne pas compter (le personnage qui marche lui-même).
+ */
+export function trouverChemin(depart, arrivee, ignorer = []) {
+  const bloquee = grille(ignorer)
+  const [i0, j0] = caseLibre(bloquee, colonne(depart.x), ligne(depart.z))
+  const [i1, j1] = caseLibre(bloquee, colonne(arrivee.x), ligne(arrivee.z))
+  const debut = j0 * colonnes + i0
+  const fin = j1 * colonnes + i1
+
+  // A* sur 8 voisins, heuristique = distance à vol d'oiseau.
+  const cout = new Float32Array(colonnes * lignes).fill(Infinity)
+  const parent = new Int32Array(colonnes * lignes).fill(-1)
+  const ouverts = new Set([debut])
+  cout[debut] = 0
+  const estimation = (k) => Math.hypot((k % colonnes) - i1, Math.floor(k / colonnes) - j1)
+
+  while (ouverts.size) {
+    let k = -1
+    let meilleur = Infinity
+    for (const o of ouverts) {
+      const f = cout[o] + estimation(o)
+      if (f < meilleur) {
+        meilleur = f
+        k = o
+      }
+    }
+    if (k === fin) break
+    ouverts.delete(k)
+    const i = k % colonnes
+    const j = Math.floor(k / colonnes)
+    for (let dj = -1; dj <= 1; dj++) {
+      for (let di = -1; di <= 1; di++) {
+        if (!di && !dj) continue
+        const a = i + di
+        const b = j + dj
+        if (a < 0 || b < 0 || a >= colonnes || b >= lignes) continue
+        const v = b * colonnes + a
+        if (bloquee[v]) continue
+        // Pas de coin coupé en diagonale contre un obstacle.
+        if (di && dj && (bloquee[j * colonnes + a] || bloquee[b * colonnes + i])) continue
+        const c = cout[k] + (di && dj ? Math.SQRT2 : 1)
+        if (c < cout[v]) {
+          cout[v] = c
+          parent[v] = k
+          ouverts.add(v)
+        }
+      }
+    }
+  }
+  if (parent[fin] === -1 && fin !== debut) return [depart, arrivee] // pas de chemin : tout droit
+
+  const cases = []
+  for (let k = fin; k !== -1; k = parent[k]) {
+    cases.unshift({ x: versX(k % colonnes), z: versZ(Math.floor(k / colonnes)) })
+  }
+  const points = [depart, ...cases.slice(1, -1), arrivee]
+
+  // Lissage : on saute les points intermédiaires tant qu'on voit plus loin.
+  const lisse = [points[0]]
+  let courant = 0
+  while (courant < points.length - 1) {
+    let suivant = points.length - 1
+    while (suivant > courant + 1 && !aVue(bloquee, points[courant], points[suivant])) suivant--
+    lisse.push(points[suivant])
+    courant = suivant
+  }
+  return lisse
+}
+
+/** Longueur totale d'un chemin. */
+export const longueur = (chemin) =>
+  chemin.slice(1).reduce((s, p, k) => s + Math.hypot(p.x - chemin[k].x, p.z - chemin[k].z), 0)
+
+/** Point situé à la distance d le long du chemin, et direction (angle) du segment. */
+export function pointA(chemin, d) {
+  let reste = d
+  for (let k = 1; k < chemin.length; k++) {
+    const a = chemin[k - 1]
+    const b = chemin[k]
+    const l = Math.hypot(b.x - a.x, b.z - a.z)
+    const cap = Math.atan2(b.x - a.x, b.z - a.z)
+    if (reste <= l || k === chemin.length - 1) {
+      const t = l ? Math.min(1, reste / l) : 1
+      return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, cap }
+    }
+    reste -= l
+  }
+  return { ...chemin[0], cap: 0 }
+}

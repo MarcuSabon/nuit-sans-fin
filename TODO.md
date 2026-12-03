@@ -42,6 +42,9 @@ inventions que les joueurs du navigateur et épingler un souvenir sur un mur vis
       rouge en ASCII à partir du plan de la 3D. Les cinq zones ont des enseignes et leurs propres
       illustrations. `npm run terminal` les rend accessibles au clavier, et les chemins `curl`
       restent disponibles. Les tests mesurent la largeur après retrait des séquences ANSI.
+- [x] **Machines terminal.** `/jeux` propose le Jackpot, les Cartes, la Roulette, la Roue et
+      la Jonction de la Navette. Les deux modes utilisent les mêmes manches locales. Une bonne
+      réponse peut épingler une invention dans le mur visible côté web.
 - [ ] **6 · Ensemble · Valider le rendu.** Rejouer l'accueil, les trois écrans et l'épinglage
       depuis un autre réseau, puis vérifier le navigateur sur la même URL. Conserver l'URL et les
       commandes de démonstration et garder le site en ligne jusqu'au vendredi 11 décembre 2026.

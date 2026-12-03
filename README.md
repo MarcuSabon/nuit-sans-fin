@@ -47,6 +47,10 @@ Lancez `npm run terminal` dans un deuxième terminal pour visiter avec les flèc
 Dans une fiche, choisissez « Épingler ce souvenir ». PgUp et PgDn font défiler l'écran, et Q quitte.
 Un autre serveur compatible se sélectionne avec `npm run terminal -- http://localhost:4173`.
 
+Dans la visite, choisissez « Machines jouables » ou la machine d'une salle. Les chemins `/jeux`
+et `/jeux/<id>` servent aussi à jouer avec `curl`. Recopiez les commandes de démarrage et de
+réponse affichées par la machine, avec le numéro de manche donné par le serveur.
+
 ```bash
 URL=http://localhost:5173
 curl -sL --max-time 10 "$URL/palais"

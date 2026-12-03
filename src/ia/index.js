@@ -3,7 +3,7 @@
 // Implémentation actuelle = REPLI HEURISTIQUE, sans modèle : il privilégie les inventions
 // jamais vues ou ratées. Le rôle « ia » la remplace par un vrai modèle (embeddings…)
 // SANS changer ces signatures, et garde ce repli si le modèle n'est pas chargé.
-import { INVENTIONS } from '../data/inventions'
+import { INVENTIONS } from '../data/inventions.js'
 
 export const POIDS = { jamaisVue: 3, aRevoir: 2, connue: 1 }
 
@@ -37,6 +37,10 @@ export function tirerInventions(n, decouvertes = {}, hasard = Math.random) {
 }
 
 // Phrase affichée au visiteur : l'IA dit ce qu'elle fait (transparence).
-export function expliquerSelection() {
+// langue : 'fr' (par défaut) ou 'en'.
+export function expliquerSelection(langue = 'fr') {
+  if (langue === 'en') {
+    return `Selection adapted to your progress: inventions you have never seen are ${POIDS.jamaisVue} times more likely to come up, the ones you missed ${POIDS.aRevoir} times more.`
+  }
   return `Sélection adaptée à ta progression : les inventions jamais vues ont ${POIDS.jamaisVue} fois plus de chances de sortir, celles que tu as ratées ${POIDS.aRevoir} fois plus.`
 }

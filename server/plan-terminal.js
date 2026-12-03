@@ -64,11 +64,12 @@ export const VUES_SALLES = {
     '            `----+----´              TABLES VIP  o o',
   ],
 }
-const MACHINES = {
+export const MACHINES = {
   jackpot: ['J', 'Jackpot des époques'],
   cartes: ['C', 'Cartes · Plus tôt ou plus tard ?'],
   roulette: ['R', 'Roulette du temps'],
   roue: ['F', 'Roue de la fortune'],
+  navette: ['N', 'Navette sous la Manche'],
 }
 
 function grille(x, z) {
@@ -118,7 +119,7 @@ export function dessinerPalais(zone) {
   }
   for (const [id, place] of Object.entries(PLACES)) {
     const [x, y] = grille(place.x, place.z)
-    if (carte[y][x] !== '@') carte[y][x] = MACHINES[id][0]
+    if (carte[y][x] !== '@') carte[y][x] = MACHINES[id]?.[0] ?? '?'
   }
   if (!zone) {
     const [x, y] = grille(DEPART_PLAN.x, DEPART_PLAN.z)
@@ -145,8 +146,8 @@ export function dessinerPalais(zone) {
 
 export function contenuPalais(zone) {
   const machines = Object.entries(PLACES)
-    .filter(([, place]) => zoneA(place.x, place.z) === zone?.nom)
-    .map(([id]) => MACHINES[id].join(' · '))
+    .filter(([id, place]) => MACHINES[id] && zoneA(place.x, place.z) === zone?.nom)
+    .map(([id]) => `${MACHINES[id].join(' · ')}  /jeux/${id}`)
   const personnages = PERSONNAGES.filter(({ x, z }) => zoneA(x, z) === zone?.nom)
   return [
     'NORD / SALON VIP',
@@ -154,6 +155,7 @@ export function contenuPalais(zone) {
     'SUD / ENTRÉE',
     '@ Vous êtes ici   : Tapis rouge   # Mur   + Meuble   o Personnage',
     'J Jackpot   C Cartes   R Roulette   F Roue de la fortune',
+    'N Navette sous la Manche',
     ...(zone ? ['', ...machines, ...personnages.map(({ nom }) => nom)] : []),
     '',
     'Visiter une salle',

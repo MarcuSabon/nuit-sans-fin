@@ -1,6 +1,7 @@
 import { emitKeypressEvents } from 'node:readline'
-import { ZONES } from '../src/casino/plan.js'
+import { PLACES, ZONES, zoneA } from '../src/casino/plan.js'
 import { INVENTIONS, getInvention } from '../src/data/inventions.js'
+import { MACHINES } from '../server/plan-terminal.js'
 
 if (!process.stdin.isTTY || !process.stdout.isTTY) {
   process.stderr.write('Ouvrez un terminal interactif ou utilisez curl.\n')
@@ -12,6 +13,8 @@ const accueil = ['Accueil', '/']
 const plan = ['Plan du Grand Palais', '/palais']
 const catalogue = ['Catalogue des inventions', '/inventions']
 const mur = ['Mur des souvenirs', '/souvenirs']
+const jeux = ['Machines jouables', '/jeux']
+const machines = Object.entries(MACHINES).map(([id, [, nom]]) => [nom, `/jeux/${id}`])
 const salles = ZONES.map(({ id, nom }) => [nom, `/palais/${id}`])
 let chemin = '/'
 let lignes = []
@@ -19,21 +22,32 @@ let choix = 0
 let defilement = 0
 let message = ''
 let chargement = false
+let actionsJeu = []
 
 function destinations() {
-  if (chemin.startsWith('/palais')) return [...salles, plan, catalogue, mur, accueil]
+  if (chemin.startsWith('/jeux/')) return [...actionsJeu, jeux, mur, plan]
+  if (chemin === '/jeux') return [...machines, plan, catalogue, mur, accueil]
+  if (chemin.startsWith('/palais')) {
+    const zone = ZONES.find(({ id }) => chemin === `/palais/${id}`)
+    const dansLaSalle = machines.filter(([, cheminJeu]) => {
+      const place = PLACES[cheminJeu.split('/').at(-1)]
+      return place && zoneA(place.x, place.z) === zone?.nom
+    })
+    return [...dansLaSalle, ...salles, plan, jeux, catalogue, mur, accueil]
+  }
   if (chemin === '/inventions') {
     return [
       ...[...INVENTIONS].reverse().map(({ id, nom }) => [nom, `/inventions/${id}`]),
       mur,
+      jeux,
       plan,
       accueil,
     ]
   }
   if (chemin.startsWith('/inventions/')) {
-    return [['Épingler ce souvenir', chemin], catalogue, mur, plan, accueil]
+    return [['Épingler ce souvenir', chemin], catalogue, mur, jeux, plan, accueil]
   }
-  return [plan, catalogue, mur, accueil].filter(([, destination]) => destination !== chemin)
+  return [plan, catalogue, jeux, mur, accueil].filter(([, destination]) => destination !== chemin)
 }
 
 function afficher() {
@@ -59,28 +73,40 @@ function afficher() {
   )
 }
 
-async function ouvrir(destination, action = false) {
+async function ouvrir(destination, donnees) {
   chargement = true
   message = ''
   try {
-    const url = new URL(action ? '/souvenirs' : destination, origine)
-    const options = action
-      ? { method: 'POST', body: new URLSearchParams({ id: destination.split('/').at(-1) }) }
-      : {}
+    const jeu = destination.startsWith('/jeux/')
+    const epingler = destination === chemin && chemin.startsWith('/inventions/')
+    const url = new URL(epingler ? '/souvenirs' : destination, origine)
+    const formulaire = epingler ? { id: destination.split('/').at(-1) } : donnees
+    const options = formulaire ? { method: 'POST', body: new URLSearchParams(formulaire) } : {}
     const reponse = await fetch(url, {
       ...options,
-      headers: { Accept: 'text/plain' },
+      headers: { Accept: jeu ? 'application/json' : 'text/plain' },
       signal: AbortSignal.timeout(10000),
     })
-    if (!reponse.ok || !reponse.headers.get('content-type')?.startsWith('text/plain')) {
+    const type = jeu ? 'application/json' : 'text/plain'
+    if (
+      (!reponse.ok && !(jeu && reponse.status === 409)) ||
+      !reponse.headers.get('content-type')?.startsWith(type)
+    ) {
       throw new Error('Cette adresse ne sert pas la visite terminal.')
     }
-    const texte = await reponse.text()
-    if (action) {
+    const partie = jeu ? await reponse.json() : null
+    const texte = partie?.texte ?? (await reponse.text())
+    if (epingler) {
       const inv = getInvention(destination.split('/').at(-1))
       message = `${reponse.status === 201 ? 'Épinglé' : 'Déjà épinglé'} · ${inv.nom}`
     } else {
       chemin = destination
+      actionsJeu =
+        partie?.choix.map(([action, libelle]) => [
+          libelle,
+          chemin,
+          { action, manche: partie.manche },
+        ]) ?? []
       lignes = texte.trimEnd().split('\n')
       choix = 0
       defilement = 0
@@ -115,8 +141,8 @@ process.stdin.on('keypress', (_, touche) => {
   if (touche.name === 'pagedown')
     defilement = Math.min(Math.max(0, lignes.length - 1), defilement + 8)
   if (touche.name === 'return') {
-    const [, destination] = options[choix]
-    void ouvrir(destination, destination === chemin && chemin.startsWith('/inventions/'))
+    const [, destination, donnees] = options[choix]
+    void ouvrir(destination, donnees)
     return
   }
   afficher()
