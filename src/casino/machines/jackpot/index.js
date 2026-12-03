@@ -9,8 +9,8 @@ export default {
   mecanique: 'Machine à sous',
   probabilites:
     'calculées en direct sous les rouleaux, selon ta progression. Aucun argent réel : les jetons se gagnent en apprenant.',
-  position: [-6.5, 0, -2],
-  rotation: 0.55,
+  position: [-3, 0, 2.6],
+  rotation: 0,
   Modele: lazy(() => import('./Modele')),
   Jeu: lazy(() => import('./Jeu')),
 }
