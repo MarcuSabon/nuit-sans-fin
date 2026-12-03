@@ -19,6 +19,7 @@ const TOUCHES = [
 
 /**
  * onChoisir(id) : machine choisie dans la liste.
+ * onArriver : à la première ouverture, propose l'arrivée en navette à côté de « Entrer ».
  * versListe : ouvert par le lien d'évitement ; le focus va alors sur la liste (focusListe
  * augmente à chaque nouvelle demande) au lieu du bouton « Entrer ».
  */
@@ -29,6 +30,7 @@ export default function MenuPause({
   versListe,
   focusListe,
   onRevoirArrivee,
+  onArriver,
 }) {
   const bouton = useRef(null)
   const { t, langue } = useTraduction()
@@ -51,16 +53,32 @@ export default function MenuPause({
     >
       <section className="casino-menu-panneau" role="dialog" aria-labelledby="menu-titre">
         <h2 id="menu-titre">{premiereFois ? t('menu.bienvenue') : t('menu.pause')}</h2>
-        <button ref={bouton} className="btn" onClick={onEntrer}>
-          {premiereFois ? t('menu.entrer') : t('menu.reprendre')}
-        </button>
+        <div className="row">
+          <button ref={bouton} className="btn" onClick={onEntrer}>
+            {premiereFois ? t('menu.entrer') : t('menu.reprendre')}
+          </button>
+          {onArriver && (
+            <button
+              className="btn btn-secondary"
+              onClick={onArriver}
+              aria-describedby="menu-arriver-aide"
+            >
+              <span aria-hidden="true">🚆</span> {t('menu.arriverNavette')}
+            </button>
+          )}
+        </div>
+        {onArriver && (
+          <p id="menu-arriver-aide" className="hint">
+            {t('menu.arriverAide')}
+          </p>
+        )}
         <ListeMachines Titre="h3" onChoisir={onChoisir} focusDemande={versListe ? focusListe : 0} />
         <h3>{t('menu.traversee')}</h3>
         <div className="row">
           <button className="btn btn-secondary btn-small" onClick={ouvrirRegie}>
             <span aria-hidden="true">🚆</span> {t('menu.tableau')}
           </button>
-          {onRevoirArrivee && (
+          {onRevoirArrivee && !onArriver && (
             <button className="btn btn-secondary btn-small" onClick={onRevoirArrivee}>
               <span aria-hidden="true">🚉</span> {t('menu.revoirArrivee')}
             </button>

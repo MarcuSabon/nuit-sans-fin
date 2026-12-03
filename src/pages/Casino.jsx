@@ -12,7 +12,7 @@ import ListeMachines, { ID_LISTE_MACHINES } from '../components/ListeMachines'
 import MenuPause from '../components/MenuPause'
 import MiniCarte from '../components/MiniCarte'
 import MiniNavette from '../traversee/MiniNavette'
-import { arriveeDejaVue, finirArrivee } from '../traversee/arrivee/souvenir'
+import { finirArrivee } from '../traversee/arrivee/souvenir'
 import PanneauMachine from '../components/PanneauMachine'
 import PanneauPersonnage from '../components/PanneauPersonnage'
 import { PERSONNAGES } from '../casino/plan'
@@ -37,20 +37,33 @@ const arrivee3DPossible = () => webglDisponible() && !mouvementReduit()
 
 export default function Casino() {
   const [webgl] = useState(webglDisponible)
-  // Première visite : l'arrivée en navette avant le casino (souvenir dans le navigateur).
-  const [arrivee, setArrivee] = useState(() => !arriveeDejaVue() && arrivee3DPossible())
-  const premiereSans3D = useRef(!arriveeDejaVue() && !arrivee3DPossible())
+  // L'arrivée en navette n'est plus imposée : le menu de bienvenue la propose à côté de
+  // « Entrer dans le casino ». Lien direct pour le jury Eurotunnel : /?arrivee.
+  const [parametres, setParametres] = useSearchParams()
+  const arriveeDemandee = parametres.has('arrivee')
+  const [arrivee, setArrivee] = useState(() => arriveeDemandee && arrivee3DPossible())
+  const [arriveeFaite, setArriveeFaite] = useState(arriveeDemandee)
   useEffect(() => {
-    if (!premiereSans3D.current) return
-    premiereSans3D.current = false
-    finirArrivee({ sans3D: true })
-  }, [])
+    if (!arriveeDemandee) return
+    if (!arrivee3DPossible()) finirArrivee({ sans3D: true })
+    setParametres(
+      (p) => {
+        p.delete('arrivee')
+        return p
+      },
+      { replace: true },
+    )
+  }, [arriveeDemandee, setParametres])
+  // Fin de l'arrivée : le menu s'ouvre (« Entrer dans le casino » ou « Reprendre »), car
+  // c'est un clic qui verrouille la souris pour regarder.
   function finDeLArrivee() {
     setArrivee(false)
+    setMenuOuvert(true)
     finirArrivee()
   }
   function revoirArrivee() {
     setMenuOuvert(false)
+    setArriveeFaite(true)
     if (arrivee3DPossible()) setArrivee(true)
     else finirArrivee({ sans3D: true })
   }
@@ -135,7 +148,6 @@ export default function Casino() {
 
   // Lien direct vers une machine : /?machine=<id> l'ouvre, puis le paramètre est retiré
   // (ex. « Jouer en famille » pendant la traversée → /?machine=navette).
-  const [parametres, setParametres] = useSearchParams()
   const demandee = parametres.get('machine')
   const [traitee, setTraitee] = useState(null)
   if (demandee !== traitee) {
@@ -331,6 +343,7 @@ export default function Casino() {
                 versListe={versListe}
                 focusListe={focusListe}
                 onRevoirArrivee={revoirArrivee}
+                onArriver={!dejaEntre && !arriveeFaite ? revoirArrivee : undefined}
               />
             )}
           </>

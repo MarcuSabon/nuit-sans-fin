@@ -36,7 +36,10 @@ const fr = {
   // Menu de pause (touches de la visite)
   'menu.bienvenue': 'Bienvenue au Casino des Inventions',
   'menu.pause': 'Pause',
-  'menu.entrer': 'Entrer dans la salle',
+  'menu.entrer': 'Entrer dans le casino',
+  'menu.arriverNavette': 'Arriver en navette (2 min)',
+  'menu.arriverAide':
+    'Une courte balade en 3D : le quai de Coquelles, la navette, puis le tunnel sous la Manche. Le site passe ensuite en anglais.',
   'menu.reprendre': 'Reprendre la visite',
   'menu.touches': 'Les touches',
   'menu.deplacer': 'Se déplacer (ou flèches ↑ ↓)',
@@ -126,7 +129,10 @@ const en = {
 
   'menu.bienvenue': 'Welcome to the Casino of Inventions',
   'menu.pause': 'Paused',
-  'menu.entrer': 'Enter the room',
+  'menu.entrer': 'Enter the casino',
+  'menu.arriverNavette': 'Arrive by shuttle (2 min)',
+  'menu.arriverAide':
+    'A short 3D walk: the Coquelles platform, the shuttle, then the Channel Tunnel. The site then switches to English.',
   'menu.reprendre': 'Resume the visit',
   'menu.touches': 'Keys',
   'menu.deplacer': 'Move (or arrows ↑ ↓)',
