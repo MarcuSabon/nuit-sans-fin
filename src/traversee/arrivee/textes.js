@@ -71,6 +71,11 @@ const fr = {
   'perso.enfant': 'Un enfant et sa valise',
   'perso.porte': 'La porte du wagon',
   'panneau.quai': 'Coquelles → Folkestone',
+  'panneau.douane': 'Contrôle UK',
+  'panneau.navette': 'La Navette des Inventions',
+  'affiche.entete': 'CASINO DES INVENTIONS',
+  'affiche.salle': 'Ce soir au casino',
+  'affiche.futur': 'Souvenir du futur',
 }
 
 const en = {
@@ -99,6 +104,11 @@ const en = {
   'perso.enfant': 'A child with a suitcase',
   'perso.porte': 'The carriage door',
   'panneau.quai': 'Coquelles → Folkestone',
+  'panneau.douane': 'UK Border',
+  'panneau.navette': 'The Inventions Shuttle',
+  'affiche.entete': 'CASINO OF INVENTIONS',
+  'affiche.salle': 'Tonight at the casino',
+  'affiche.futur': 'Memory from the future',
 }
 
 export const TEXTES_ARRIVEE = { fr, en }

@@ -1,6 +1,6 @@
-// Arrivée en navette : scène 3D jouée AVANT le casino, à la première visite (souvenir dans
-// le navigateur) et sur « Revoir l'arrivée en navette » (menu Échap). Chargée avec lazy() :
-// rien n'est téléchargé si on ne la voit pas.
+// Arrivée en navette : scène 3D jouée AVANT le casino, au choix du visiteur (« Arriver en
+// navette » dans le menu de bienvenue, « Revoir l'arrivée en navette » dans le menu Échap,
+// lien direct /?arrivee). Chargée avec lazy() : rien n'est téléchargé si on ne la voit pas.
 //  1. Quai de Coquelles : on marche (mêmes touches que le casino), on parle à trois
 //     personnages avec F, on suit la ligne dorée jusqu'à la porte du wagon ;
 //  2. Embarquement : fondu, vue assise, la porte se ferme, annonce du conducteur, secousse ;
