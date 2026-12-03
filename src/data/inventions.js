@@ -282,6 +282,38 @@ export const INVENTIONS = [
       'Des pages reliées par des liens et consultables partout : le Web rend Internet accessible à tous.',
     source: `${WIKI}World_Wide_Web`,
   },
+  {
+    id: 'ligo',
+    nom: 'Première détection des ondes gravitationnelles',
+    annee: 2015,
+    inventeur: 'Collaboration LIGO',
+    lieu: 'États-Unis',
+    categorie: 'sciences',
+    resume:
+      'Les détecteurs LIGO mesurent les vibrations de l’espace-temps produites par la fusion de deux trous noirs.',
+    source: 'https://www.ligo.caltech.edu/page/timeline',
+  },
+  {
+    id: 'webb',
+    nom: 'Premières images du télescope James Webb',
+    annee: 2022,
+    inventeur: 'NASA, ESA et Agence spatiale canadienne',
+    lieu: 'Espace',
+    categorie: 'sciences',
+    resume:
+      'Le télescope dévoile en infrarouge des galaxies lointaines et des régions de formation d’étoiles.',
+    source: 'https://science.nasa.gov/mission/webb/webbs-first-images/',
+  },
+  {
+    id: 'atlas-2046',
+    nom: 'Atlas des réparations (fiction)',
+    annee: 2046,
+    inventeur: 'Collectifs de réparateurs',
+    lieu: 'Monde',
+    categorie: 'informatique',
+    resume:
+      'Dans ce souvenir fictif de 2046, un atlas public rassemble des guides pour réparer les objets du quotidien.',
+  },
 ]
 
 const PAR_ID = new Map(INVENTIONS.map((inv) => [inv.id, inv]))

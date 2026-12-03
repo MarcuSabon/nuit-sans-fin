@@ -40,6 +40,17 @@ pour jouer. Sur la même adresse, la commande suivante affiche l'accueil termina
 curl -sL --max-time 10 http://localhost:5173
 ```
 
+Les mêmes chemins fonctionnent dans le navigateur et dans `curl`. Le mur local est partagé entre
+les deux vues et se vide au redémarrage du serveur.
+
+```bash
+URL=http://localhost:5173
+curl -sL --max-time 10 "$URL/inventions"
+curl -sL --max-time 10 "$URL/inventions/webb"
+curl -sL --max-time 10 -d 'id=webb' "$URL/souvenirs"
+curl -sL --max-time 10 "$URL/souvenirs"
+```
+
 `npm run build && npm run preview` permet de vérifier le même comportement avec le build local
 sur `http://localhost:4173`. Le déploiement Firebase Hosting actuel sert le site web statique.
 

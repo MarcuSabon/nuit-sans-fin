@@ -1,6 +1,10 @@
 import { NavLink, Outlet } from 'react-router'
 
-const links = [{ to: '/', label: 'Le casino' }]
+const links = [
+  { to: '/', label: 'Le casino' },
+  { to: '/inventions', label: 'Le catalogue' },
+  { to: '/souvenirs', label: 'Le mur des souvenirs' },
+]
 
 export default function Layout() {
   return (

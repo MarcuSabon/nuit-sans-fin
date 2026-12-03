@@ -26,16 +26,18 @@ inventions que les joueurs du navigateur et épingler un souvenir sur un mur vis
       les réécritures. Tester `/` avec le vrai `curl` et dans le navigateur dès ce ticket.
   - [x] Accueil disponible en local avec `npm run dev` et `npm run preview`.
   - [ ] Publier et vérifier les deux réponses sur la même URL publique.
-- [ ] **3 · Binôme · Préparer le contenu et le parcours.** Enrichir le catalogue commun avec
+- [x] **3 · Binôme · Préparer le contenu et le parcours.** Enrichir le catalogue commun avec
       des réussites sourcées à partir de 2006 et distinguer les souvenirs fictifs jusqu'en 2046.
-      Le catalogue de `dev` s'arrête actuellement à 1989. Préparer trois écrans avec navigation
-      explicite, par exemple `/inventions`, `/inventions/<id>` et `/souvenirs`.
+      Le catalogue commun inclut LIGO, James Webb et un souvenir fictif de 2046. Les trois écrans
+      sont `/inventions`, `/inventions/<id>` et `/souvenirs`.
 - [ ] **4 · Yahya et binôme · Relier une action aux deux interfaces.** Yahya branche une action
       `POST /souvenirs` qui valide l'ID d'une invention et l'épingle une seule fois dans un mur
       commun stocké dans Firestore. Le binôme affiche ce même mur dans le casino. Vérifier qu'un
       nouvel épinglage via `curl -d "id=<id>" https://HOST/souvenirs` apparaît dans le terminal
       et dans le navigateur sans connexion. La progression du Jackpot est actuellement stockée
       dans le navigateur. Le mur commun donne une action vérifiable depuis les deux clients.
+  - [x] Épinglage et lecture partagée sur le même serveur local, avec stockage en mémoire.
+  - [ ] Brancher la persistance Firestore pour le déploiement public.
 - [ ] **5 · Binôme · Soigner l'écran fixe.** Mettre en scène l'accueil du croupier, aligner la
       liste des commandes et utiliser quelques couleurs ANSI et éléments ASCII. Compter les
       colonnes visibles après retrait des séquences ANSI. L'enregistrement du jury doit rester
