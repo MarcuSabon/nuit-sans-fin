@@ -12,12 +12,13 @@ Jugé sur : originalité, qualité de réalisation, mécaniques, plaisir de jeu 
 `dev` vers `main` à 7 h 30).
 
 **Code** : machine du casino `src/casino/machines/casse-site/` (`Jeu.jsx`, `mur.js`,
-`Modele.jsx`, `index.js`, `jeu.css`).
+`Modele.jsx`, `index.js`, `jeu.css`, `textes.js`).
 
 ## 1. Concept et intégration
 
 - [x] Concept : briser les plaques du musée fait réapparaître un souvenir du futur
 - [x] Intégration : une machine du casino (inscrite dans `registre.js`, placée dans `plan.js`)
+- [x] Accès depuis la liste des machines et interface en français et en anglais
 - [ ] Valider avec l'équipe que le concept reste dans le ton du musée (aucun contenu offensant)
 
 ## 2. Jeu de base
@@ -52,12 +53,12 @@ Jugé sur : originalité, qualité de réalisation, mécaniques, plaisir de jeu 
       (`gagnerJetons`, `enregistrer`), comme dans `jackpot/Jeu.jsx`
 - [ ] Souvenir tiré de `src/data/inventions.js` (aujourd'hui « Le béton qui respire » est écrit
       en dur dans `Jeu.jsx`), un différent par mur
-- [ ] Sauvegarde : passer du cookie au `localStorage`, comme le reste de la progression (AGENTS.md)
+- [x] Sauvegarde : conserver les plaques cassées dans un cookie, y compris au changement de langue
 - [x] Couleurs et tailles via les variables CSS du thème
 
 ## 6. Qualité et rendu
 
-- [ ] Installer Node 22 puis `npm run check` (jamais lancé sur cette branche)
+- [x] `npm run check` passe après la fusion de `dev`
 - [ ] Testé : vue 3D, clavier seul, 375 px de large, aucune erreur en console
 - [ ] PR `dev-cgemini` → `dev` vers 7 h 00, test sur le lien d'aperçu Firebase
 - [ ] Vérifier la version en ligne

@@ -14,7 +14,8 @@ export const PLAQUES = Array.from({ length: COLONNES * LIGNES }, (_, index) => {
   const colonne = index % COLONNES
   return {
     id: `l${ligne + 1}c${colonne + 1}`,
-    libelle: `Ligne ${ligne + 1}, colonne ${colonne + 1}`,
+    ligne: ligne + 1,
+    colonne: colonne + 1,
     x: (LARGEUR - LARGEUR_MUR) / 2 + colonne * (LARGEUR_MUR / COLONNES),
     y: 24 + ligne * (HAUTEUR_MUR / LIGNES),
     largeur: LARGEUR_MUR / COLONNES,

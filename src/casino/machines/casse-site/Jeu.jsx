@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePrefereMoinsDeMouvement } from '../../../hooks/usePrefereMoinsDeMouvement'
+import { useTraduction } from '../../../i18n/useTraduction'
 import {
   avancerBalle,
   balleAuDepart,
@@ -13,10 +14,12 @@ import {
   sauvegarderPlaquesCassees,
   VIES,
 } from './mur'
+import { TEXTES } from './textes'
 import './jeu.css'
 
 const PAS = 1 / 120
-const DEPLACEMENTS = { ArrowLeft: -1, KeyQ: -1, ArrowRight: 1, KeyD: 1 }
+// Q est sur la position physique KeyA en AZERTY et KeyQ en QWERTY.
+const DEPLACEMENTS = { ArrowLeft: -1, KeyA: -1, KeyQ: -1, ArrowRight: 1, KeyD: 1 }
 
 function cadrer(x, y, largeur, hauteur) {
   return {
@@ -28,6 +31,7 @@ function cadrer(x, y, largeur, hauteur) {
 }
 
 export default function Jeu() {
+  const { t } = useTraduction(TEXTES)
   const [cassees, setCassees] = useState(lirePlaquesCassees)
   const plaquesCassees = useRef(cassees)
   const [phase, setPhase] = useState('attente')
@@ -152,7 +156,7 @@ export default function Jeu() {
   }
 
   function reinitialiser() {
-    if (!window.confirm('Remettre toutes les plaques et effacer la progression de ce mur ?')) return
+    if (!window.confirm(t('confirmer'))) return
     mettreEnPause()
     const vide = new Set()
     plaquesCassees.current = vide
@@ -167,12 +171,18 @@ export default function Jeu() {
 
   const restantes = PLAQUES.filter(({ id }) => !cassees.has(id))
   const cibleActuelle = restantes.some(({ id }) => id === cible) ? cible : (restantes[0]?.id ?? '')
-  const libellePlaques = cassees.size === 1 ? 'plaque cassée' : 'plaques cassées'
   const commande = {
-    jeu: 'Pause',
-    pause: 'Reprendre',
-    attente: vies ? 'Lancer la balle' : 'Rejouer',
+    jeu: 'pause',
+    pause: 'reprendre',
+    attente: vies ? 'lancer' : 'rejouer',
   }
+  const etat = [
+    t('progression', { n: cassees.size, total: PLAQUES.length, score: cassees.size * 100 }),
+  ]
+  if (!tourParTour) etat.push(t('vies', { n: vies }))
+  if (victoire) etat.push(t('victoire'))
+  else if (!tourParTour && !vies) etat.push(t('defaite'))
+  else if (!tourParTour && phase === 'pause') etat.push(t('enPause'))
 
   return (
     <div
@@ -184,26 +194,15 @@ export default function Jeu() {
         }
       }}
     >
-      <p id="casse-site-commandes">
-        {tourParTour
-          ? 'Choisissez une plaque, puis brisez-la pour révéler un fragment du souvenir.'
-          : 'Déplacez la raquette avec les flèches, les touches Q et D, la souris ou le doigt. Espace lance la balle. Échap met en pause.'}
-      </p>
+      <p id="casse-site-commandes">{t(tourParTour ? 'commandesTour' : 'commandes')}</p>
       <p role="status" className="casse-site-etat">
-        {cassees.size} {libellePlaques} sur {PLAQUES.length} · Score {cassees.size * 100}
-        {!tourParTour && ` · ${vies} ${vies === 1 ? 'vie' : 'vies'}`}
-        {victoire && ' · Souvenir révélé !'}
-        {!victoire &&
-          !tourParTour &&
-          !vies &&
-          ' · Partie terminée. Rejouez pour poursuivre ce mur.'}
-        {!victoire && !tourParTour && phase === 'pause' && ' · En pause'}
+        {etat.join(' · ')}
       </p>
       <div
         className="casse-site-terrain"
         ref={terrain}
         role="group"
-        aria-label="Terrain de casse-briques"
+        aria-label={t('terrain')}
         aria-describedby="casse-site-commandes"
         data-interactif={!tourParTour && !victoire}
         tabIndex={tourParTour || victoire ? undefined : 0}
@@ -249,18 +248,15 @@ export default function Jeu() {
       </div>
       {victoire && (
         <div className="casse-site-fiche">
-          <p>Souvenir du futur · Fiction</p>
-          <h3>Le béton qui respire</h3>
-          <p>
-            Marseille, 2038. Un collectif fait pousser des micro-algues dans les façades pour
-            rafraîchir les rues.
-          </p>
+          <p>{t('souvenir')}</p>
+          <h3>{t('titreSouvenir')}</h3>
+          <p>{t('resumeSouvenir')}</p>
         </div>
       )}
       <div className="casse-site-actions">
         {!victoire && !tourParTour && (
           <button type="button" className="btn" onClick={commander}>
-            {commande[phase]}
+            {t(commande[phase])}
           </button>
         )}
         {!victoire && (
@@ -273,7 +269,7 @@ export default function Jeu() {
               setModeChoisi(!tourParTour)
             }}
           >
-            Mode tour par tour
+            {t('tourParTour')}
           </button>
         )}
         <button
@@ -282,33 +278,29 @@ export default function Jeu() {
           onClick={reinitialiser}
           disabled={!cassees.size}
         >
-          Réinitialiser le mur
+          {t('reinitialiser')}
         </button>
       </div>
       {tourParTour && !victoire && (
         <div className="casse-site-actions">
-          <label htmlFor="casse-site-cible">Plaque à briser</label>
+          <label htmlFor="casse-site-cible">{t('cible')}</label>
           <select
             id="casse-site-cible"
             value={cibleActuelle}
             onChange={(event) => setCible(event.target.value)}
           >
-            {restantes.map(({ id, libelle }) => (
+            {restantes.map(({ id, ligne, colonne }) => (
               <option key={id} value={id}>
-                {libelle}
+                {t('plaque', { ligne, colonne })}
               </option>
             ))}
           </select>
           <button type="button" className="btn" onClick={() => casser(cibleActuelle)}>
-            Briser la plaque
+            {t('briser')}
           </button>
         </div>
       )}
-      <p role="status">
-        {cookieDisponible
-          ? 'Les plaques cassées sont conservées dans ce navigateur.'
-          : 'La progression ne peut pas être sauvegardée. Vérifiez que le navigateur accepte les cookies.'}
-      </p>
+      <p role="status">{t(cookieDisponible ? 'sauvegardee' : 'cookieBloque')}</p>
     </div>
   )
 }

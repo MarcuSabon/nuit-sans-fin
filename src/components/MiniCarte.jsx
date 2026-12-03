@@ -4,6 +4,8 @@ import { useEffect, useRef } from 'react'
 import { MACHINES } from '../casino/machines/registre'
 import { ENCEINTE, MURS, TAPIS_ROUGE, ZONES } from '../casino/plan'
 import { useCouleursCasino } from '../casino/useCouleursCasino'
+import { useContenus } from '../i18n/contenus'
+import Traduit from '../i18n/Traduit'
 
 const LARGEUR = 160
 const HAUTEUR = Math.round((LARGEUR * (ENCEINTE.z2 - ENCEINTE.z1)) / (ENCEINTE.x2 - ENCEINTE.x1))
@@ -14,6 +16,7 @@ const pz = (z) => (z - ENCEINTE.z1) * echelle
 export default function MiniCarte({ zone, suiviRef }) {
   const toile = useRef(null)
   const c = useCouleursCasino()
+  const { lieu } = useContenus()
 
   useEffect(() => {
     const ctx = toile.current.getContext('2d')
@@ -75,8 +78,8 @@ export default function MiniCarte({ zone, suiviRef }) {
     <div className="mini-carte">
       <canvas ref={toile} width={LARGEUR} height={HAUTEUR} aria-hidden="true" />
       <p className="mini-carte-zone" aria-live="polite">
-        <span className="mini-carte-titre">Le Grand Palais</span>
-        {zone}
+        <Traduit className="mini-carte-titre" valeur={lieu('Le Grand Palais')} />
+        {zone && <Traduit valeur={lieu(zone)} />}
       </p>
     </div>
   )
