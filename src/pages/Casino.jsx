@@ -1,14 +1,16 @@
 // Page principale : le musée est un casino en 3D, visité à la première personne.
 // Le menu (à l'arrivée et sur Échap) fait « entrer » : la souris tourne alors le regard
 // (verrouillage du pointeur), ZQSD déplace, un clic ou F sur la machine visée ouvre son jeu.
-// Sans 3D (pas de WebGL, ou fichier 3D qui ne se charge pas), la liste des machines remplace
-// la salle : tout reste jouable (règle 2 d'AGENTS.md).
+// La 3D est l'interface du jeu (règle 2 d'AGENTS.md). La liste des machines n'est pas une vue
+// 2D : c'est un raccourci du menu Échap (clavier, lecteur d'écran) et un écran de secours quand
+// la 3D est en panne (pas de WebGL, fichier 3D qui ne se charge pas), avec « Réessayer ».
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import BarreCasino from '../components/BarreCasino'
 import ErreurBoundary from '../components/ErreurBoundary'
 import ListeMachines, { ID_LISTE_MACHINES } from '../components/ListeMachines'
 import MenuPause from '../components/MenuPause'
+import MiniCarte from '../components/MiniCarte'
 import PanneauMachine from '../components/PanneauMachine'
 import { MACHINES } from '../casino/machines/registre'
 import { toucheHorsVisite } from '../casino/clavier'
@@ -39,6 +41,8 @@ export default function Casino() {
   const boutonJouer = useRef(null)
   const focusDevantMachine = useRef(false) // après un choix dans la liste du menu
   const { marquerJouee } = useMachinesJouees()
+  const suivi = useRef(null) // fonction de la mini-carte, appelée quand le visiteur bouge
+  const [zone, setZone] = useState('') // lieu actuel (nom de la zone du plan)
 
   const machine = MACHINES.find((m) => m.id === focus) ?? null
   const machineRegardee = MACHINES.find((m) => m.id === regardee) ?? null
@@ -71,7 +75,7 @@ export default function Casino() {
   }, [ouvert])
 
   // Lien d'évitement « Aller à la liste des machines » (Layout.jsx) : #machines-du-musee.
-  // Avec la 3D, il ouvre le menu Échap sur la liste ; sans 3D, la liste est déjà là.
+  // Avec la 3D, il ouvre le menu Échap sur la liste ; 3D en panne, la liste de secours est là.
   // On repère chaque suivi du lien par la clé de navigation (le fragment peut rester le même).
   const { hash, key } = useLocation()
   const [navigationTraitee, setNavigationTraitee] = useState(null)
@@ -204,6 +208,8 @@ export default function Casino() {
                 onJouer={choisir}
                 onImmersion={quandImmersion}
                 entrerRef={entrer}
+                onZone={setZone}
+                suiviRef={suivi}
               />
             </Suspense>
           </ErreurBoundary>
@@ -212,6 +218,7 @@ export default function Casino() {
         {!sans3D && (
           <>
             <span className="casino-viseur" aria-hidden="true" />
+            <MiniCarte zone={zone} suiviRef={suivi} />
             {/* Annoncée aux lecteurs d'écran : la 3D elle-même est aria-hidden. */}
             <div className="casino-bulle" aria-live="polite">
               {machineRegardee && !ouvert && !menuOuvert && (

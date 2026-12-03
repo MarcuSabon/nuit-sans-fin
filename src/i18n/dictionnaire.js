@@ -47,7 +47,7 @@ const fr = {
   'menu.jouer': 'Jouer à la machine visée',
   'menu.ouvrir': 'Ouvrir ce menu',
 
-  // Liste des machines (menu Échap, vue sans 3D, lien d'évitement)
+  // Liste des machines (menu Échap, lien d'évitement, secours si la 3D est en panne)
   'liste.titre': 'Machines du musée',
   'liste.dejaJouee': 'Déjà jouée',
   'liste.aller': 'Aller à la liste des machines',

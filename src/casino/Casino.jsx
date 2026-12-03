@@ -6,6 +6,7 @@ import { Suspense } from 'react'
 import { useContenus } from '../i18n/contenus'
 import { MACHINES } from './machines/registre'
 import { DEPART, HAUTEUR_YEUX } from './deplacement'
+import Decor from './Decor'
 import Etiquette from './Etiquette'
 import Salle from './Salle'
 import Visiteur from './Visiteur'
@@ -13,13 +14,27 @@ import { useCouleursCasino } from './useCouleursCasino'
 
 // Une machine dans la salle. Elle s'illumine quand le visiteur la vise (survol) ou y joue (actif).
 function MachineDansLaSalle({ machine, nom, actif, survol }) {
+  const c = useCouleursCasino()
+  // Halo au sol à la mesure de la machine (une grande machine a une `emprise` plus large).
+  const rayon = (machine.emprise ?? 1) + 0.15
   const { Modele } = machine
   return (
     <group position={machine.position} rotation-y={machine.rotation ?? 0}>
       <Suspense fallback={null}>
         <Modele actif={actif} survol={survol} />
       </Suspense>
-      <Etiquette texte={nom} position={[0, 2.95, 0]} />
+      <Etiquette texte={nom} position={[0, 3.2, 0]} hauteur={0.36} />
+      {/* Machine jouable = machine allumée : halo doré au sol et lumière sur sa façade */}
+      <mesh rotation-x={-Math.PI / 2} position-y={0.02}>
+        <ringGeometry args={[rayon, rayon + 0.2, 48]} />
+        <meshBasicMaterial color={c.or} transparent opacity={survol || actif ? 0.9 : 0.55} />
+      </mesh>
+      <pointLight
+        position={[0, 2.3, 1]}
+        intensity={survol || actif ? 8 : 5}
+        distance={5}
+        color={c.or}
+      />
     </group>
   )
 }
@@ -32,6 +47,8 @@ export default function Casino({
   onJouer,
   onImmersion,
   entrerRef,
+  onZone,
+  suiviRef,
 }) {
   const c = useCouleursCasino()
   // Étiquettes dans la langue du visiteur (calculées hors du Canvas).
@@ -45,8 +62,9 @@ export default function Casino({
         camera={{ position: [DEPART.x, HAUTEUR_YEUX, DEPART.z], fov: 70 }}
       >
         <color attach="background" args={[c.fond]} />
-        <fog attach="fog" args={[c.fond, 16, 34]} />
+        <fog attach="fog" args={[c.fond, 22, 48]} />
         <Salle />
+        <Decor />
         {MACHINES.map((m) => (
           <MachineDansLaSalle
             key={m.id}
@@ -63,6 +81,8 @@ export default function Casino({
           onJouer={onJouer}
           onImmersion={onImmersion}
           entrerRef={entrerRef}
+          onZone={onZone}
+          suiviRef={suiviRef}
         />
       </Canvas>
     </div>

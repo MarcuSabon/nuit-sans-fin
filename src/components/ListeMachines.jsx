@@ -1,6 +1,7 @@
 // Liste accessible des machines du musée : de vrais boutons, utilisables au clavier et au
-// lecteur d'écran. Elle porte la règle 2 d'AGENTS.md (« tout est faisable sans la 3D ») :
-// dans le menu Échap, à la place de la salle sans 3D, et au bout du lien d'évitement.
+// lecteur d'écran. Ce n'est pas une vue 2D (la 3D est l'interface, règle 2 d'AGENTS.md) :
+// un raccourci du menu Échap (au bout du lien d'évitement) et l'écran de secours quand la 3D
+// est en panne.
 import { useEffect, useRef } from 'react'
 import { MACHINES } from '../casino/machines/registre'
 import { useMachinesJouees } from '../hooks/useMachinesJouees'
