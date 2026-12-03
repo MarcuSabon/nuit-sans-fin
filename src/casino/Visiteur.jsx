@@ -9,7 +9,9 @@ import {
   AMPLITUDE_PAS,
   DEPART,
   GRAVITE,
+  FACTEUR_ACCROUPI,
   HAUTEUR_YEUX,
+  HAUTEUR_YEUX_ACCROUPI,
   IMPULSION_SAUT,
   INCLINAISON_MAX,
   intention,
@@ -50,7 +52,10 @@ function useTouchesEnfoncees(bloque) {
       touches.add(e.code)
       invalidate()
     }
-    const relache = (e) => touches.delete(e.code)
+    function relache(e) {
+      touches.delete(e.code)
+      invalidate() // ex. : se relever quand on lâche E
+    }
     const toutRelacher = () => touches.clear() // fenêtre quittée : touches « collées » évitées
 
     window.addEventListener('keydown', appui)
@@ -144,7 +149,14 @@ function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
 export default function Visiteur({ focus, bloque, onRegardee, onJouer, onImmersion, entrerRef }) {
   const invalidate = useThree((s) => s.invalidate)
   const enfoncees = useTouchesEnfoncees(bloque)
-  const etat = useRef({ ...DEPART, hauteur: 0, vitesseVerticale: 0, phasePas: 0, intensitePas: 0 })
+  const etat = useRef({
+    ...DEPART,
+    yeux: HAUTEUR_YEUX,
+    hauteur: 0,
+    vitesseVerticale: 0,
+    phasePas: 0,
+    intensitePas: 0,
+  })
   const mouvementReduit = usePrefereMoinsDeMouvement()
   const regardee = useRef(undefined)
   useRegard(etat, {
@@ -168,17 +180,23 @@ export default function Visiteur({ focus, bloque, onRegardee, onJouer, onImmersi
     // Après une pause du rendu, delta peut valoir plusieurs secondes : on le borne.
     const dt = Math.min(delta, 0.05)
 
-    const { deplacement, rotation, course, saut } = intention(enfoncees.current, e.cap)
+    const { deplacement, rotation, course, saut, accroupi } = intention(enfoncees.current, e.cap)
     e.cap += rotation * VITESSE_ROTATION * dt
     if (deplacement) {
-      const pas = (course ? VITESSE_COURSE : VITESSE) * dt
+      const vitesse = accroupi ? VITESSE * FACTEUR_ACCROUPI : course ? VITESSE_COURSE : VITESSE
+      const pas = vitesse * dt
       Object.assign(e, corrigerPosition(e.x + deplacement.dx * pas, e.z + deplacement.dz * pas))
       e.phasePas += (pas / LONGUEUR_PAS) * Math.PI // un demi-tour de sinus par pas
     }
 
     // Saut : on ne peut sauter que les pieds au sol.
     const auSol = e.hauteur <= 0 && e.vitesseVerticale <= 0
-    if (saut && auSol) e.vitesseVerticale = IMPULSION_SAUT
+    if (saut && auSol && !accroupi) e.vitesseVerticale = IMPULSION_SAUT
+
+    // Accroupi : les yeux descendent en douceur (immédiatement en mouvement réduit).
+    const yeuxVises = accroupi ? HAUTEUR_YEUX_ACCROUPI : HAUTEUR_YEUX
+    e.yeux += (yeuxVises - e.yeux) * (mouvementReduit ? 1 : Math.min(1, dt * 12))
+    if (Math.abs(yeuxVises - e.yeux) < 0.005) e.yeux = yeuxVises
     if (!auSol || e.vitesseVerticale > 0) {
       e.vitesseVerticale -= GRAVITE * dt
       e.hauteur = Math.max(0, e.hauteur + e.vitesseVerticale * dt)
@@ -193,7 +211,7 @@ export default function Visiteur({ focus, bloque, onRegardee, onJouer, onImmersi
     const roulis = Math.sin(e.phasePas) * AMPLITUDE_BALANCEMENT * e.intensitePas
 
     // La caméra regarde vers -z quand rotation.y = 0 : on ajoute un demi-tour au cap.
-    camera.position.set(e.x, HAUTEUR_YEUX + e.hauteur + hoche, e.z)
+    camera.position.set(e.x, e.yeux + e.hauteur + hoche, e.z)
     camera.rotation.set(e.inclinaison, e.cap + Math.PI, roulis, 'YXZ')
 
     const id = machineRegardee(e.x, e.z, e.cap)
@@ -202,8 +220,8 @@ export default function Visiteur({ focus, bloque, onRegardee, onJouer, onImmersi
       onRegardee(id)
     }
 
-    if (deplacement || rotation || e.hauteur > 0 || e.vitesseVerticale || e.intensitePas)
-      invalidate()
+    const enMouvement = deplacement || rotation || e.hauteur > 0 || e.vitesseVerticale
+    if (enMouvement || e.intensitePas || e.yeux !== yeuxVises) invalidate()
   })
 
   return null

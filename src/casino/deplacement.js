@@ -6,6 +6,8 @@ import { LARGEUR, PROFONDEUR } from './Salle'
 
 export const RAYON_VISITEUR = 0.4
 export const HAUTEUR_YEUX = 1.6
+export const HAUTEUR_YEUX_ACCROUPI = 0.95
+export const FACTEUR_ACCROUPI = 0.45 // on avance moins vite accroupi
 export const VITESSE = 3.5 // unités par seconde
 export const VITESSE_COURSE = 6 // avec Maj enfoncée
 export const VITESSE_ROTATION = 2 // radians par seconde (flèches gauche / droite)
@@ -38,12 +40,13 @@ export const TOUCHES = {
   tournerDroite: ['ArrowRight'],
   course: ['ShiftLeft', 'ShiftRight'],
   saut: ['Space'],
+  accroupi: ['KeyE', 'KeyC'], // maintenir pour rester accroupi
 }
 export const TOUCHES_DEPLACEMENT = new Set(Object.values(TOUCHES).flat())
 
 /**
  * Intention du visiteur d'après les touches enfoncées :
- * déplacement { dx, dz } unitaire (ou null), rotation (-1, 0, 1), course, saut.
+ * déplacement { dx, dz } unitaire (ou null), rotation (-1, 0, 1), course, saut, accroupi.
  */
 export function intention(enfoncees, cap) {
   const appui = (action) => TOUCHES[action].some((code) => enfoncees.has(code))
@@ -60,6 +63,7 @@ export function intention(enfoncees, cap) {
     rotation,
     course: appui('course'),
     saut: appui('saut'),
+    accroupi: appui('accroupi'),
   }
 }
 

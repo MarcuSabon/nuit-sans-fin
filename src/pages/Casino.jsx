@@ -1,9 +1,10 @@
 // Page principale : le musée est un casino en 3D, visité à la première personne.
-// On clique sur la scène pour « entrer » : la souris tourne alors le regard (verrouillage du
-// pointeur), ZQSD déplace, un clic ou E sur la machine visée ouvre son jeu.
+// Le menu (à l'arrivée et sur Échap) fait « entrer » : la souris tourne alors le regard
+// (verrouillage du pointeur), ZQSD déplace, un clic ou F sur la machine visée ouvre son jeu.
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import BarreCasino from '../components/BarreCasino'
 import ErreurBoundary from '../components/ErreurBoundary'
+import MenuPause from '../components/MenuPause'
 import PanneauMachine from '../components/PanneauMachine'
 import { MACHINES } from '../casino/machines/registre'
 import { webglDisponible } from '../lib/webgl'
@@ -17,7 +18,8 @@ export default function Casino() {
   const [focus, setFocus] = useState(null) // machine choisie (le visiteur s'y rend)
   const [ouvert, setOuvert] = useState(false) // panneau de jeu ouvert
   const [regardee, setRegardee] = useState(null) // machine visée et à portée
-  const [immerge, setImmerge] = useState(false) // souris verrouillée sur la scène
+  const [menuOuvert, setMenuOuvert] = useState(true) // menu des touches (à l'arrivée, sur Échap)
+  const [dejaEntre, setDejaEntre] = useState(false)
   const entrer = useRef(null) // fonction fournie par la scène pour reverrouiller la souris
 
   const machine = MACHINES.find((m) => m.id === focus) ?? null
@@ -28,19 +30,41 @@ export default function Casino() {
     setOuvert(Boolean(id))
   }
 
-  // E (ou Entrée hors d'un bouton) : jouer à la machine visée.
+  function entrerDansLaSalle() {
+    setMenuOuvert(false)
+    setDejaEntre(true)
+    entrer.current?.() // verrouille la souris (autorisé : on est dans un clic)
+  }
+
+  // Souris libérée (Échap) hors d'un jeu : le menu s'ouvre. Reverrouillée : il se ferme.
+  function quandImmersion(verrouillee) {
+    setMenuOuvert(!verrouillee)
+  }
+
+  // Échap sans souris verrouillée (sinon c'est le navigateur qui la gère) : ouvre ou ferme le menu.
   useEffect(() => {
-    if (!machineRegardee || ouvert) return
+    if (ouvert) return // Échap ferme alors le jeu
+    function menu(e) {
+      if (e.key !== 'Escape' || e.repeat) return
+      setMenuOuvert((actuel) => !actuel)
+    }
+    window.addEventListener('keydown', menu)
+    return () => window.removeEventListener('keydown', menu)
+  }, [ouvert])
+
+  // F (ou Entrée hors d'un bouton) : jouer à la machine visée.
+  useEffect(() => {
+    if (!machineRegardee || ouvert || menuOuvert) return
     function interagir(e) {
       const surLaPage = e.target === document.body
-      if (e.repeat || !(e.code === 'KeyE' || (e.key === 'Enter' && surLaPage))) return
+      if (e.repeat || !(e.code === 'KeyF' || (e.key === 'Enter' && surLaPage))) return
       if (!surLaPage && e.target.closest('input, textarea, select, [contenteditable]')) return
       e.preventDefault()
       choisir(machineRegardee.id)
     }
     window.addEventListener('keydown', interagir)
     return () => window.removeEventListener('keydown', interagir)
-  }, [machineRegardee, ouvert])
+  }, [machineRegardee, ouvert, menuOuvert])
 
   // Bonus casino : « Faites vos jeux » envoie vers une machine au hasard.
   function auHasard() {
@@ -65,10 +89,10 @@ export default function Casino() {
               <Casino3D
                 focus={focus}
                 regardee={regardee}
-                bloque={ouvert}
+                bloque={ouvert || menuOuvert}
                 onRegardee={setRegardee}
                 onJouer={choisir}
-                onImmersion={setImmerge}
+                onImmersion={quandImmersion}
                 entrerRef={entrer}
               />
             </Suspense>
@@ -80,26 +104,22 @@ export default function Casino() {
             <span className="casino-viseur" aria-hidden="true" />
             {/* Annoncée aux lecteurs d'écran : la 3D elle-même est aria-hidden. */}
             <div className="casino-bulle" aria-live="polite">
-              {machineRegardee && !ouvert && (
+              {machineRegardee && !ouvert && !menuOuvert && (
                 <>
                   <span>{machineRegardee.nom}</span>
                   <button className="btn btn-small" onClick={() => choisir(machineRegardee.id)}>
-                    Jouer <kbd>clic</kbd> <kbd>E</kbd>
+                    Jouer <kbd>clic</kbd> <kbd>F</kbd>
                   </button>
                 </>
               )}
             </div>
-            {!immerge && !ouvert && (
+            {!ouvert && !menuOuvert && (
               <p className="casino-entrer">
-                <strong>Clique sur la salle pour entrer</strong>
-                <span>
-                  <kbd>Z</kbd>
-                  <kbd>Q</kbd>
-                  <kbd>S</kbd>
-                  <kbd>D</kbd> se déplacer · souris : regarder · <kbd>Maj</kbd> courir ·{' '}
-                  <kbd>Espace</kbd> sauter · <kbd>Échap</kbd> libérer la souris
-                </span>
+                <kbd>Échap</kbd> menu et touches
               </p>
+            )}
+            {!ouvert && menuOuvert && (
+              <MenuPause premiereFois={!dejaEntre} onEntrer={entrerDansLaSalle} />
             )}
           </>
         )}
@@ -109,7 +129,7 @@ export default function Casino() {
         machine={machine}
         ouvert={ouvert}
         onFermer={() => choisir(null)}
-        onRetour={() => entrer.current?.()}
+        onRetour={entrerDansLaSalle}
       />
     </div>
   )

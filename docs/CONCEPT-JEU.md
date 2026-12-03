@@ -26,13 +26,16 @@ son tour et raconte 2046.
 
 ## 3. Contrôles
 
-| Action            | Clavier AZERTY       | Autre                          |
-| ----------------- | -------------------- | ------------------------------ |
-| Avancer / reculer | Z / S                | flèches haut / bas             |
-| Tourner le regard | souris (sans clic)   | flèches gauche / droite, doigt |
-| Pas de côté       | Q / D                |                                |
-| Interagir         | clic (machine visée) | E, Entrée, bouton « Jouer »    |
-| Fermer un jeu     | Échap                | bouton « Fermer »              |
+| Action            | Clavier AZERTY                    | Autre                          |
+| ----------------- | --------------------------------- | ------------------------------ |
+| Avancer / reculer | Z / S                             | flèches haut / bas             |
+| Tourner le regard | souris (sans clic)                | flèches gauche / droite, doigt |
+| Pas de côté       | Q / D                             |                                |
+| Sauter            | Espace                            |                                |
+| S'accroupir       | E (maintenir)                     | C                              |
+| Interagir         | clic (machine visée)              | F, Entrée, bouton « Jouer »    |
+| Quitter un jeu    | bouton « ← Retour dans la salle » | Échap                          |
+| Menu des touches  | Échap                             |                                |
 
 - **QWERTY aussi** : on lit `event.code` (position de la touche) et non `event.key`, donc
   WASD fonctionne sans réglage.
@@ -103,7 +106,7 @@ Chaque jeu affiche ses vraies probabilités avant de jouer et n'a aucune limite 
 ## 9. Étapes proposées
 
 1. ✅ **Marcher** : vue à la première personne, ZQSD, flèches et souris pour regarder, collisions.
-2. ✅ **Interagir** : machine visée au viseur, bulle « Jouer » (clic, E ou Entrée).
+2. ✅ **Interagir** : machine visée au viseur, bulle « Jouer » (clic, F ou Entrée).
 3. **Le Mur des souvenirs** : vitrine qui affiche les souvenirs débloqués.
 4. **Le croupier** : PNJ au centre, branché sur `src/ia/`.
 5. **Les zones par époque** et l'aile 2027–2046 à débloquer.
