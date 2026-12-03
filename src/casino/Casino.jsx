@@ -44,6 +44,8 @@ export default function Casino({
   onJouer,
   onImmersion,
   entrerRef,
+  onZone,
+  suiviRef,
 }) {
   const c = useCouleursCasino()
 
@@ -55,7 +57,7 @@ export default function Casino({
         camera={{ position: [DEPART.x, HAUTEUR_YEUX, DEPART.z], fov: 70 }}
       >
         <color attach="background" args={[c.fond]} />
-        <fog attach="fog" args={[c.fond, 16, 34]} />
+        <fog attach="fog" args={[c.fond, 22, 48]} />
         <Salle />
         <Decor />
         {MACHINES.map((m) => (
@@ -73,6 +75,8 @@ export default function Casino({
           onJouer={onJouer}
           onImmersion={onImmersion}
           entrerRef={entrerRef}
+          onZone={onZone}
+          suiviRef={suiviRef}
         />
       </Canvas>
     </div>

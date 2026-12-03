@@ -2,7 +2,7 @@
 // Fonctions pures (sans React ni three.js) : faciles à tester et à relire.
 // Le « cap » est l'angle du regard autour de l'axe vertical : on regarde vers (sin cap, cos cap).
 import { MACHINES } from './machines/registre'
-import { BOITES, CERCLES } from './plan'
+import { BOITES, CERCLES, DEPART_PLAN } from './plan'
 
 export const RAYON_VISITEUR = 0.4
 export const HAUTEUR_YEUX = 1.6
@@ -14,7 +14,7 @@ export const VITESSE_ROTATION = 2 // radians par seconde (flèches gauche / droi
 export const SENSIBILITE_SOURIS = 0.0022 // radians par pixel de souris
 export const SENSIBILITE_DOIGT = 0.005 // radians par pixel glissé au doigt
 export const INCLINAISON_MAX = 0.7 // on ne peut pas regarder plus haut / plus bas
-export const DEPART = { x: 0, z: 6, cap: Math.PI, inclinaison: 0 } // à l'entrée, face au fond
+export const DEPART = { ...DEPART_PLAN, inclinaison: 0 } // à l'entrée, face au nord
 
 // Saut : impulsion verticale puis gravité (environ 80 cm de haut).
 export const IMPULSION_SAUT = 4.5 // m/s

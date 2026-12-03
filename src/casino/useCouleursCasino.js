@@ -1,6 +1,23 @@
 import { useMemo } from 'react'
 
-const NOMS = ['fond', 'tapis', 'bois', 'or', 'rouge', 'creme', 'metal', 'neon']
+const NOMS = [
+  'fond',
+  'tapis',
+  'bois',
+  'or',
+  'rouge',
+  'creme',
+  'metal',
+  'neon',
+  'sol',
+  'sol-accueil',
+  'sol-blackjack',
+  'sol-roulette',
+  'sol-bar',
+  'sol-vip',
+  'tapis-rouge',
+  'violet',
+]
 
 /**
  * Couleurs de la 3D lues dans les variables --casino-* de theme.css (AGENTS.md §5) :

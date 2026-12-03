@@ -1,67 +1,114 @@
-// Les salles du casino : sols, murs (avec portes), frises dorées, lumières.
+// Le bâtiment : sols des zones, tapis rouge, murs, plafond, panneaux et lumières.
 // Tout est construit depuis plan.js. Formes simples = rendu léger.
 import Etiquette from './Etiquette'
-import { EPAISSEUR_MUR, HAUTEUR_MURS, MURS, PORTE, PORTES, SALLES } from './plan'
+import {
+  ENCEINTE,
+  HAUTEUR_MURS,
+  LARGEUR_BORDURE,
+  LARGEUR_TAPIS,
+  MURS,
+  PANNEAUX,
+  TAPIS_ROUGE,
+  ZONES,
+} from './plan'
 import { useCouleursCasino } from './useCouleursCasino'
 
-// Couleur du sol de chaque salle (variables --casino-* uniquement).
-const SOLS = { hall: 'tapis', blackjack: 'bois', roulette: 'rouge' }
+const dimensions = ({ x1, x2, z1, z2 }) => ({
+  cx: (x1 + x2) / 2,
+  cz: (z1 + z2) / 2,
+  lx: x2 - x1,
+  lz: z2 - z1,
+})
 
-function centre({ x1, x2, z1, z2 }) {
-  return [(x1 + x2) / 2, (z1 + z2) / 2]
+// Le tapis rouge : des bandes entre les points du parcours, et des disques aux virages.
+// (Les allers-retours du parcours ne sont dessinés qu'une fois.)
+const SEGMENTS = TAPIS_ROUGE.slice(1)
+  .map((b, i) => [TAPIS_ROUGE[i], b])
+  .filter(
+    ([a, b], i, tous) =>
+      !tous.slice(0, i).some(([c, d]) => c.x === b.x && c.z === b.z && d.x === a.x && d.z === a.z),
+  )
+
+function Tapis({ largeur, hauteur, couleur }) {
+  return (
+    <group position-y={hauteur}>
+      {SEGMENTS.map(([a, b], i) => {
+        const longueur = Math.hypot(b.x - a.x, b.z - a.z)
+        return (
+          <mesh
+            key={i}
+            position={[(a.x + b.x) / 2, 0, (a.z + b.z) / 2]}
+            rotation-y={Math.atan2(b.x - a.x, b.z - a.z)}
+          >
+            <boxGeometry args={[largeur, 0.01, longueur]} />
+            <meshStandardMaterial color={couleur} roughness={0.9} />
+          </mesh>
+        )
+      })}
+      {TAPIS_ROUGE.map((p, i) => (
+        <mesh key={i} position={[p.x, 0, p.z]}>
+          <cylinderGeometry args={[largeur / 2, largeur / 2, 0.01, 24]} />
+          <meshStandardMaterial color={couleur} roughness={0.9} />
+        </mesh>
+      ))}
+    </group>
+  )
 }
 
 export default function Salle() {
   const c = useCouleursCasino()
+  const enceinte = dimensions(ENCEINTE)
 
   return (
     <group>
       {/* Lumière d'ambiance chaude et lumière principale */}
       <hemisphereLight args={[c.creme, c.fond, 0.9]} />
-      <directionalLight position={[6, 12, 8]} intensity={1.2} color={c.creme} />
+      <directionalLight position={[6, 14, 10]} intensity={1.1} color={c.creme} />
 
-      {SALLES.map((salle) => {
-        const [cx, cz] = centre(salle)
-        const largeur = salle.x2 - salle.x1
-        const profondeur = salle.z2 - salle.z1
+      {/* Sol général, plafond */}
+      <mesh rotation-x={-Math.PI / 2} position={[enceinte.cx, 0, enceinte.cz]}>
+        <planeGeometry args={[enceinte.lx, enceinte.lz]} />
+        <meshStandardMaterial color={c.sol} roughness={0.95} />
+      </mesh>
+      <mesh rotation-x={Math.PI / 2} position={[enceinte.cx, HAUTEUR_MURS, enceinte.cz]}>
+        <planeGeometry args={[enceinte.lx, enceinte.lz]} />
+        <meshStandardMaterial color={c.fond} roughness={1} />
+      </mesh>
+
+      {/* Sol de chaque zone, et son lustre (lumière dorée) */}
+      {ZONES.map((zone, i) => {
+        const { cx, cz, lx, lz } = dimensions(zone)
         return (
-          <group key={salle.id}>
-            {/* Sol */}
-            <mesh rotation-x={-Math.PI / 2} position={[cx, 0, cz]}>
-              <planeGeometry args={[largeur, profondeur]} />
-              <meshStandardMaterial color={c[SOLS[salle.id]]} roughness={0.95} />
+          <group key={zone.id}>
+            <mesh rotation-x={-Math.PI / 2} position={[cx, 0.002 * (i + 1), cz]}>
+              <planeGeometry args={[lx, lz]} />
+              <meshStandardMaterial color={c[`sol-${zone.id}`]} roughness={0.95} />
             </mesh>
-            {/* Plafond sombre, pour fermer la salle */}
-            <mesh rotation-x={Math.PI / 2} position={[cx, HAUTEUR_MURS, cz]}>
-              <planeGeometry args={[largeur, profondeur]} />
-              <meshStandardMaterial color={c.fond} roughness={1} />
-            </mesh>
-            {/* Lustres : deux points lumineux dorés par salle */}
-            {(salle.id === 'hall' ? [-5, 5] : [-3.5, 3.5]).map((dx) => (
-              <group key={dx} position={[cx + dx, 4.8, cz]}>
-                <pointLight intensity={salle.id === 'hall' ? 18 : 24} distance={18} color={c.or} />
-                <mesh>
-                  <sphereGeometry args={[0.35, 24, 24]} />
-                  <meshStandardMaterial color={c.or} emissive={c.or} emissiveIntensity={0.8} />
-                </mesh>
-              </group>
-            ))}
+            <group position={[cx, HAUTEUR_MURS - 0.6, cz]}>
+              <pointLight intensity={26} distance={20} color={c.or} />
+              <mesh>
+                <sphereGeometry args={[0.35, 24, 24]} />
+                <meshStandardMaterial color={c.or} emissive={c.or} emissiveIntensity={0.8} />
+              </mesh>
+            </group>
           </group>
         )
       })}
 
-      {/* Murs, et frise dorée tout en haut */}
+      {/* Tapis rouge bordé d'or : il guide la visite */}
+      <Tapis largeur={LARGEUR_BORDURE} hauteur={0.014} couleur={c.or} />
+      <Tapis largeur={LARGEUR_TAPIS} hauteur={0.02} couleur={c['tapis-rouge']} />
+
+      {/* Murs, avec une frise dorée en haut */}
       {MURS.map((m, i) => {
-        const [cx, cz] = centre(m)
-        const lx = m.x2 - m.x1
-        const lz = m.z2 - m.z1
+        const { cx, cz, lx, lz } = dimensions(m)
         return (
           <group key={i} position={[cx, 0, cz]}>
             <mesh position-y={HAUTEUR_MURS / 2}>
               <boxGeometry args={[lx, HAUTEUR_MURS, lz]} />
               <meshStandardMaterial color={c.bois} roughness={0.8} />
             </mesh>
-            <mesh position-y={HAUTEUR_MURS - 0.8}>
+            <mesh position-y={HAUTEUR_MURS - 0.6}>
               <boxGeometry args={[lx + 0.04, 0.15, lz + 0.04]} />
               <meshStandardMaterial color={c.or} metalness={0.8} roughness={0.3} />
             </mesh>
@@ -69,26 +116,10 @@ export default function Salle() {
         )
       })}
 
-      {/* Portes : linteau au-dessus du passage, cadre doré et enseigne */}
-      {PORTES.map(({ x, nom }) => {
-        const largeur = PORTE.z2 - PORTE.z1
-        const z = (PORTE.z1 + PORTE.z2) / 2
-        const hautLinteau = HAUTEUR_MURS - PORTE.hauteur
-        return (
-          <group key={x} position={[x, 0, z]}>
-            <mesh position-y={PORTE.hauteur + hautLinteau / 2}>
-              <boxGeometry args={[EPAISSEUR_MUR, hautLinteau, largeur]} />
-              <meshStandardMaterial color={c.bois} roughness={0.8} />
-            </mesh>
-            <mesh position-y={PORTE.hauteur + 0.08}>
-              <boxGeometry args={[EPAISSEUR_MUR + 0.1, 0.16, largeur + 0.2]} />
-              <meshStandardMaterial color={c.or} metalness={0.8} roughness={0.3} />
-            </mesh>
-            {/* Enseigne, côté hall */}
-            <Etiquette texte={nom} position={[x < 0 ? 0.3 : -0.3, PORTE.hauteur + 0.6, 0]} />
-          </group>
-        )
-      })}
+      {/* Panneaux d'orientation */}
+      {PANNEAUX.map(({ texte, x, z }) => (
+        <Etiquette key={texte} texte={texte} position={[x, 2.8, z]} />
+      ))}
     </group>
   )
 }

@@ -1,8 +1,8 @@
 // Machines actives du casino. Une ligne par machine (recette « Ajouter une machine », AGENTS.md §11).
-// Emplacements (voir le plan dans ../plan.js) : jackpot dans l'îlot face à l'entrée, roue au fond
-// du hall, cartes dans la salle du Blackjack, roulette dans la salle de la Roulette.
-// Pour une nouvelle machine à sous jouable : retirer une machine de décor de MACHINES_DECOR
-// (plan.js) et mettre la machine jouable à sa place.
+// Emplacements : PLACES dans ../plan.js (plan « Le Grand Palais »). Jackpot dans la rangée de
+// machines à sous ouest, Roue dans le salon VIP, cartes à la table de Blackjack, roulette à la table
+// de Roulette. Nouvelle machine à sous jouable : retirer un emplacement de MACHINES_DECOR (plan.js)
+// et l'ajouter à PLACES.
 import cartes from './cartes'
 import jackpot from './jackpot'
 import roue from './roue'

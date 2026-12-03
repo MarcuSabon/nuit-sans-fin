@@ -314,6 +314,41 @@ select {
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6);
 }
 
+/* Mini-carte et nom du lieu, en haut à droite de la salle */
+.mini-carte {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  border: 1px solid var(--casino-or);
+  background: var(--color-bg);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+
+.mini-carte canvas {
+  display: block;
+  border-radius: calc(var(--radius) / 2);
+}
+
+.mini-carte-zone {
+  margin: var(--space-1) 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--color-text);
+}
+
+.mini-carte-titre {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
 /* Menu des touches : à l'arrivée et sur Échap */
 .casino-menu {
   position: absolute;
@@ -537,4 +572,17 @@ select {
   background: var(--casino-tapis);
   border: 4px solid var(--casino-or);
   border-radius: 50%;
+}
+
+/* Petit écran : mini-carte réduite */
+@media (max-width: 40rem) {
+  .mini-carte canvas {
+    width: 96px;
+    height: auto;
+  }
+
+  .mini-carte-zone {
+    max-width: 96px;
+    font-size: 0.7rem;
+  }
 }
