@@ -55,7 +55,6 @@ const fr = {
   // Liste des machines (menu Échap, lien d'évitement, secours si la 3D est en panne)
   'liste.titre': 'Machines du musée',
   'liste.dejaJouee': 'Déjà jouée',
-  'liste.aller': 'Aller à la liste des machines',
   'touche.souris': 'Souris',
   'touche.maj': 'Maj',
   'touche.espace': 'Espace',
@@ -145,7 +144,6 @@ const en = {
 
   'liste.titre': 'Museum machines',
   'liste.dejaJouee': 'Already played',
-  'liste.aller': 'Go to the machine list',
   'touche.souris': 'Mouse',
   'touche.maj': 'Shift',
   'touche.espace': 'Space',

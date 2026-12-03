@@ -1,14 +1,14 @@
 // Page principale : le musée est un casino en 3D, visité à la première personne.
 // Le menu (à l'arrivée et sur Échap) fait « entrer » : la souris tourne alors le regard
 // (verrouillage du pointeur), ZQSD déplace, un clic ou F sur la machine visée ouvre son jeu.
-// La 3D est l'interface du jeu (règle 2 d'AGENTS.md). La liste des machines n'est pas une vue
-// 2D : c'est un raccourci du menu Échap (clavier, lecteur d'écran) et un écran de secours quand
-// la 3D est en panne (pas de WebGL, fichier 3D qui ne se charge pas), avec « Réessayer ».
+// La 3D est l'interface du jeu (règle 2 d'AGENTS.md). La liste des machines n'est qu'un écran
+// de secours quand la 3D est en panne (pas de WebGL, fichier 3D qui ne se charge pas), avec
+// « Réessayer ». Pour aller à une machine sans viser : Claire, l'hôtesse (« Suis-moi »).
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
-import { useLocation, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import BarreCasino from '../components/BarreCasino'
 import ErreurBoundary from '../components/ErreurBoundary'
-import ListeMachines, { ID_LISTE_MACHINES } from '../components/ListeMachines'
+import ListeMachines from '../components/ListeMachines'
 import MenuPause from '../components/MenuPause'
 import MiniCarte from '../components/MiniCarte'
 import PanneauMachine from '../components/PanneauMachine'
@@ -38,10 +38,6 @@ export default function Casino() {
   const [menuOuvert, setMenuOuvert] = useState(true) // menu des touches (à l'arrivée, sur Échap)
   const [dejaEntre, setDejaEntre] = useState(false)
   const entrer = useRef(null) // fonction fournie par la scène pour reverrouiller la souris
-  const [focusListe, setFocusListe] = useState(0) // augmente à chaque lien d'évitement suivi
-  const [versListe, setVersListe] = useState(false) // menu ouvert par le lien d'évitement
-  const boutonJouer = useRef(null)
-  const focusDevantMachine = useRef(false) // après un choix dans la liste du menu
   const { marquerJouee } = useMachinesJouees()
   const suivi = useRef(null) // fonction de la mini-carte, appelée quand le visiteur bouge
   const [zone, setZone] = useState('') // lieu actuel (nom de la zone du plan)
@@ -54,8 +50,6 @@ export default function Casino() {
   const machineRegardee = MACHINES.find((m) => m.id === regardee) ?? null
   const sans3D = !webgl || erreur3D
 
-  // Le menu se referme : la prochaine ouverture (Échap) remet le focus sur « Reprendre ».
-  if (!menuOuvert && versListe) setVersListe(false)
   const personnageVise = PERSONNAGES.find((p) => p.id === pnjVise) ?? null
   const dialogueOuvert = ouvert || Boolean(pnjOuvert) // un jeu ou une conversation
 
@@ -69,48 +63,6 @@ export default function Casino() {
   useEffect(() => {
     if (ouvert && focus) marquerJouee(focus)
   }, [ouvert, focus, marquerJouee])
-
-  // Choix dans la liste du menu : la scène place le visiteur face à la machine (Visiteur.jsx,
-  // instantané : aucune animation), puis le jeu s'ouvre. En le fermant, on est devant elle.
-  function choisirDansLeMenu(id) {
-    setMenuOuvert(false)
-    setDejaEntre(true)
-    focusDevantMachine.current = true
-    choisir(id)
-  }
-
-  // Jeu fermé après un choix dans le menu : le bouton qui l'ouvrait a disparu avec le menu,
-  // le focus va donc sur « Jouer » de la machine qu'on a devant soi.
-  useEffect(() => {
-    if (ouvert || !focusDevantMachine.current) return
-    focusDevantMachine.current = false
-    boutonJouer.current?.focus()
-  }, [ouvert])
-
-  // Lien d'évitement « Aller à la liste des machines » (Layout.jsx) : #machines-du-musee.
-  // Avec la 3D, il ouvre le menu Échap sur la liste ; 3D en panne, la liste de secours est là.
-  // On repère chaque suivi du lien par la clé de navigation (le fragment peut rester le même).
-  const { hash, key } = useLocation()
-  const [navigationTraitee, setNavigationTraitee] = useState(null)
-  const versLaListe = hash === `#${ID_LISTE_MACHINES}`
-  if (versLaListe && key !== navigationTraitee) {
-    setNavigationTraitee(key)
-    setFocusListe((n) => n + 1)
-    if (!sans3D) {
-      setMenuOuvert(true)
-      setVersListe(true)
-    }
-  }
-  // Le fragment est retiré de l'adresse affichée (un rechargement ne rouvre pas la liste).
-  useEffect(() => {
-    if (versLaListe) {
-      window.history.replaceState(
-        window.history.state,
-        '',
-        window.location.pathname + window.location.search,
-      )
-    }
-  }, [versLaListe, key])
 
   // Lien direct vers une machine : /?machine=<id> l'ouvre, puis le paramètre est retiré
   // (ex. /?machine=jackpot).
@@ -234,7 +186,7 @@ export default function Casino() {
                 </button>
               )}
             </div>
-            <ListeMachines onChoisir={choisir} focusDemande={focusListe} />
+            <ListeMachines onChoisir={choisir} />
           </div>
         ) : (
           <ErreurBoundary onErreur={quandErreur3D}>
@@ -270,11 +222,7 @@ export default function Casino() {
               {!dialogueOuvert && !menuOuvert && machineRegardee && (
                 <>
                   <Traduit valeur={traduire(machineRegardee).nom} />
-                  <button
-                    ref={boutonJouer}
-                    className="btn btn-small"
-                    onClick={() => choisir(machineRegardee.id)}
-                  >
+                  <button className="btn btn-small" onClick={() => choisir(machineRegardee.id)}>
                     {t('casino.jouer')} <kbd>{t('casino.toucheClic')}</kbd> <kbd>F</kbd>
                   </button>
                 </>
@@ -294,13 +242,7 @@ export default function Casino() {
               </p>
             )}
             {!dialogueOuvert && menuOuvert && (
-              <MenuPause
-                premiereFois={!dejaEntre}
-                onEntrer={entrerDansLaSalle}
-                onChoisir={choisirDansLeMenu}
-                versListe={versListe}
-                focusListe={focusListe}
-              />
+              <MenuPause premiereFois={!dejaEntre} onEntrer={entrerDansLaSalle} />
             )}
           </>
         )}
