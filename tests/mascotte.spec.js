@@ -41,6 +41,9 @@ test('Mémo aide au clavier dans le menu et le dialogue natif', async ({ page })
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).not.toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Le Jackpot des époques', exact: true }),
+  ).toBeFocused()
   expect(erreurs).toEqual([])
 })
 

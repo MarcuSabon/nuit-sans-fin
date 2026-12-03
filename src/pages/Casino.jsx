@@ -29,6 +29,7 @@ function VisiteCasino() {
   const [dejaEntre, setDejaEntre] = useState(false)
   const entrer = useRef(null)
   const suivi = useRef(null)
+  const dernierChoix = useRef(null)
   const [zone, setZone] = useState('')
   const sans3D = !webgl || erreur3D
   const machine = MACHINES.find((m) => m.id === selection?.machineId) ?? null
@@ -38,6 +39,7 @@ function VisiteCasino() {
 
   const choisir = useCallback((id) => {
     if (!MACHINES.some((m) => m.id === id)) return false
+    dernierChoix.current = id
     setSelection({ machineId: id, ouvertureId: crypto.randomUUID() })
     setMenuOuvert(true)
     return true
@@ -156,6 +158,7 @@ function VisiteCasino() {
             onEntrer={entrerDansLaSalle}
             onChoisir={choisir}
             sans3D={sans3D}
+            retourMachineId={dernierChoix.current}
           />
         )}
       </div>

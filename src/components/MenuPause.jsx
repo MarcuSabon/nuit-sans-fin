@@ -13,11 +13,14 @@ const TOUCHES = [
   { touches: ['Échap'], action: 'Ouvrir ce menu' },
 ]
 
-export default function MenuPause({ premiereFois, onEntrer, onChoisir, sans3D }) {
+export default function MenuPause({ premiereFois, onEntrer, onChoisir, sans3D, retourMachineId }) {
   const bouton = useRef(null)
+  const retour = useRef(null)
 
   // Le focus va sur « Entrer » : Entrée ou Espace relance aussitôt la visite.
-  useEffect(() => bouton.current?.focus(), [])
+  useEffect(() => {
+    ;(retourMachineId ? retour.current : (bouton.current ?? retour.current))?.focus()
+  }, [retourMachineId])
 
   return (
     <div className="casino-menu">
@@ -38,7 +41,11 @@ export default function MenuPause({ premiereFois, onEntrer, onChoisir, sans3D })
         <ul className="menu-machines">
           {MACHINES.map((machine) => (
             <li key={machine.id}>
-              <button className="btn btn-secondary" onClick={() => onChoisir(machine.id)}>
+              <button
+                ref={machine.id === (retourMachineId ?? MACHINES[0].id) ? retour : undefined}
+                className="btn btn-secondary"
+                onClick={() => onChoisir(machine.id)}
+              >
                 {machine.nom}
                 {!['jackpot', 'roue'].includes(machine.id) && (
                   <span className="hint"> — En construction</span>
