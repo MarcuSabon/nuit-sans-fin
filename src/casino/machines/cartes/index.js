@@ -1,4 +1,5 @@
 import { lazy } from 'react'
+import { PLACES } from '../../plan'
 
 export default {
   id: 'cartes',
@@ -7,8 +8,8 @@ export default {
     'Une carte-invention est retournée : la suivante est-elle plus ancienne ou plus récente ?',
   mecanique: 'Jeu de cartes',
   probabilites: 'à afficher avant chaque pari (selon les cartes restantes).',
-  position: [2.4, 0, -4.5],
-  rotation: -0.18,
+  position: [PLACES.cartes.x, 0, PLACES.cartes.z], // voir ../../plan.js
+  rotation: PLACES.cartes.rotation,
   Modele: lazy(() => import('./Modele')),
   Jeu: lazy(() => import('./Jeu')),
 }

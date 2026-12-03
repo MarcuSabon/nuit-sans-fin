@@ -1,6 +1,7 @@
 # Défi mascotte — cahier des charges et plan incrémental
 
-**Statut : plan de réalisation. La mascotte n'est pas encore implémentée.**
+**Statut : cadrage M0.1 à M0.6 réalisé ; attributions M0.7 et M0.8 à confirmer.
+La mascotte n'est pas encore intégrée à l'application.**
 
 Ce document cadre notre contribution au Casino des Inventions. Il complète le
 [README du projet](../../README.md), respecte [AGENTS.md](../../AGENTS.md) et distingue
@@ -8,6 +9,10 @@ les exigences officielles des choix de réalisation proposés ici.
 
 Le [TODO détaillé](../../TODO.md) transforme ce plan en tâches identifiées, à cocher après
 réalisation et vérification. La branche de partage de ce chantier est `dev-mascotte`.
+
+La [fiche de cadrage M0](cadrage.md) fixe le personnage, les textes et les contrats à utiliser
+pour les prochains lots. Son [étude des trois expressions](memo-expressions.svg) est un dessin
+original de référence ; l'asset de production reste à réaliser en M1.
 
 ## 1. Le défi officiel
 

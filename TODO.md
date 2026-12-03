@@ -4,9 +4,9 @@ Défi : [Faire revenir une mascotte d'antan](https://www.nuitdelinfo.com/defis/0
 Cadrage, choix d'interface et plan : [README mascotte](docs/mascotte/README.md).
 Règles de travail : [AGENTS.md](AGENTS.md).
 
-**État initial : documentation disponible, développement de la mascotte à faire.**
-Les cases ci-dessous concernent des travaux futurs ; les cocher uniquement après validation.
-Le concept « Mémo, le jeton des souvenirs » et les durées sont des propositions de l'équipe.
+**État : cadrage M0.1 à M0.6 réalisé ; coordination M0.7 et M0.8 en attente d'attribution.**
+Le développement de la mascotte commence au lot M1. Cocher uniquement après validation.
+Les choix techniques et visuels retenus sont décrits dans la [fiche M0](docs/mascotte/cadrage.md).
 
 ## Comment utiliser cette liste
 
@@ -38,14 +38,20 @@ Budget de base : **5 h 20**, hors attente de revue et marge de correction.
 
 Responsables à affecter : frontend, designer et auteur du Jackpot.
 
-- [ ] **M0.1** Choisir le nom, la silhouette et les trois expressions de Mémo ; conserver un dessin original.
-- [ ] **M0.2** Rédiger les textes d'accueil, de manque de jetons, de bonne réponse et de mauvaise réponse.
-- [ ] **M0.3** Confirmer les trois contextes retenus : arrivée, solde insuffisant et réponse validée.
-- [ ] **M0.4** Définir les données d'un événement : type, identifiant unique, machine, partie et résultat utiles.
-- [ ] **M0.5** Définir comment le Jackpot signale une réponse réellement validée, sans modifier les propriétés contractuelles de `Jeu`.
-- [ ] **M0.6** Définir les actions exposées : ouvrir le Jackpot, atteindre le secours et atteindre les fiches révélées.
+Livrable : [fiche de cadrage M0](docs/mascotte/cadrage.md) et
+[étude originale des expressions](docs/mascotte/memo-expressions.svg).
+
+- [x] **M0.1** Choisir le nom, la silhouette et les trois expressions de Mémo ; conserver un dessin original.
+- [x] **M0.2** Rédiger les textes d'accueil, de manque de jetons, de bonne réponse et de mauvaise réponse.
+- [x] **M0.3** Confirmer les trois contextes retenus : arrivée, solde insuffisant et réponse validée.
+- [x] **M0.4** Définir les données d'un événement : type, identifiant unique, machine, partie et résultat utiles.
+- [x] **M0.5** Définir comment le Jackpot signale une réponse réellement validée, sans modifier les propriétés contractuelles de `Jeu`.
+- [x] **M0.6** Définir les actions exposées : ouvrir le Jackpot, atteindre le secours et atteindre les fiches révélées.
 - [ ] **M0.7** Réserver les zones `src/components/`, `src/pages/`, `src/hooks/`, `src/lib/`, styles et Jackpot avec leurs responsables.
 - [ ] **M0.8** Identifier les personnes qui rétablissent le parcours HTML et remplacent le catalogue provisoire ; suivre ces dépendances séparément.
+
+Les besoins et les zones sont recensés dans la fiche M0 ; aucun accord de réservation ni
+aucun nom de responsable n'est supposé. M0 reste ouvert pour ces deux points de coordination.
 
 **Critère de sortie :** chaque message a une source d'état réelle, chaque bouton une action définie,
 et les responsabilités sont connues. Aucune dépendance à un modèle IA pour commencer.

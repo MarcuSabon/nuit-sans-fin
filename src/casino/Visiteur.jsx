@@ -27,6 +27,7 @@ import {
 } from './deplacement'
 import { usePrefereMoinsDeMouvement } from '../hooks/usePrefereMoinsDeMouvement'
 import { MACHINES } from './machines/registre'
+import { zoneA } from './plan'
 
 function estChampDeSaisie(cible) {
   return cible instanceof HTMLElement && cible.closest('input, textarea, select, [contenteditable]')
@@ -146,7 +147,16 @@ function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
   }, [gl, invalidate, etat, entrerRef])
 }
 
-export default function Visiteur({ focus, bloque, onRegardee, onJouer, onImmersion, entrerRef }) {
+export default function Visiteur({
+  focus,
+  bloque,
+  onRegardee,
+  onJouer,
+  onImmersion,
+  entrerRef,
+  onZone,
+  suiviRef,
+}) {
   const invalidate = useThree((s) => s.invalidate)
   const enfoncees = useTouchesEnfoncees(bloque)
   const etat = useRef({
@@ -159,6 +169,7 @@ export default function Visiteur({ focus, bloque, onRegardee, onJouer, onImmersi
   })
   const mouvementReduit = usePrefereMoinsDeMouvement()
   const regardee = useRef(undefined)
+  const zoneActuelle = useRef(undefined)
   useRegard(etat, {
     bloque,
     onClic: () => regardee.current && onJouer(regardee.current),
@@ -219,6 +230,14 @@ export default function Visiteur({ focus, bloque, onRegardee, onJouer, onImmersi
       regardee.current = id
       onRegardee(id)
     }
+
+    // Lieu actuel (affiché et annoncé par la page) et position pour la mini-carte.
+    const zone = zoneA(e.x, e.z)
+    if (zone !== zoneActuelle.current) {
+      zoneActuelle.current = zone
+      onZone?.(zone)
+    }
+    suiviRef?.current?.(e.x, e.z, e.cap)
 
     const enMouvement = deplacement || rotation || e.hauteur > 0 || e.vitesseVerticale
     if (enMouvement || e.intensitePas || e.yeux !== yeuxVises) invalidate()

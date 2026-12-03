@@ -1,13 +1,27 @@
 // Étiquette 3D toujours tournée vers la caméra, dessinée dans un petit canvas 2D :
 // aucune police à télécharger, aucun élément HTML par-dessus la 3D.
-import { useEffect, useMemo } from 'react'
-import { CanvasTexture, SRGBColorSpace } from 'three'
+import { useFrame } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import { CanvasTexture, SRGBColorSpace, Vector3 } from 'three'
 import { useCouleursCasino } from './useCouleursCasino'
 
 const TAILLE_POLICE = 48
 const MARGE = 26
 
-export default function Etiquette({ texte, position, hauteur = 0.55 }) {
+const point = new Vector3()
+
+/**
+ * Étiquette qui s'efface quand on s'en approche (elle ne cache pas ce qu'on regarde) :
+ * pleinement visible au-delà de `distanceVisible`, invisible en deçà de `distanceCachee`.
+ */
+export default function Etiquette({
+  texte,
+  position,
+  hauteur = 0.3,
+  distanceCachee = 2.6,
+  distanceVisible = 4.2,
+}) {
+  const sprite = useRef(null)
   const c = useCouleursCasino()
 
   const { texture, ratio } = useMemo(() => {
@@ -39,8 +53,18 @@ export default function Etiquette({ texte, position, hauteur = 0.55 }) {
 
   useEffect(() => () => texture.dispose(), [texture])
 
+  // Rien à animer : on recalcule seulement quand la scène est redessinée (le visiteur bouge).
+  useFrame(({ camera }) => {
+    const s = sprite.current
+    const distance = camera.position.distanceTo(s.getWorldPosition(point))
+    const t = (distance - distanceCachee) / (distanceVisible - distanceCachee)
+    const opacite = Math.min(1, Math.max(0, t))
+    s.material.opacity = opacite
+    s.visible = opacite > 0.01
+  })
+
   return (
-    <sprite position={position} scale={[hauteur * ratio, hauteur, 1]}>
+    <sprite ref={sprite} position={position} scale={[hauteur * ratio, hauteur, 1]}>
       <spriteMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
     </sprite>
   )
