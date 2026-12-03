@@ -50,6 +50,8 @@ export default function Casino({
   entrerRef,
   onZone,
   suiviRef,
+  onPersonnage,
+  onParler,
 }) {
   const c = useCouleursCasino()
 
@@ -83,6 +85,8 @@ export default function Casino({
           entrerRef={entrerRef}
           onZone={onZone}
           suiviRef={suiviRef}
+          onPersonnage={onPersonnage}
+          onParler={onParler}
         />
       </Canvas>
     </div>

@@ -7,7 +7,7 @@ const TOUCHES = [
   { touches: ['Maj'], action: 'Courir' },
   { touches: ['Espace'], action: 'Sauter' },
   { touches: ['E'], action: "S'accroupir (maintenir)" },
-  { touches: ['Clic', 'F'], action: 'Jouer à la machine visée' },
+  { touches: ['Clic', 'F'], action: 'Jouer à la machine visée, parler à un personnage' },
   { touches: ['Échap'], action: 'Ouvrir ce menu' },
 ]
 

@@ -131,18 +131,19 @@ export const PLACE_JACKPOT = EMPLACEMENTS_MACHINES[2]
 export const MACHINES_DECOR = EMPLACEMENTS_MACHINES.filter((m) => m !== PLACE_JACKPOT)
 
 // Personnages (décor) : hôtesse, croupiers, barman, garde et directrice.
-// modele : personnage du kit Kenney (voir modeles.js). Tous regardent vers le sud (rotation 0).
+// id : clé de ses répliques (src/data/personnages.js). modele : personnage du kit Kenney
+// (voir modeles.js). Tous regardent vers le sud (rotation 0).
 export const PERSONNAGES = [
   // rehausseur : estrade sous ses pieds, pour qu'elle dépasse du comptoir d'accueil
-  { nom: 'Claire, hôtesse', x: 1100, y: 1345, modele: 'female-b', rehausseur: 0.5 },
-  { nom: 'Marc, croupier', x: 455, y: 1005, modele: 'male-c' },
-  { nom: 'Thomas, croupier', x: 305, y: 805, modele: 'male-e' },
-  { nom: 'Lucas, croupier', x: 625, y: 805, modele: 'male-a' },
-  { nom: 'Sofia, croupière', x: 1675, y: 985, modele: 'female-d' },
-  { nom: 'Hugo, croupier', x: 1580, y: 785, modele: 'male-b' },
-  { nom: 'Julian, barman', x: 1100, y: 805, modele: 'male-f' },
-  { nom: 'Le garde du salon VIP', x: 950, y: 535, modele: 'male-g' },
-  { nom: 'La directrice du casino', x: 1240, y: 170, modele: 'female-e' },
+  { id: 'claire', nom: 'Claire, hôtesse', x: 1100, y: 1345, modele: 'female-b', rehausseur: 0.5 },
+  { id: 'marc', nom: 'Marc, croupier', x: 455, y: 1005, modele: 'male-c' },
+  { id: 'thomas', nom: 'Thomas, croupier', x: 305, y: 805, modele: 'male-e' },
+  { id: 'lucas', nom: 'Lucas, croupier', x: 625, y: 805, modele: 'male-a' },
+  { id: 'sofia', nom: 'Sofia, croupière', x: 1675, y: 985, modele: 'female-d' },
+  { id: 'hugo', nom: 'Hugo, croupier', x: 1580, y: 785, modele: 'male-b' },
+  { id: 'julian', nom: 'Julian, barman', x: 1100, y: 805, modele: 'male-f' },
+  { id: 'garde', nom: 'Le garde du salon VIP', x: 950, y: 535, modele: 'male-g' },
+  { id: 'directrice', nom: 'La directrice du casino', x: 1240, y: 170, modele: 'female-e' },
 ].map(({ x, y, ...p }) => ({ ...p, x: X(x), z: Z(y), rotation: 0 }))
 export const RAYON_PERSONNAGE = 0.5
 
