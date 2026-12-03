@@ -74,6 +74,55 @@
     inset 0 -2px var(--color-text-muted);
 }
 
+/* Renforcée : bordure épaisse (2 coups). Explosive : symbole ✸. Jamais la couleur seule. */
+.casse-site-plaque--renforcee {
+  border: 3px solid var(--casino-bois);
+  background: var(--casino-or);
+}
+
+.casse-site-plaque--explosive {
+  display: grid;
+  place-items: center;
+  background: var(--casino-rouge);
+}
+
+.casse-site-plaque--explosive::after {
+  color: var(--casino-creme);
+  font-weight: 700;
+  content: '✸';
+}
+
+.casse-site-plaque--fissuree {
+  background-image:
+    linear-gradient(115deg, transparent 46%, var(--casino-fond) 47% 50%, transparent 51%),
+    linear-gradient(65deg, transparent 30%, var(--casino-fond) 31% 33%, transparent 34%);
+}
+
+.casse-site-eclat {
+  position: absolute;
+  pointer-events: none;
+  border: 2px dashed var(--casino-creme);
+  animation: casse-site-eclat 300ms ease-out forwards;
+}
+
+@keyframes casse-site-eclat {
+  to {
+    opacity: 0;
+    transform: scale(1.5) rotate(8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .casse-site-eclat {
+    display: none;
+  }
+}
+
+.casse-site-indice small {
+  display: block;
+  color: var(--color-text-muted);
+}
+
 .casse-site-balle {
   border-radius: 50%;
   background: var(--casino-creme);

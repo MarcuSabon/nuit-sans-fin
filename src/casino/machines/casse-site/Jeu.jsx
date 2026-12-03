@@ -1,17 +1,31 @@
+// Casse-site : brisez les plaques du musée pour faire réapparaître un souvenir.
+//  - Le souvenir caché est choisi par l'IA (inventions jamais vues privilégiées).
+//  - Plaques renforcées (2 coups), plaques explosives (fissurent leurs voisines),
+//    balle qui accélère à chaque plaque cassée.
+//  - Mur complet : +GAIN_MUR jetons et le souvenir est enregistré dans la progression.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { CATEGORIES, formaterAnnee, getInvention } from '../../../data/inventions'
 import { usePrefereMoinsDeMouvement } from '../../../hooks/usePrefereMoinsDeMouvement'
+import { useProgression } from '../../../hooks/useProgression'
+import { expliquerSelection, tirerInventions } from '../../../ia'
 import {
   avancerBalle,
   balleAuDepart,
   bornerRaquette,
+  compterCassees,
+  estCassee,
+  estFissuree,
+  GAIN_MUR,
   HAUTEUR,
   LARGEUR,
-  lirePlaquesCassees,
+  lireMur,
   PLAQUES,
   RAQUETTE,
   RAYON,
-  sauvegarderPlaquesCassees,
+  sauvegarderMur,
+  toucher,
   VIES,
+  vitesse,
 } from './mur'
 import './jeu.css'
 
@@ -27,20 +41,33 @@ function cadrer(x, y, largeur, hauteur) {
   }
 }
 
+// Reprend le mur sauvegardé, ou en commence un nouveau avec un souvenir choisi par l'IA.
+function chargerMur(decouvertes) {
+  const sauvegarde = lireMur()
+  if (getInvention(sauvegarde.invention)) return sauvegarde
+  return { invention: tirerInventions(1, decouvertes)[0] ?? null, degats: {} }
+}
+
+const facteurDe = (degats) => vitesse(compterCassees(degats))
+const formaterFacteur = (facteur) =>
+  facteur.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+
 export default function Jeu() {
-  const [cassees, setCassees] = useState(lirePlaquesCassees)
-  const plaquesCassees = useRef(cassees)
+  const { decouvertes, gagnerJetons, enregistrer } = useProgression()
+  const [mur, setMur] = useState(() => chargerMur(decouvertes))
+  const murCourant = useRef(mur)
   const [phase, setPhase] = useState('attente')
   const [vies, setVies] = useState(VIES)
   const mouvementReduit = usePrefereMoinsDeMouvement()
   const [modeChoisi, setModeChoisi] = useState(null)
   const tourParTour = modeChoisi ?? mouvementReduit
   const [cible, setCible] = useState('')
-  const [cookieDisponible, setCookieDisponible] = useState(true)
+  const [eclats, setEclats] = useState([])
+  const numeroEclat = useRef(0)
   const terrain = useRef(null)
   const touches = useRef(new Set())
   const centre = LARGEUR / 2
-  const depart = balleAuDepart(centre)
+  const depart = balleAuDepart(centre, facteurDe(mur.degats))
   const raquette = useRef(centre)
   const balle = useRef(depart)
   const [position, setPosition] = useState({
@@ -48,24 +75,52 @@ export default function Jeu() {
     y: depart.y,
     raquette: centre,
   })
-  const victoire = cassees.size === PLAQUES.length
+
+  const invention = getInvention(mur.invention)
+  const nombreCassees = compterCassees(mur.degats)
+  const victoire = nombreCassees === PLAQUES.length
 
   const actualiserPosition = useCallback(() => {
     const { x, y } = balle.current
     setPosition({ x, y, raquette: raquette.current })
   }, [])
 
-  const casser = useCallback((id) => {
-    const suivantes = new Set([...plaquesCassees.current, ...lirePlaquesCassees(), id])
-    plaquesCassees.current = suivantes
-    setCookieDisponible(sauvegarderPlaquesCassees(suivantes))
-    setCassees(suivantes)
-    return suivantes.size === PLAQUES.length
+  const changerMur = useCallback((suivant) => {
+    murCourant.current = suivant
+    sauvegarderMur(suivant)
+    setMur(suivant)
   }, [])
+
+  // Un coup sur une plaque. Renvoie true si le mur est entièrement cassé.
+  const frapper = useCallback(
+    (id) => {
+      const avant = murCourant.current
+      const degats = toucher(avant.degats, id)
+      if (degats === avant.degats) return false
+      changerMur({ ...avant, degats })
+
+      if (!mouvementReduit) {
+        const nouveaux = PLAQUES.filter(
+          (plaque) => !estCassee(avant.degats, plaque.id) && estCassee(degats, plaque.id),
+        ).map((plaque) => ({ cle: numeroEclat.current++, plaque }))
+        setEclats((courants) => [...courants, ...nouveaux])
+      }
+
+      const gagne = compterCassees(degats) === PLAQUES.length
+      if (gagne) {
+        gagnerJetons(GAIN_MUR)
+        if (avant.invention) enregistrer(avant.invention, 'reussi')
+      }
+      return gagne
+    },
+    [changerMur, mouvementReduit, gagnerJetons, enregistrer],
+  )
 
   const deplacer = useCallback((x, surRaquette) => {
     raquette.current = bornerRaquette(x)
-    if (surRaquette) balle.current = balleAuDepart(raquette.current)
+    if (surRaquette) {
+      balle.current = balleAuDepart(raquette.current, facteurDe(murCourant.current.degats))
+    }
   }, [])
 
   useEffect(() => {
@@ -84,15 +139,16 @@ export default function Jeu() {
           [...touches.current].reduce((somme, code) => somme + DEPLACEMENTS[code], 0),
         )
         deplacer(raquette.current + direction * 360 * PAS, false)
-        const id = avancerBalle(balle.current, PAS, raquette.current, plaquesCassees.current)
-        if (id && casser(id)) {
+        const { degats } = murCourant.current
+        const id = avancerBalle(balle.current, PAS, raquette.current, degats, facteurDe(degats))
+        if (id && frapper(id)) {
           setPhase('attente')
           return
         }
         if (balle.current.y - RAYON > HAUTEUR) {
           setVies(vies - 1)
           setPhase('attente')
-          balle.current = balleAuDepart(raquette.current)
+          deplacer(raquette.current, true)
           actualiserPosition()
           return
         }
@@ -103,7 +159,7 @@ export default function Jeu() {
 
     image = requestAnimationFrame(jouer)
     return () => cancelAnimationFrame(image)
-  }, [phase, victoire, tourParTour, vies, deplacer, casser, actualiserPosition])
+  }, [phase, victoire, tourParTour, vies, deplacer, frapper, actualiserPosition])
 
   function mettreEnPause() {
     touches.current.clear()
@@ -151,27 +207,47 @@ export default function Jeu() {
     actualiserPosition()
   }
 
-  function reinitialiser() {
-    if (!window.confirm('Remettre toutes les plaques et effacer la progression de ce mur ?')) return
-    mettreEnPause()
-    const vide = new Set()
-    plaquesCassees.current = vide
-    setCassees(vide)
-    setCookieDisponible(sauvegarderPlaquesCassees(vide))
+  function recommencer(idInvention) {
+    touches.current.clear()
+    changerMur({ invention: idInvention, degats: {} })
     setVies(VIES)
     setPhase('attente')
     setCible('')
-    deplacer(LARGEUR / 2, true)
+    setEclats([])
+    deplacer(centre, true)
     actualiserPosition()
   }
 
-  const restantes = PLAQUES.filter(({ id }) => !cassees.has(id))
+  function reinitialiser() {
+    if (!window.confirm('Remettre toutes les plaques et effacer la progression de ce mur ?')) return
+    recommencer(mur.invention)
+  }
+
+  // Nouveau mur : l'IA choisit un autre souvenir que celui qui vient d'être révélé.
+  function nouveauMur() {
+    const suivante = tirerInventions(2, decouvertes).find((id) => id !== mur.invention)
+    recommencer(suivante ?? mur.invention)
+  }
+
+  const restantes = PLAQUES.filter(({ id }) => !estCassee(mur.degats, id))
   const cibleActuelle = restantes.some(({ id }) => id === cible) ? cible : (restantes[0]?.id ?? '')
-  const libellePlaques = cassees.size === 1 ? 'plaque cassée' : 'plaques cassées'
+  const libellePlaques = nombreCassees === 1 ? 'plaque cassée' : 'plaques cassées'
+  const facteur = facteurDe(mur.degats)
+  const categorie = invention ? CATEGORIES[invention.categorie] : null
   const commande = {
     jeu: 'Pause',
     pause: 'Reprendre',
     attente: vies ? 'Lancer la balle' : 'Rejouer',
+  }
+
+  function classePlaque(plaque) {
+    const classes = ['casse-site-plaque', `casse-site-plaque--${plaque.type}`]
+    if (estFissuree(mur.degats, plaque.id)) classes.push('casse-site-plaque--fissuree')
+    return classes.join(' ')
+  }
+
+  function libelleOption(plaque) {
+    return estFissuree(mur.degats, plaque.id) ? `${plaque.libelle}, fissurée` : plaque.libelle
   }
 
   return (
@@ -187,12 +263,21 @@ export default function Jeu() {
       <p id="casse-site-commandes">
         {tourParTour
           ? 'Choisissez une plaque, puis brisez-la pour révéler un fragment du souvenir.'
-          : 'Déplacez la raquette avec les flèches, les touches Q et D, la souris ou le doigt. Espace lance la balle. Échap met en pause.'}
+          : 'Déplacez la raquette avec les flèches, les touches Q et D, la souris ou le doigt. Espace lance la balle. Échap met en pause.'}{' '}
+        Les plaques renforcées (bordure épaisse) demandent deux coups ; les explosives (✸)
+        fissurent leurs voisines.
       </p>
+      {categorie && !victoire && (
+        <p className="casse-site-indice">
+          Derrière ce mur : un souvenir de la catégorie « {categorie.nom} ».{' '}
+          <small>{expliquerSelection()}</small>
+        </p>
+      )}
       <p role="status" className="casse-site-etat">
-        {cassees.size} {libellePlaques} sur {PLAQUES.length} · Score {cassees.size * 100}
+        {nombreCassees} {libellePlaques} sur {PLAQUES.length} · Score {nombreCassees * 100}
         {!tourParTour && ` · ${vies} ${vies === 1 ? 'vie' : 'vies'}`}
-        {victoire && ' · Souvenir révélé !'}
+        {!tourParTour && !victoire && ` · Vitesse ×${formaterFacteur(facteur)}`}
+        {victoire && ` · Souvenir révélé ! +${GAIN_MUR} jetons`}
         {!victoire &&
           !tourParTour &&
           !vies &&
@@ -221,10 +306,21 @@ export default function Jeu() {
         <div className="casse-site-souvenir" aria-hidden="true" />
         {restantes.map((plaque) => (
           <div
-            className="casse-site-plaque"
+            className={classePlaque(plaque)}
             key={plaque.id}
             style={cadrer(plaque.x, plaque.y, plaque.largeur, plaque.hauteur)}
             aria-hidden="true"
+          />
+        ))}
+        {eclats.map(({ cle, plaque }) => (
+          <div
+            className="casse-site-eclat"
+            key={cle}
+            style={cadrer(plaque.x, plaque.y, plaque.largeur, plaque.hauteur)}
+            aria-hidden="true"
+            onAnimationEnd={() =>
+              setEclats((courants) => courants.filter((eclat) => eclat.cle !== cle))
+            }
           />
         ))}
         {!tourParTour && !victoire && (
@@ -247,20 +343,36 @@ export default function Jeu() {
           </>
         )}
       </div>
-      {victoire && (
+      {victoire && invention && (
         <div className="casse-site-fiche">
-          <p>Souvenir du futur · Fiction</p>
-          <h3>Le béton qui respire</h3>
           <p>
-            Marseille, 2038. Un collectif fait pousser des micro-algues dans les façades pour
-            rafraîchir les rues.
+            {invention.fiction
+              ? 'Souvenir du futur · Fiction'
+              : `Réussite réelle · ${categorie?.nom ?? ''}`}
           </p>
+          <h3>{invention.nom}</h3>
+          <p>
+            {invention.lieu}, {formaterAnnee(invention.annee, invention.environ)}.{' '}
+            {invention.resume}
+          </p>
+          {invention.source && (
+            <p>
+              <a href={invention.source} target="_blank" rel="noreferrer">
+                Source (nouvel onglet)
+              </a>
+            </p>
+          )}
         </div>
       )}
       <div className="casse-site-actions">
         {!victoire && !tourParTour && (
           <button type="button" className="btn" onClick={commander}>
             {commande[phase]}
+          </button>
+        )}
+        {victoire && (
+          <button type="button" className="btn" onClick={nouveauMur}>
+            Nouveau mur
           </button>
         )}
         {!victoire && (
@@ -280,7 +392,7 @@ export default function Jeu() {
           type="button"
           className="btn btn-secondary"
           onClick={reinitialiser}
-          disabled={!cassees.size}
+          disabled={!Object.keys(mur.degats).length}
         >
           Réinitialiser le mur
         </button>
@@ -293,22 +405,18 @@ export default function Jeu() {
             value={cibleActuelle}
             onChange={(event) => setCible(event.target.value)}
           >
-            {restantes.map(({ id, libelle }) => (
-              <option key={id} value={id}>
-                {libelle}
+            {restantes.map((plaque) => (
+              <option key={plaque.id} value={plaque.id}>
+                {libelleOption(plaque)}
               </option>
             ))}
           </select>
-          <button type="button" className="btn" onClick={() => casser(cibleActuelle)}>
+          <button type="button" className="btn" onClick={() => frapper(cibleActuelle)}>
             Briser la plaque
           </button>
         </div>
       )}
-      <p role="status">
-        {cookieDisponible
-          ? 'Les plaques cassées sont conservées dans ce navigateur.'
-          : 'La progression ne peut pas être sauvegardée. Vérifiez que le navigateur accepte les cookies.'}
-      </p>
+      <p>Les plaques cassées sont conservées dans ce navigateur.</p>
     </div>
   )
 }
