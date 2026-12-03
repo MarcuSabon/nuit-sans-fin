@@ -1,6 +1,10 @@
 // Panneau de jeu accessible : <dialog> natif (focus piégé, Échap pour fermer, fond inerte).
 import { Suspense, useEffect, useRef } from 'react'
+import { useContenus } from '../i18n/contenus'
+import ErreurBoundary from './ErreurBoundary'
 import Mascotte from './mascotte/Mascotte.jsx'
+import Traduit from '../i18n/Traduit'
+import { useTraduction } from '../i18n/useTraduction'
 
 // onRetour : appelé au clic sur « Retour » (geste du visiteur), pour reprendre la visite
 // aussitôt (le navigateur n'autorise à reverrouiller la souris que pendant un clic).
@@ -8,7 +12,9 @@ export default function PanneauMachine({ machine, ouvert, onFermer, onRetour }) 
   const dialogue = useRef(null)
   const focusAvant = useRef(null)
   const titre = useRef(null)
-  const retourDemande = useRef(false)
+  const fermetureTraitee = useRef(false)
+  const { t } = useTraduction()
+  const { machine: traduire } = useContenus()
 
   useEffect(() => {
     const d = dialogue.current
@@ -23,19 +29,23 @@ export default function PanneauMachine({ machine, ouvert, onFermer, onRetour }) 
   }, [ouvert, machine])
 
   function quandFerme() {
-    const reprendre = retourDemande.current
-    retourDemande.current = false
-    onFermer(reprendre)
+    if (fermetureTraitee.current) {
+      fermetureTraitee.current = false
+      return
+    }
+    onFermer(false)
     // Rend le focus à l'élément qui a ouvert le panneau (bouton de la liste…).
-    if (!reprendre && focusAvant.current?.isConnected) focusAvant.current.focus()
+    if (focusAvant.current?.isConnected) focusAvant.current.focus()
   }
 
   const Jeu = machine?.Jeu
+  const tm = machine ? traduire(machine) : null
 
   // Ferme le panneau puis relance la visite (le canvas n'est plus inerte une fois fermé).
   function retour() {
-    retourDemande.current = true
+    fermetureTraitee.current = true
     dialogue.current?.close()
+    onFermer(true)
     onRetour?.()
   }
 
@@ -50,26 +60,42 @@ export default function PanneauMachine({ machine, ouvert, onFermer, onRetour }) 
         <>
           <header className="panneau-entete">
             <div>
-              <p className="panneau-mecanique">{machine.mecanique}</p>
-              <h2 ref={titre} id="panneau-titre" tabIndex={-1}>
-                {machine.nom}
-              </h2>
+              <Traduit as="p" valeur={tm.mecanique} className="panneau-mecanique" />
+              <Traduit as="h2" ref={titre} tabIndex={-1} valeur={tm.nom} id="panneau-titre" />
             </div>
             <button className="btn btn-secondary btn-small" onClick={retour}>
-              <span aria-hidden="true">←</span> Retour au musée
+              <span aria-hidden="true">←</span> {t('panneau.retour')}
             </button>
           </header>
-          <p>{machine.accroche}</p>
+          <Traduit as="p" valeur={tm.accroche} />
           <p className="panneau-probas">
-            <strong>Probabilités :</strong> {machine.probabilites}
+            <strong>{t('panneau.probabilites')}</strong> <Traduit valeur={tm.probabilites} />
           </p>
-          <Suspense fallback={<p>Chargement du jeu…</p>}>
-            {/* key : un jeu neuf à chaque machine */}
-            <Jeu key={machine.id} fermer={retour} />
-            <Mascotte />
-          </Suspense>
+          {/* key : un jeu neuf à chaque machine. Si son code ne se charge pas (hors ligne,
+              jamais ouvert), un message clair remplace le jeu : le reste du casino continue. */}
+          <ErreurBoundary key={machine.id} repli={<RepliJeu />}>
+            <Suspense fallback={<p>{t('panneau.chargement')}</p>}>
+              <Jeu fermer={retour} />
+              <Mascotte />
+            </Suspense>
+          </ErreurBoundary>
         </>
       )}
     </dialog>
+  )
+}
+
+function RepliJeu() {
+  const { t } = useTraduction()
+  return (
+    <div className="repli-erreur" role="alert">
+      <p>
+        <strong>{t('panneau.erreur')}</strong>
+      </p>
+      <p className="hint">{t('panneau.erreurAide')}</p>
+      <button className="btn btn-secondary btn-small" onClick={() => window.location.reload()}>
+        {t('erreur.recharger')}
+      </button>
+    </div>
   )
 }

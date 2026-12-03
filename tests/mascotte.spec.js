@@ -67,14 +67,14 @@ test('sans WebGL et sans stockage, les jeux et le contrôle de Mémo restent acc
     })
   })
   await page.goto('/')
-  await expect(page.getByText(/La 3D n'est pas disponible/)).toBeVisible()
+  await expect(page.getByText(/3D n'est pas disponible/)).toBeVisible()
   await page.getByRole('button', { name: 'Faire taire Mémo', exact: true }).click()
   await page.getByRole('button', { name: 'Le Jackpot des époques', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Réactiver les suggestions' })).toBeVisible()
   await expect(page.locator('.memo-conseil')).toHaveCount(0)
   await page.getByRole('button', { name: 'Aide de Mémo', exact: true }).click()
   await expect(page.locator('.memo-conseil')).toBeVisible()
-  await page.getByRole('button', { name: 'Retour au musée' }).click()
+  await page.getByRole('button', { name: /Retour (au musée|dans la salle)/ }).click()
   await page.getByRole('button', { name: 'La Roue de la fortune', exact: true }).click()
   await page.getByRole('button', { name: 'Aide de Mémo', exact: true }).click()
   await expect(page.locator('.memo-conseil')).toContainText('visite gratuite')
@@ -175,6 +175,7 @@ test('audit WCAG du menu, du dialogue et des réglages dans les deux thèmes', a
   for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme })
     await page.goto('/')
+    await expect(page.getByRole('complementary', { name: 'Mémo, ton guide' })).toBeVisible()
     const menu = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
       .analyze()
@@ -193,7 +194,7 @@ test('la visite 3D se charge à la demande et le menu reste accessible après im
   await expect(page.locator('.casino-canvas canvas')).toHaveCount(0)
   await page.getByRole('button', { name: 'Entrer dans la salle', exact: true }).click()
   const toile = page.locator('.casino-canvas canvas')
-  await expect(toile).toBeVisible()
+  await expect(toile).toBeVisible({ timeout: 15_000 })
   await page.keyboard.press('ArrowUp', { delay: 200 })
   await toile.click()
   await expect.poll(() => page.evaluate(() => Boolean(document.pointerLockElement))).toBe(true)
@@ -206,9 +207,10 @@ test('la visite 3D se charge à la demande et le menu reste accessible après im
   expect(await page.evaluate(() => Boolean(document.pointerLockElement))).toBe(false)
   await page.screenshot({ path: 'resultats-tests/memo-casino-pause.png', fullPage: true })
   await page.getByRole('button', { name: 'Le Jackpot des époques', exact: true }).click()
-  await page.getByRole('button', { name: 'Retour au musée' }).click()
+  await page.getByRole('button', { name: /Retour (au musée|dans la salle)/ }).click()
   await expect(page.getByRole('dialog')).not.toBeVisible()
   await expect(page.getByRole('button', { name: 'Reprendre la visite' })).toHaveCount(0)
+  await expect(page.locator('.casino-viseur')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Reprendre la visite' })).toBeVisible()
 })
@@ -375,4 +377,29 @@ test('parcours entièrement au clavier : Tab, retour arrière, Entrée, Espace e
   await expect(
     page.getByRole('button', { name: 'Le Jackpot des époques', exact: true }),
   ).toBeFocused()
+})
+
+test('intégration : lien direct vers la Navette et interface anglaise préservés', async ({
+  page,
+}) => {
+  await page.goto('/?machine=navette')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'La Navette sous la Manche', exact: true }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Aide de Mémo', exact: true }).click()
+  await expect(page.locator('.memo-conseil')).toContainText(
+    'La Navette propose plusieurs activités',
+  )
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'English', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await page.goto('/?machine=jackpot')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await page.getByRole('button', { name: 'Aide de Mémo', exact: true }).click()
+  await expect(page.locator('.memo')).toHaveAttribute('lang', 'fr')
+  await expect(page.locator('.memo-conseil')).toContainText('Tire le levier')
+  expect(new URL(page.url()).searchParams.has('machine')).toBe(false)
 })

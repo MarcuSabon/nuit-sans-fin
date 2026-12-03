@@ -33,6 +33,7 @@ export default function Mascotte() {
   }
   return (
     <aside
+      lang="fr"
       className="memo"
       data-mascotte=""
       data-reduite={preferences.reduite}

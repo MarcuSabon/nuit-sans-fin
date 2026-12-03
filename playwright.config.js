@@ -10,6 +10,7 @@ export default defineConfig({
   outputDir: 'resultats-tests',
   reporter: 'list',
   use: {
+    locale: 'fr-FR',
     baseURL: distante || 'http://127.0.0.1:5173',
     channel: process.platform === 'win32' ? 'msedge' : undefined,
     viewport: { width: 1280, height: 900 },

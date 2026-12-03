@@ -7,6 +7,24 @@
   background: var(--color-surface);
   overflow-wrap: anywhere;
 }
+.casino-menu {
+  position: relative;
+  inset: auto;
+}
+.panneau-entete {
+  flex-wrap: wrap;
+}
+.btn {
+  min-height: 2.75rem;
+}
+.site-header a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+}
+:focus-visible {
+  outline-color: var(--color-primary);
+}
 .memo-entete {
   display: flex;
   flex-wrap: wrap;

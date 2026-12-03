@@ -1,81 +1,79 @@
-// Menu affiché à l'arrivée et à chaque Échap : rappelle les touches et relance la visite.
+// Menu affiché à l'arrivée et à chaque Échap : rappelle les touches, relance la visite et
+// donne la liste des machines (on peut tout faire au clavier, sans viser dans la 3D).
 import { useEffect, useRef } from 'react'
+import { useTraduction } from '../i18n/useTraduction'
 import Mascotte from './mascotte/Mascotte.jsx'
-import { MACHINES } from '../casino/machines/registre.js'
+import ListeMachines from './ListeMachines'
 
+// Clés du dictionnaire (src/i18n/dictionnaire.js). Les lettres restent telles quelles :
+// ZQSD est la position des touches sur un clavier AZERTY (WASD en QWERTY).
 const TOUCHES = [
-  { touches: ['Z', 'Q', 'S', 'D'], action: 'Se déplacer (ou flèches ↑ ↓)' },
-  { touches: ['Souris'], action: 'Regarder autour de soi (ou flèches ← →)' },
-  { touches: ['Maj'], action: 'Courir' },
-  { touches: ['Espace'], action: 'Sauter' },
-  { touches: ['E'], action: "S'accroupir (maintenir)" },
-  { touches: ['Clic', 'F'], action: 'Jouer à la machine visée' },
-  { touches: ['Échap'], action: 'Ouvrir ce menu' },
+  { touches: { fr: ['Z', 'Q', 'S', 'D'], en: ['W', 'A', 'S', 'D'] }, action: 'menu.deplacer' },
+  { touches: ['touche.souris'], action: 'menu.regarder' },
+  { touches: ['touche.maj'], action: 'menu.courir' },
+  { touches: ['touche.espace'], action: 'menu.sauter' },
+  { touches: ['E'], action: 'menu.accroupir' },
+  { touches: ['touche.clic', 'F'], action: 'menu.jouer' },
+  { touches: ['touche.echap'], action: 'menu.ouvrir' },
 ]
 
-export default function MenuPause({ premiereFois, onEntrer, onChoisir, sans3D, retourMachineId }) {
+/**
+ * onChoisir(id) : machine choisie dans la liste.
+ * versListe : ouvert par le lien d'évitement ; le focus va alors sur la liste (focusListe
+ * augmente à chaque nouvelle demande) au lieu du bouton « Entrer ».
+ */
+export default function MenuPause({
+  premiereFois,
+  onEntrer,
+  onChoisir,
+  versListe,
+  focusListe,
+  retourMachineId,
+}) {
   const bouton = useRef(null)
-  const retour = useRef(null)
+  const { t, langue } = useTraduction()
+  // Une lettre seule s'affiche telle quelle ; un nom de touche est traduit.
+  const libelle = (cle) => (cle.length === 1 ? cle : t(cle))
 
-  // Le focus va sur « Entrer » : Entrée ou Espace relance aussitôt la visite.
+  // Sur Échap, le focus va sur « Reprendre » : Entrée ou Espace relance aussitôt la visite.
+  // À l'arrivée, on ne le déplace pas : le premier Tab atteint les liens d'évitement.
+  // Décidé une seule fois, à l'ouverture du menu.
+  const focusSurBouton = useRef(!premiereFois && !versListe && !retourMachineId)
   useEffect(() => {
-    ;(retourMachineId ? retour.current : (bouton.current ?? retour.current))?.focus()
-  }, [retourMachineId])
+    if (focusSurBouton.current) bouton.current?.focus()
+  }, [])
 
   return (
-    <div className="casino-menu">
+    <div
+      className="casino-menu"
+      // Un clic à côté du panneau relance aussi la visite.
+      onClick={(e) => e.target === e.currentTarget && onEntrer()}
+    >
       <section className="casino-menu-panneau" aria-labelledby="menu-titre">
-        <h2 id="menu-titre">{premiereFois ? 'Bienvenue au Casino des Inventions' : 'Pause'}</h2>
-        {sans3D && (
-          <p>
-            La 3D n'est pas disponible sur cet appareil. Tu peux découvrir les mêmes jeux depuis ce
-            menu.
-          </p>
-        )}
-        {!sans3D && (
-          <button ref={bouton} className="btn" onClick={onEntrer}>
-            {premiereFois ? 'Entrer dans la salle' : 'Reprendre la visite'}
-          </button>
-        )}
-        <h3>Choisir une machine</h3>
-        <ul className="menu-machines">
-          {MACHINES.map((machine) => (
-            <li key={machine.id}>
-              <button
-                ref={machine.id === (retourMachineId ?? MACHINES[0].id) ? retour : undefined}
-                className="btn btn-secondary"
-                onClick={() => onChoisir(machine.id)}
-              >
-                {machine.nom}
-                {!['jackpot', 'roue'].includes(machine.id) && (
-                  <span className="hint"> — En construction</span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <h2 id="menu-titre">{premiereFois ? t('menu.bienvenue') : t('menu.pause')}</h2>
+        <button ref={bouton} className="btn" onClick={onEntrer}>
+          {premiereFois ? t('menu.entrer') : t('menu.reprendre')}
+        </button>
+        <ListeMachines
+          Titre="h3"
+          onChoisir={onChoisir}
+          focusDemande={versListe ? focusListe : 0}
+          retourMachineId={retourMachineId}
+        />
         <Mascotte />
-        {!sans3D && (
-          <details className="menu-touches">
-            <summary>Les touches et l’aide à la visite</summary>
-            <dl className="casino-menu-touches">
-              {TOUCHES.map(({ touches, action }) => (
-                <div key={action}>
-                  <dt>
-                    {touches.map((t) => (
-                      <kbd key={t}>{t}</kbd>
-                    ))}
-                  </dt>
-                  <dd>{action}</dd>
-                </div>
-              ))}
-            </dl>
-            <p>
-              Après être entré, clique dans la salle pour activer le regard à la souris. Les flèches
-              permettent aussi de regarder. Échap libère la souris et ouvre le menu.
-            </p>
-          </details>
-        )}
+        <h3>{t('menu.touches')}</h3>
+        <dl className="casino-menu-touches">
+          {TOUCHES.map(({ touches, action }) => (
+            <div key={action}>
+              <dt>
+                {(touches[langue] ?? touches.fr ?? touches).map((cle) => (
+                  <kbd key={cle}>{libelle(cle)}</kbd>
+                ))}
+              </dt>
+              <dd>{t(action)}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
     </div>
   )

@@ -31,7 +31,7 @@ img {
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus-color);
+  outline: 3px solid var(--color-secondary);
   outline-offset: 2px;
 }
 
@@ -69,9 +69,6 @@ img {
 }
 
 .site-header a {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
   text-decoration: none;
   color: var(--color-text);
 }
@@ -97,7 +94,6 @@ img {
 }
 
 .btn {
-  min-height: 2.75rem;
   display: inline-block;
   padding: var(--space-2) var(--space-4);
   border: 0;
@@ -353,18 +349,98 @@ select {
   color: var(--color-text-muted);
 }
 
+/* Message du guidage, en haut au centre de la salle */
+.casino-annonce {
+  position: absolute;
+  top: var(--space-3);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(32rem, calc(100% - 14rem));
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--casino-or);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background: var(--color-bg);
+  box-shadow: var(--shadow);
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+
+.casino-annonce:empty {
+  display: none;
+}
+
+.pnj-boutons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Conversation avec un personnage */
+.pnj-replique {
+  font-style: italic;
+}
+
+.pnj-visite {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pnj-visite li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.pnj-mecanique {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.pnj-anecdote {
+  padding: var(--space-3);
+  border: 2px solid var(--casino-or);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.pnj-anecdote h3 {
+  margin: var(--space-1) 0;
+}
+
+.pnj-anecdote-entete,
+.pnj-ia {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.pnj-ia {
+  margin: var(--space-2) 0;
+}
+
 /* Menu des touches : à l'arrivée et sur Échap */
 .casino-menu {
-  position: relative;
-  display: grid;
-  place-items: center;
+  position: absolute;
+  inset: 0;
+  display: flex; /* + margin: auto du panneau : centré, mais jamais coupé en haut s'il défile */
   padding: var(--space-3);
   overflow: auto;
-  background: var(--casino-fond);
+  background: rgb(0 0 0 / 0.55);
 }
 
 .casino-menu-panneau {
-  width: min(46rem, 100%);
+  width: min(40rem, 100%);
+  margin: auto;
   padding: var(--space-4);
   border-radius: var(--radius);
   border: 2px solid var(--color-primary);
@@ -418,6 +494,94 @@ select {
   border-color: currentColor;
 }
 
+/* ---------- Liste des machines (menu Échap, secours si la 3D est en panne) ---------- */
+.liste-machines ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liste-machines-titre {
+  margin: 0 0 var(--space-2);
+  font-size: 1.1rem;
+}
+
+.carte-machine {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  width: 100%;
+  height: 100%;
+  min-height: 2.75rem; /* cible tactile ≥ 44 px */
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  text-align: left;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.carte-machine:hover,
+.carte-machine:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.carte-machine-mecanique {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.carte-machine-nom {
+  font-weight: 700;
+}
+
+.carte-machine-accroche {
+  font-size: 0.9rem;
+}
+
+/* « Déjà jouée » : coche + texte, jamais la couleur seule */
+.carte-machine-jouee {
+  justify-self: start;
+  padding: 0 var(--space-2);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+/* 3D en panne : écran de secours avec la liste */
+.casino-sans3d {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3);
+}
+
+.casino-sans3d-cause {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border-left: 4px solid var(--casino-or);
+  border-radius: var(--radius);
+}
+
+.casino-sans3d-cause p {
+  flex: 1 1 18rem;
+  margin: 0;
+}
+
 /* ---------- Panneau de jeu ---------- */
 .panneau-machine {
   width: min(46rem, calc(100vw - 2rem));
@@ -430,12 +594,11 @@ select {
 }
 
 .panneau-machine::backdrop {
-  background: rgb(0 0 0 / 0.65);
+  background: var(--color-voile);
 }
 
 .panneau-entete {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--space-3);
@@ -552,6 +715,14 @@ select {
   text-align: left;
 }
 
+/* Jonction : l'image de la question de vocabulaire, en grand pour les petits lecteurs */
+.jonction-illustration {
+  margin: 0;
+  font-size: 4rem;
+  line-height: 1.1;
+  text-align: center;
+}
+
 .fiches {
   display: grid;
   gap: var(--space-2);
@@ -589,4 +760,633 @@ select {
     max-width: 96px;
     font-size: 0.7rem;
   }
+}
+
+/* ---------- Repli quand un jeu ou une page ne se charge pas ---------- */
+.repli-erreur {
+  padding: var(--space-3);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* ---------- En-tête : langue et traversée ---------- */
+.entete-outils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.site-header a.btn {
+  color: var(--color-primary-contrast);
+}
+
+/* ---------- Traversée sous la Manche ---------- */
+
+/* Les bordures accompagnent le changement de thème ; texte et fond basculent ensemble
+   pour conserver leur contraste pendant l'entrée et la sortie du tunnel. */
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  .site-header,
+  .barre-casino,
+  .liste-laterale,
+  .carte-machine,
+  .btn,
+  .panneau-machine,
+  .regie-traversee,
+  .bandeau-traversee,
+  .annonce-traversee {
+    transition: border-color var(--traversee-duree-couleurs) ease;
+  }
+}
+
+/* Remous : secousse légère (quelques pixels, aucun flash), coupée si mouvement réduit */
+@keyframes remous {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-3px, 1px) rotate(-0.2deg);
+  }
+  40% {
+    transform: translate(3px, -1px) rotate(0.2deg);
+  }
+  60% {
+    transform: translate(-2px, 2px);
+  }
+  80% {
+    transform: translate(2px, -1px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-remous] .layout,
+  :root[data-remous] dialog[open] {
+    animation: remous 0.6s ease-in-out 3;
+  }
+}
+
+.bandeau-traversee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.bandeau-trajet {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+
+.carte-trajet {
+  width: 9.5rem;
+  height: auto;
+  flex-shrink: 0;
+  border-radius: calc(var(--radius) / 2);
+  background: var(--color-bg);
+}
+
+.carte-trajet-texte {
+  font-size: 10px;
+}
+
+.bandeau-texte,
+.bandeau-marche,
+.bandeau-cartes,
+.pastille-reseau {
+  margin: 0;
+}
+
+.bandeau-reseau {
+  display: grid;
+  gap: var(--space-1);
+  flex: 2 1 18rem;
+}
+
+.pastille-reseau {
+  justify-self: start;
+  padding: 0 var(--space-2);
+  font-weight: 700;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+}
+
+.pastille-en-ligne {
+  color: var(--traversee-ok);
+}
+
+.pastille-faible {
+  color: var(--traversee-faible);
+}
+
+.pastille-hors-ligne {
+  color: var(--traversee-coupe);
+}
+
+.bandeau-marche {
+  font-size: 0.9rem;
+}
+
+.bandeau-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Annonce d'un événement : carte non modale en bas de l'écran */
+.annonce-traversee {
+  position: fixed;
+  z-index: 50;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-3);
+  align-items: start;
+  width: min(28rem, calc(100vw - 2 * var(--space-3)));
+  max-height: calc(100dvh - 2 * var(--space-3));
+  overflow: auto;
+  padding: var(--space-3);
+  color: var(--color-text);
+  background: var(--traversee-annonce-fond);
+  border: 3px solid var(--traversee-annonce-bord);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.annonce-symbole {
+  margin: 0;
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.annonce-titre {
+  margin: 0 0 var(--space-1);
+  font-size: 1.15rem;
+}
+
+.annonce-texte {
+  margin: 0 0 var(--space-2);
+}
+
+.annonce-autre-langue {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.annonce-fermer {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  font: inherit;
+  font-size: 1.1rem;
+  color: var(--color-text);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+/* Tableau de bord de la traversée */
+.regie-traversee {
+  width: min(44rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: var(--space-4);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 2px solid var(--casino-or);
+  border-radius: var(--radius);
+}
+
+.regie-traversee::backdrop {
+  background: var(--color-voile);
+}
+
+.regie-traversee h3 {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: 1.05rem;
+}
+
+.regie-depart {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.regie-depart fieldset {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.choix {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.choix input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.regie-preparer-ligne {
+  align-items: center;
+}
+
+.regie-preparer progress {
+  flex: 1 1 8rem;
+  height: 1rem;
+  accent-color: var(--color-primary);
+}
+
+.regie-evenements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.regie-journal {
+  max-height: 12rem;
+  overflow: auto;
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Ligne compacte du bandeau : seulement sur téléphone. Sur grand écran, les détails
+   se placent comme avant (display: contents). */
+.bandeau-compact {
+  display: none;
+}
+
+.bandeau-details {
+  display: contents;
+}
+
+@media (max-width: 40rem) {
+  .bandeau-traversee {
+    row-gap: var(--space-1);
+  }
+
+  .bandeau-compact {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .bandeau-compact-infos {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .bandeau-compact .pastille-reseau,
+  .bandeau-minutes {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .bandeau-minutes {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 700;
+  }
+
+  .bandeau-compact .bandeau-simule {
+    display: none; /* « (simulé) » reste dans les détails */
+  }
+
+  .bandeau-deplier {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  /* Replié : seule la ligne compacte (et l'annonce réservée aux lecteurs d'écran) reste. */
+  .bandeau-traversee:not(.bandeau-deplie) {
+    row-gap: 0;
+  }
+
+  .bandeau-traversee:not(.bandeau-deplie) .bandeau-trajet,
+  .bandeau-traversee:not(.bandeau-deplie) .bandeau-actions,
+  .bandeau-traversee:not(.bandeau-deplie) .bandeau-reseau > :not([role='status']) {
+    display: none;
+  }
+
+  /* Déplié : les détails prennent le relais de la ligne compacte (rien n'est lu deux fois). */
+  .bandeau-deplie .bandeau-compact-infos {
+    display: none;
+  }
+
+  /* En-tête et barre resserrés : la salle reste visible sans faire défiler. */
+  .site-header {
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .barre-casino {
+    gap: var(--space-1) var(--space-3);
+  }
+
+  /* Un seul lien de navigation, vers l'accueil : la marque y mène déjà. */
+  .site-header nav {
+    display: none;
+  }
+
+  .brand {
+    font-size: 1rem;
+  }
+
+  /* Le titre reste lu par les lecteurs d'écran, mais ne prend plus une ligne entière. */
+  .barre-titre {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .barre-info {
+    font-size: 0.9rem;
+  }
+
+  /* La salle 3D garde au moins 55 % de la hauteur de l'écran. */
+  .casino-scene {
+    min-height: 55vh;
+    min-height: 55dvh;
+  }
+
+  .casino-scene-sans3d {
+    min-height: 0;
+  }
+
+  .regie-traversee {
+    padding: var(--space-3);
+  }
+
+  .carte-trajet {
+    width: 7rem;
+  }
+
+  .annonce-traversee {
+    right: var(--space-2);
+    bottom: var(--space-2);
+    width: calc(100vw - 2 * var(--space-2));
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space-2);
+  }
+
+  .annonce-symbole {
+    font-size: 2rem;
+  }
+}
+
+/* ---------- Machine « La Navette sous la Manche » ---------- */
+.navette {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.navette > * {
+  max-width: 100%;
+}
+
+.navette h3,
+.navette h4 {
+  margin: 0;
+}
+
+.navette-menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Carte d'activité (reprend l'ancien style des cartes de machines, retiré de dev avec la liste). */
+.navette-activite {
+  width: 100%;
+  height: 100%;
+  min-height: 2.75rem;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  text-align: left;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.navette-activite:hover {
+  border-color: var(--color-primary);
+}
+
+.navette-activite-nom {
+  font-weight: 700;
+}
+
+.navette-symbole {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.jonction,
+.chasse,
+.carte-postale {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.jonction p,
+.chasse p,
+.carte-postale p {
+  margin: 0;
+}
+
+.jonction-reglages {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.jonction-reglages fieldset {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.champ {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+.champ input {
+  min-height: 2.75rem;
+  max-width: 24rem;
+}
+
+.jonction-coupe {
+  margin: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.coupe-tunnel {
+  width: 100%;
+  max-width: 32rem;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.coupe-tunnel-texte {
+  font-size: 14px;
+}
+
+.jonction-tour {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.jonction-indice,
+.savais {
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border-left: 4px solid var(--casino-or);
+  border-radius: calc(var(--radius) / 2);
+}
+
+.jonction-indice ul {
+  margin: var(--space-1) 0 0;
+}
+
+.savais {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.jonction-resultat {
+  font-weight: 700;
+}
+
+.chasse-securite {
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--traversee-annonce-bord);
+  border-radius: var(--radius);
+}
+
+.chasse-defis {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chasse-defi {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.chasse-defi.trouve {
+  border-color: var(--traversee-ok);
+  border-style: double;
+  border-width: 4px;
+}
+
+.chasse-emoji {
+  font-size: 1.8rem;
+}
+
+.chasse-texte {
+  display: grid;
+}
+
+.chasse-autre {
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+.chasse-boutons {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.carte-formulaire {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+.carte-formulaire textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.carte-boite {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carte-boite li {
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+
+.carte-texte {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

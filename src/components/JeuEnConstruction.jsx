@@ -1,11 +1,14 @@
-// Jeu provisoire des machines pas encore construites.
+import { useTraduction } from '../i18n/useTraduction'
+
+// Jeu provisoire des machines pas encore construites. L'idée est écrite en français.
 export default function JeuEnConstruction({ idee }) {
+  const { t } = useTraduction()
   return (
     <div className="en-construction">
       <p>
-        <strong>Machine en construction.</strong> {idee}
+        <strong>{t('construction.titre')}</strong> <span lang="fr">{idee}</span>
       </p>
-      <p className="hint">Pour la construire : recette « Ajouter une machine » dans AGENTS.md.</p>
+      <p className="hint">{t('construction.aide')}</p>
     </div>
   )
 }

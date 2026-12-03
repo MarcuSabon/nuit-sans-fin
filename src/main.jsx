@@ -5,6 +5,7 @@ import './styles/theme.css'
 import './styles/base.css'
 import './styles/mascotte.css'
 import App from './App.jsx'
+import { enregistrerServiceWorker } from './traversee/horsConnexion'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -13,3 +14,6 @@ createRoot(document.getElementById('root')).render(
     </BrowserRouter>
   </StrictMode>,
 )
+
+// Mode hors connexion (traversée sous la Manche) : en production seulement.
+enregistrerServiceWorker()

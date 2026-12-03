@@ -3,12 +3,15 @@
 //  - Question « laquelle est la plus ancienne ? » : +2 si juste. Apprendre est rentable.
 //  - Les probabilités affichées sont exactes (énumération), et changent avec la progression.
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
-import { CATEGORIES, formaterAnnee, getInvention, INVENTIONS } from '../../../data/inventions'
+import { CATEGORIES, getInvention, INVENTIONS } from '../../../data/inventions'
 import { usePrefereMoinsDeMouvement } from '../../../hooks/usePrefereMoinsDeMouvement'
 import { useProgression } from '../../../hooks/useProgression'
 import { useMascotte } from '../../../hooks/useMascotte.js'
 import { expliquerSelection, poidsDeDecouverte, tirerInventions } from '../../../ia'
 import { probabilitesJackpot } from './probabilites'
+import { useContenus } from '../../../i18n/contenus'
+import Traduit from '../../../i18n/Traduit'
+import { useTraduction } from '../../../i18n/useTraduction'
 import FichesInventions from '../../../components/FichesInventions.jsx'
 
 const MISE = 1
@@ -18,11 +21,14 @@ const GAIN_BRELAN = 5
 const JETONS_SECOURS = 3
 const DUREE_ROULEAUX = 900
 
-const pourcent = (p) => `${(p * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`
+const pourcent = (p, langue) =>
+  `${(p * 100).toLocaleString(langue === 'en' ? 'en-GB' : 'fr-FR', { maximumFractionDigits: 1 })} %`
 
 export default function Jeu() {
   const { jetons, decouvertes, depenserJetons, gagnerJetons, enregistrer } = useProgression()
   const mouvementReduit = usePrefereMoinsDeMouvement()
+  const { t, langue } = useTraduction()
+  const { invention: traduire, categorie: nomCategorie } = useContenus()
   const { controleur, contexte } = useMascotte()
   const ouvertureId = contexte.ouvertureId
 
@@ -30,7 +36,7 @@ export default function Jeu() {
   const [phase, setPhase] = useState('pret')
   const [tirage, setTirage] = useState([])
   const [defilement, setDefilement] = useState([])
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState(null)
   const levier = useRef(null)
   const premiereReponse = useRef(null)
   const secours = useRef(null)
@@ -120,16 +126,12 @@ export default function Jeu() {
     const memes = Math.max(...categories.map((cat) => categories.filter((x) => x === cat).length))
     if (memes === 3) {
       gagnerJetons(GAIN_BRELAN)
-      setMessage(
-        `JACKPOT ! Trois inventions « ${CATEGORIES[categories[0]].nom} » : +${GAIN_BRELAN} jetons.`,
-      )
+      setMessage({ cle: 'jackpot.brelan', categorie: categories[0], gain: GAIN_BRELAN })
     } else if (memes === 2) {
       gagnerJetons(GAIN_PAIRE)
-      setMessage(
-        `Paire de catégories : +${GAIN_PAIRE} jeton. À toi : laquelle est la plus ancienne ?`,
-      )
+      setMessage({ cle: 'jackpot.paire', gain: GAIN_PAIRE })
     } else {
-      setMessage('Les rouleaux sont arrêtés. Laquelle de ces inventions est la plus ancienne ?')
+      setMessage({ cle: 'jackpot.arret' })
     }
     setPhase('question')
   }
@@ -145,7 +147,7 @@ export default function Jeu() {
     rouleauxArretes.current = false
     const ids = tirerInventions(3, decouvertes)
     setTirage(ids)
-    setMessage('')
+    setMessage(null)
     if (mouvementReduit) arreterRouleaux(ids)
     else setPhase('rouleaux')
   }
@@ -190,12 +192,10 @@ export default function Jeu() {
     tirage.forEach((t) => enregistrer(t, juste ? 'reussi' : 'rate'))
     if (juste) {
       gagnerJetons(GAIN_QUESTION)
-      setMessage(`Bravo ! ${choisie.nom} est la plus ancienne. +${GAIN_QUESTION} jetons.`)
+      setMessage({ cle: 'jackpot.bravo', id, gain: GAIN_QUESTION })
     } else {
       const bonne = tirage.map(getInvention).find((inv) => inv.annee === plusAncienne)
-      setMessage(
-        `Raté : la plus ancienne était ${bonne.nom} (${formaterAnnee(bonne.annee, bonne.environ)}).`,
-      )
+      setMessage({ cle: 'jackpot.rate', id: bonne.id })
     }
     setPhase('resultat')
     enCours.current = false
@@ -205,17 +205,30 @@ export default function Jeu() {
     if (!secoursDisponible || secoursCredite.current) return
     secoursCredite.current = true
     gagnerJetons(JETONS_SECOURS)
-    setMessage(`La maison t'offre ${JETONS_SECOURS} jetons pour continuer à apprendre.`)
+    setMessage({ cle: 'jackpot.secoursMessage', n: JETONS_SECOURS })
     requestAnimationFrame(() => levier.current?.focus())
   }
 
   const affiches = phase === 'rouleaux' ? defilement : tirage
 
+  // Texte du message dans la langue courante (noms d'inventions et de catégories compris).
+  function texteMessage() {
+    if (!message) return ''
+    const { cle, id, categorie, ...vars } = message
+    if (id) {
+      const ti = traduire(getInvention(id))
+      Object.assign(vars, { nom: ti.nom.texte, annee: ti.annee })
+    }
+    if (categorie) vars.categorie = nomCategorie(categorie).texte
+    return t(cle, vars)
+  }
+
   return (
     <div className="jackpot">
-      <ol className="rouleaux" aria-label="Rouleaux de la machine" aria-busy={phase === 'rouleaux'}>
+      <ol className="rouleaux" aria-label={t('jackpot.rouleaux')} aria-busy={phase === 'rouleaux'}>
         {[0, 1, 2].map((i) => {
           const inv = affiches[i] ? getInvention(affiches[i]) : null
+          const ti = inv ? traduire(inv) : null
           return (
             <li key={i} className="rouleau">
               {inv ? (
@@ -223,14 +236,12 @@ export default function Jeu() {
                   <span className="rouleau-symbole" aria-hidden="true">
                     {CATEGORIES[inv.categorie].symbole}
                   </span>
-                  <span className="rouleau-nom">{inv.nom}</span>
-                  <span className="rouleau-detail">{CATEGORIES[inv.categorie].nom}</span>
+                  <Traduit className="rouleau-nom" valeur={ti.nom} />
+                  <Traduit className="rouleau-detail" valeur={nomCategorie(inv.categorie)} />
                   {inv.fiction && (
                     <span className="souvenir-futur">Souvenir du futur — fiction</span>
                   )}
-                  {phase === 'resultat' && (
-                    <span className="rouleau-annee">{formaterAnnee(inv.annee, inv.environ)}</span>
-                  )}
+                  {phase === 'resultat' && <span className="rouleau-annee">{ti.annee}</span>}
                 </>
               ) : (
                 <span className="rouleau-symbole" aria-hidden="true">
@@ -243,20 +254,21 @@ export default function Jeu() {
       </ol>
 
       <p role="status" className="jackpot-message">
-        {message}
+        {texteMessage()}
       </p>
 
       {phase === 'question' && (
         <fieldset className="quiz">
-          <legend>Laquelle est la plus ancienne ? (+{GAIN_QUESTION} jetons si juste)</legend>
+          <legend>{t('jackpot.question', { gain: GAIN_QUESTION })}</legend>
           {tirage.map((id, i) => (
             <button
               key={id}
               ref={i === 0 ? premiereReponse : undefined}
               className="btn btn-secondary"
               onClick={() => repondre(id)}
+              lang={traduire(getInvention(id)).nom.lang}
             >
-              {getInvention(id).nom}
+              {traduire(getInvention(id)).nom.texte}
             </button>
           ))}
         </fieldset>
@@ -268,19 +280,22 @@ export default function Jeu() {
         <div className="row">
           {jetons >= MISE ? (
             <button ref={levier} className="btn" onClick={lancer}>
-              Tirer le levier ({MISE} jeton)
+              {t('jackpot.levier', { mise: MISE })}
             </button>
           ) : (
             <button ref={secours} className="btn" onClick={recevoirSecours}>
-              Recevoir {JETONS_SECOURS} jetons gratuits
+              {t('jackpot.secours', { n: JETONS_SECOURS })}
             </button>
           )}
         </div>
       )}
 
       <p className="hint">
-        Chances au prochain tirage : paire {pourcent(probas.paire)}, jackpot{' '}
-        {pourcent(probas.brelan)}. {expliquerSelection()}
+        {t('jackpot.chances', {
+          paire: pourcent(probas.paire, langue),
+          brelan: pourcent(probas.brelan, langue),
+        })}{' '}
+        {expliquerSelection(langue)}
       </p>
     </div>
   )

@@ -17,6 +17,7 @@ import {
   intention,
   LONGUEUR_PAS,
   machineRegardee,
+  personnageRegarde,
   placeDevant,
   SENSIBILITE_DOIGT,
   SENSIBILITE_SOURIS,
@@ -25,15 +26,15 @@ import {
   VITESSE_COURSE,
   VITESSE_ROTATION,
 } from './deplacement'
+import { toucheHorsVisite } from './clavier'
 import { usePrefereMoinsDeMouvement } from '../hooks/usePrefereMoinsDeMouvement'
 import { MACHINES } from './machines/registre'
 import { zoneA } from './plan'
 
-function estChampDeSaisie(cible) {
-  return cible instanceof HTMLElement && cible.closest('input, textarea, select, [contenteditable]')
-}
-
-/** Touches de déplacement enfoncées (ignorées quand un jeu est ouvert ou qu'on écrit). */
+/**
+ * Touches de déplacement enfoncées. Ignorées quand un jeu est ouvert, qu'on écrit dans un champ,
+ * ou que le tableau de bord / une annonce de la traversée a le focus (voir clavier.js).
+ */
 function useTouchesEnfoncees(bloque) {
   const invalidate = useThree((s) => s.invalidate)
   const enfoncees = useRef(new Set())
@@ -44,7 +45,7 @@ function useTouchesEnfoncees(bloque) {
     if (bloque) return
 
     function appui(e) {
-      if (!TOUCHES_DEPLACEMENT.has(e.code) || estChampDeSaisie(e.target)) return
+      if (!TOUCHES_DEPLACEMENT.has(e.code) || toucheHorsVisite(e)) return
       // Espace sur un bouton : on le laisse cliquer le bouton.
       if (e.code === 'Space' && e.target instanceof HTMLElement && e.target.closest('button, a'))
         return
@@ -156,6 +157,9 @@ export default function Visiteur({
   entrerRef,
   onZone,
   suiviRef,
+  onPersonnage,
+  onParler,
+  positionRef,
 }) {
   const invalidate = useThree((s) => s.invalidate)
   const enfoncees = useTouchesEnfoncees(bloque)
@@ -170,9 +174,14 @@ export default function Visiteur({
   const mouvementReduit = usePrefereMoinsDeMouvement()
   const regardee = useRef(undefined)
   const zoneActuelle = useRef(undefined)
+  const personnage = useRef(undefined)
   useRegard(etat, {
     bloque,
-    onClic: () => regardee.current && onJouer(regardee.current),
+    // Clic : jouer à la machine visée, sinon parler au personnage visé.
+    onClic: () =>
+      regardee.current
+        ? onJouer(regardee.current)
+        : personnage.current && onParler?.(personnage.current),
     onImmersion,
     entrerRef,
   })
@@ -230,6 +239,11 @@ export default function Visiteur({
       regardee.current = id
       onRegardee(id)
     }
+    const pnj = id ? null : personnageRegarde(e.x, e.z, e.cap) // une machine passe avant
+    if (pnj !== personnage.current) {
+      personnage.current = pnj
+      onPersonnage?.(pnj)
+    }
 
     // Lieu actuel (affiché et annoncé par la page) et position pour la mini-carte.
     const zone = zoneA(e.x, e.z)
@@ -238,6 +252,7 @@ export default function Visiteur({
       onZone?.(zone)
     }
     suiviRef?.current?.(e.x, e.z, e.cap)
+    if (positionRef) positionRef.current = { x: e.x, z: e.z }
 
     const enMouvement = deplacement || rotation || e.hauteur > 0 || e.vitesseVerticale
     if (enMouvement || e.intensitePas || e.yeux !== yeuxVises) invalidate()

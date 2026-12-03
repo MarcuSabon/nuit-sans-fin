@@ -53,11 +53,17 @@ export const MESSAGES_MASCOTTE = {
       'Cette machine se prépare encore. Le Jackpot est déjà jouable ; tu peux le rejoindre depuis le menu des machines.',
     expression: 'reflexion',
   },
+  navette: {
+    texte:
+      'La Navette propose plusieurs activités autour de la traversée. Choisis une activité dans ce panneau, puis prends le temps de lire ses consignes.',
+    expression: 'accueil',
+  },
 }
 
 export function messageAide(contexte) {
   if (contexte.surface !== 'jeu') return MESSAGES_MASCOTTE.accueil
   if (contexte.machineId === 'roue') return MESSAGES_MASCOTTE.roue
+  if (contexte.machineId === 'navette') return MESSAGES_MASCOTTE.navette
   if (contexte.machineId !== 'jackpot') return MESSAGES_MASCOTTE.construction
   if (['rouleaux', 'question'].includes(contexte.phase)) return MESSAGES_MASCOTTE[contexte.phase]
   if (contexte.secoursDisponible) return MESSAGES_MASCOTTE.secours

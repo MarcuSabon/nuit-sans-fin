@@ -31,7 +31,7 @@ export default function Jeu() {
   }
 
   return (
-    <section aria-label="Visite guidée par la roue">
+    <section lang="fr" aria-label="Visite guidée par la roue">
       <p>
         La roue choisit un thème selon les souvenirs qui te restent à découvrir. Elle rassemble
         jusqu’à trois inventions de ce thème, puis complète la visite avec d’autres catégories si
