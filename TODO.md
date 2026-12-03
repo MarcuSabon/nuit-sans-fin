@@ -4,7 +4,7 @@ Défi : [Faire revenir une mascotte d'antan](https://www.nuitdelinfo.com/defis/0
 Cadrage, choix d'interface et plan : [README mascotte](docs/mascotte/README.md).
 Règles de travail : [AGENTS.md](AGENTS.md).
 
-**État : M0 à M4 et M7 réalisés ; recette automatisée validée ; livraison M6 en cours.**
+**État : développement et bonus réalisés ; 11 tests de logique et 14 scénarios navigateur validés.**
 La demande de réalisation autonome couvre les zones et dépendances de ce chantier.
 L'écoute manuelle avec un lecteur d'écran et les opérations finales de rendu restent identifiées.
 Les choix techniques et visuels retenus sont décrits dans la [fiche M0](docs/mascotte/cadrage.md).
@@ -200,7 +200,7 @@ Responsabilité : livraison de la contribution sur `dev-mascotte`, puis intégra
 - [x] **M6.5** Montrer l'utilisation clavier et le rendu sans animation ; expliquer les limites encore présentes.
 - [x] **M6.6** Exécuter `npm run check` sur la version finale avant commit ; corriger toute régression introduite.
 - [x] **M6.7** Faire une PR vers `dev-mascotte` avec résumé des changements, preuves de vérification et dépendances restantes.
-- [ ] **M6.8** Attendre une CI verte et vérifier le véritable aperçu Firebase de la PR.
+- [x] **M6.8** Attendre une CI verte et vérifier le véritable aperçu Firebase de la PR.
 - [x] **M6.9** Reporter l'URL de l'aperçu et le parcours final dans le README mascotte.
 - [ ] **M6.10** Coordonner la fusion dans `dev`, puis la livraison finale `dev` vers `main` avec l'équipe.
 - [ ] **M6.11** Vérifier l'application publiée et les modalités de remise du défi sur l'espace officiel de l'équipe.

@@ -7,7 +7,8 @@ avec rendu WebGL logiciel. Les profils navigateur sont isolés : aucun jeton ni 
 du profil habituel du visiteur n'est modifié.
 
 - `npm run check` : règles communes, lint, format, 11 tests de logique et compilation.
-- `npm run test:navigateur` : 12 scénarios couvrant le menu, les jeux, les réglages et la salle 3D.
+- `npm run test:navigateur` : 14 scénarios couvrant le menu, les jeux, les réglages, la salle 3D,
+  le parcours intégralement au clavier, la Navette et la bascule de langue.
 - Audit axe WCAG A/AA et 2.1 AA sur le menu, le dialogue et les réglages, en clair et sombre :
   aucune violation détectée dans ces états.
 - Contrôle visuel des captures à 375 px et au zoom CSS 200 %, ainsi que du rendu du Palais.
@@ -58,13 +59,24 @@ du navigateur reste utile lors de la revue humaine.
    Le menu rend ensuite le focus à la machine choisie, même si le bouton d'origine a été démonté.
 7. **Durcissement** : focus et frontières de lecture, annulation des conseils périmés,
    mouvement réduit en cours d'animation, cibles tactiles et vérification de l'absence de requêtes externes.
+8. **Clavier rapide** : l'ouverture de l'aide utilise un effet de mise en page, avant affichage,
+   plutôt qu'un déplacement de focus différé à l'image suivante. Le parcours utilise uniquement
+   Tab, Maj+Tab, Entrée, Espace, les flèches et Échap, sans clic ni appel de focus depuis le test.
+9. **Intégration de dev** : fusion du socle `3b4297b`, conservation des modèles Kenney, personnages,
+   traductions et fonctions de traversée. Les fermetures explicites de jeu sont synchronisées ;
+   une ancienne demande de verrouillage ne peut plus refermer un menu ouvert avec Échap.
+10. **Contraste pendant le changement de thème** : le texte et son fond basculent ensemble ;
+    la transition des bordures est conservée. L'interpolation précédente pouvait produire un
+    texte gris sur fond gris. L'audit attend aussi que le vrai menu soit affiché.
 
 ## Livraison
 
 PR de contribution : [#27 vers dev-mascotte](https://github.com/MarcuSabon/nuit-sans-fin/pull/27).
 
 Aperçu Firebase : [ouvrir le musée avec Mémo](https://nuit-sans-fin--pr27-feat-mascotte-contex-l35i36er.web.app).
-Les 12 scénarios ont été rejoués avec succès sur cet aperçu pour la version `af4a294`.
+Les 14 scénarios ont été rejoués avec succès sur cet aperçu pour la version `f20eebe`,
+après intégration des dernières modifications de `dev`. Un nouveau pull de `dev` a confirmé
+que cette base était à jour à la fin de la recette.
 La CI contrôle également les tests de logique et les scénarios Chromium à chaque mise à jour.
 
 Pour rejouer la recette contre cet hébergement depuis PowerShell :
