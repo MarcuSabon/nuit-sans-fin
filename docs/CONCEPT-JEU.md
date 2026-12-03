@@ -32,7 +32,7 @@ son tour et raconte 2046.
 | Tourner le regard | souris (sans clic)                | flèches gauche / droite, doigt |
 | Pas de côté       | Q / D                             |                                |
 | Sauter            | Espace                            |                                |
-| S'accroupir       | E (maintenir)                     | C                              |
+| S'accroupir       | E (maintenir)                     |                                |
 | Interagir         | clic (machine visée)              | F, Entrée, bouton « Jouer »    |
 | Quitter un jeu    | bouton « ← Retour dans la salle » | Échap                          |
 | Menu des touches  | Échap                             |                                |

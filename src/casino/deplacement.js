@@ -40,7 +40,7 @@ export const TOUCHES = {
   tournerDroite: ['ArrowRight'],
   course: ['ShiftLeft', 'ShiftRight'],
   saut: ['Space'],
-  accroupi: ['KeyE', 'KeyC'], // maintenir pour rester accroupi
+  accroupi: ['KeyE'], // maintenir pour rester accroupi
 }
 export const TOUCHES_DEPLACEMENT = new Set(Object.values(TOUCHES).flat())
 
