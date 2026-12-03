@@ -76,19 +76,21 @@ du navigateur reste utile lors de la revue humaine.
 
 ## Livraison
 
-PR de contribution : [#27 vers dev-mascotte](https://github.com/MarcuSabon/nuit-sans-fin/pull/27).
+PR de contribution fusionnée : [#27 vers dev-mascotte](https://github.com/MarcuSabon/nuit-sans-fin/pull/27).
+Reprise du dernier socle `dev` : [#33](https://github.com/MarcuSabon/nuit-sans-fin/pull/33).
+Intégration d'équipe préparée : [#32 vers dev](https://github.com/MarcuSabon/nuit-sans-fin/pull/32).
 
-Aperçu Firebase : [ouvrir le musée avec Mémo](https://nuit-sans-fin--pr27-feat-mascotte-contex-l35i36er.web.app).
-Les 14 scénarios ont été rejoués avec succès sur cet aperçu pour la version `f20eebe`,
-après intégration du socle `3b4297b` de `dev`. L'intégration suivante du terminal et du musée
-reprend `3df9913` : les 12 tests Node et les 14 scénarios Edge locaux passent sur cette version.
-Sa CI et son aperçu sont contrôlés avant fusion.
+Aperçu Firebase : [ouvrir le musée avec Mémo](https://nuit-sans-fin--pr33-fix-integration-masc-p818bzib.web.app).
+Les 14 scénarios ont été rejoués avec succès sur cet aperçu pour la version `47a4eb0`,
+après intégration du terminal et du musée de `dev` (`3df9913`). Les 12 tests Node et les
+14 scénarios Edge locaux passent également. La contribution précédente avait déjà été
+recettée sur l'aperçu de la PR #27, à la version `f20eebe`.
 La CI contrôle également les tests de logique et les scénarios Chromium à chaque mise à jour.
 
 Pour rejouer la recette contre cet hébergement depuis PowerShell :
 
 ```powershell
-$env:URL_RECETTE = 'https://nuit-sans-fin--pr27-feat-mascotte-contex-l35i36er.web.app'
+$env:URL_RECETTE = 'https://nuit-sans-fin--pr33-fix-integration-masc-p818bzib.web.app'
 npm run test:navigateur
 Remove-Item Env:URL_RECETTE
 ```

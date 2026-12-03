@@ -11,6 +11,9 @@ aide concrète, contrôle persistant et accessibilité. L'IA est facultative pou
 Suivi : [TODO détaillé](../../TODO.md), [cadrage initial](cadrage.md),
 [recette et limites de vérification](recette.md), [sources du catalogue](sources.md).
 
+Aperçu intégrant le musée et le terminal de `dev` :
+[essayer Mémo dans le casino](https://nuit-sans-fin--pr33-fix-integration-masc-p818bzib.web.app).
+
 ## Fonctionnalités livrées
 
 | Situation réelle                  | Réaction de Mémo                                      | Action proposée                                                              |
