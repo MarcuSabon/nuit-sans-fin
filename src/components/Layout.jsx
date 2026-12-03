@@ -1,9 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
 
-const links = [
-  { to: '/', label: 'Accueil' },
-  { to: '/demo', label: 'Démo base de données' },
-]
+const links = [{ to: '/', label: 'Le casino' }]
 
 export default function Layout() {
   return (
@@ -13,7 +10,7 @@ export default function Layout() {
       </a>
       <header className="site-header">
         <NavLink to="/" className="brand">
-          Nuit de l'Info
+          <span aria-hidden="true">🎰</span> Casino des Inventions
         </NavLink>
         <nav aria-label="Navigation principale">
           <ul>
@@ -27,12 +24,9 @@ export default function Layout() {
           </ul>
         </nav>
       </header>
-      <main id="main" className="container">
+      <main id="main" className="site-main">
         <Outlet />
       </main>
-      <footer className="site-footer">
-        <p>Nuit de l'Info 2026 — équipe à renommer</p>
-      </footer>
     </div>
   )
 }
