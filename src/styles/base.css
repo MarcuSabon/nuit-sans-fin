@@ -83,13 +83,6 @@ img {
   font-size: 1.2rem;
 }
 
-.site-footer {
-  padding: var(--space-4) var(--space-3);
-  border-top: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
 /* Composants */
 .hero {
   padding: var(--space-6) 0;
@@ -168,4 +161,428 @@ select {
   top: var(--space-3);
   background: var(--color-bg);
   padding: var(--space-2);
+}
+
+/* ---------- Boutons supplémentaires ---------- */
+.btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.btn-small {
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.9rem;
+  min-height: 2.75rem; /* cible tactile ≥ 44 px */
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+/* ---------- Mise en page générale ---------- */
+.site-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Casino ---------- */
+.casino {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.barre-casino {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.barre-titre {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.barre-info {
+  margin: 0;
+}
+
+.barre-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.casino-scene {
+  position: relative;
+  flex: 1;
+  min-height: 20rem; /* la salle prend toute la hauteur restante */
+}
+
+.casino-canvas {
+  position: absolute;
+  inset: 0;
+  touch-action: none; /* glisser = regarder, pas faire défiler la page */
+  background: var(--casino-fond);
+}
+
+.casino-chargement {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--casino-creme);
+  background: var(--casino-fond);
+}
+
+/* Bulle « Jouer » et invitation à entrer, posées sur la salle 3D */
+.casino-bulle,
+.casino-entrer {
+  position: absolute;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background: var(--color-bg);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+
+.casino-bulle {
+  top: calc(50% + 2.5rem); /* juste sous le viseur */
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--space-3));
+  font-weight: 700;
+  border: 2px solid var(--color-primary);
+  pointer-events: auto;
+}
+
+.casino-bulle:empty {
+  display: none;
+}
+
+.casino-entrer {
+  bottom: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.85rem;
+  max-width: calc(100% - 2 * var(--space-3));
+  text-align: center;
+}
+
+.casino-bulle kbd,
+.casino-entrer kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  margin: 0 0.1em;
+  padding: 0 0.3em;
+  font: inherit;
+  text-align: center;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+}
+
+/* Viseur au centre de la vue à la première personne */
+.casino-viseur {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid var(--casino-creme);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6);
+}
+
+/* Mini-carte et nom du lieu, en haut à droite de la salle */
+.mini-carte {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  border: 1px solid var(--casino-or);
+  background: var(--color-bg);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+
+.mini-carte canvas {
+  display: block;
+  border-radius: calc(var(--radius) / 2);
+}
+
+.mini-carte-zone {
+  margin: var(--space-1) 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--color-text);
+}
+
+.mini-carte-titre {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Menu des touches : à l'arrivée et sur Échap */
+.casino-menu {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  overflow: auto;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.casino-menu-panneau {
+  width: min(30rem, 100%);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  border: 2px solid var(--color-primary);
+  color: var(--color-text);
+  background: var(--color-bg);
+  box-shadow: var(--shadow);
+}
+
+.casino-menu-panneau h2 {
+  margin: 0 0 var(--space-3);
+}
+
+.casino-menu-panneau h3 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.casino-menu-touches {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.casino-menu-touches div {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.casino-menu-touches dd {
+  margin: 0;
+}
+
+.casino-menu kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-right: 0.25em;
+  padding: 0 0.35em;
+  font: inherit;
+  text-align: center;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+}
+
+/* Dans le bouton « Jouer », la touche reprend la couleur du bouton (contraste garanti). */
+.casino-bulle .btn kbd {
+  color: inherit;
+  background: transparent;
+  border-color: currentColor;
+}
+
+/* ---------- Panneau de jeu ---------- */
+.panneau-machine {
+  width: min(46rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: var(--space-4);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 2px solid var(--casino-or);
+  border-radius: var(--radius);
+}
+
+.panneau-machine::backdrop {
+  background: rgb(0 0 0 / 0.65);
+}
+
+.panneau-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.panneau-entete h2 {
+  margin: 0;
+}
+
+.panneau-mecanique {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.panneau-probas {
+  font-size: 0.9rem;
+}
+
+.en-construction {
+  padding: var(--space-3);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* ---------- Jackpot ---------- */
+.rouleaux {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* minmax : pas de débordement sur mobile */
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  background: var(--casino-fond);
+  border: 3px solid var(--casino-or);
+  border-radius: var(--radius);
+}
+
+.rouleau {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  min-height: 9rem;
+  padding: var(--space-2);
+  text-align: center;
+  color: var(--casino-fond);
+  background: var(--casino-creme);
+  border-radius: calc(var(--radius) / 2);
+}
+
+.rouleau-symbole {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.rouleau-nom,
+.rouleau-detail {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+@media (max-width: 40rem) {
+  .panneau-machine {
+    padding: var(--space-3);
+  }
+
+  .rouleaux {
+    padding: var(--space-2);
+    gap: var(--space-1);
+  }
+
+  .rouleau {
+    padding: var(--space-1);
+  }
+}
+
+.rouleau-nom {
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.rouleau-detail {
+  font-size: 0.8rem;
+}
+
+.rouleau-annee {
+  font-weight: 800;
+}
+
+.jackpot-message {
+  font-weight: 600;
+  min-height: 1.6em;
+}
+
+.quiz {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.quiz legend {
+  font-weight: 600;
+  padding: 0 var(--space-1);
+}
+
+.quiz .btn {
+  text-align: left;
+}
+
+.fiches {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-4);
+}
+
+/* ---------- 404 ---------- */
+.page-404 {
+  text-align: center;
+  padding-top: var(--space-6);
+}
+
+.page-404-bille {
+  display: inline-grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--casino-creme);
+  background: var(--casino-tapis);
+  border: 4px solid var(--casino-or);
+  border-radius: 50%;
+}
+
+/* Petit écran : mini-carte réduite */
+@media (max-width: 40rem) {
+  .mini-carte canvas {
+    width: 96px;
+    height: auto;
+  }
+
+  .mini-carte-zone {
+    max-width: 96px;
+    font-size: 0.7rem;
+  }
 }
