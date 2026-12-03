@@ -47,4 +47,35 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
   assert.equal(favicon.status, 200)
   assert.match(favicon.headers.get('content-type'), /^image\/svg\+xml\b/)
   await favicon.arrayBuffer()
+
+  for (const [chemin, attendu] of [
+    ['inventions', /Le World Wide Web/],
+    ['inventions/web', /Tim Berners-Lee/],
+    ['souvenirs', /Aucun souvenir/],
+  ]) {
+    const ecran = await fetch(new URL(chemin, url), { headers: curl })
+    assert.equal(ecran.status, 200)
+    assert.equal(ecran.headers.get('content-type'), 'text/plain; charset=utf-8')
+    const contenu = await ecran.text()
+    assert.match(contenu, attendu)
+    assert.ok(contenu.split('\n').every((ligne) => [...ligne].length <= 80))
+  }
+
+  for (const [id, statut] of [
+    ['inconnu', 404],
+    ['web', 201],
+    ['web', 200],
+  ]) {
+    const reponse = await fetch(new URL('souvenirs', url), {
+      method: 'POST',
+      headers: curl,
+      body: new URLSearchParams({ id }),
+    })
+    assert.equal(reponse.status, statut)
+    await reponse.text()
+  }
+  const mur = await fetch(new URL('souvenirs', url), { headers: curl })
+  assert.match(await mur.text(), /Le World Wide Web/)
+  const api = await fetch(new URL('api/souvenirs', url))
+  assert.deepEqual(await api.json(), ['web'])
 })

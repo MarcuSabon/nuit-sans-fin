@@ -158,10 +158,12 @@ export default function Jeu() {
               <li key={id}>
                 <strong>{inv.nom}</strong> — {formaterAnnee(inv.annee, inv.environ)},{' '}
                 {inv.inventeur} ({inv.lieu}). {inv.resume}{' '}
-                <a href={inv.source} target="_blank" rel="noreferrer">
-                  En savoir plus
-                  <span className="visually-hidden"> sur {inv.nom} (nouvel onglet)</span>
-                </a>
+                {inv.source && (
+                  <a href={inv.source} target="_blank" rel="noreferrer">
+                    En savoir plus
+                    <span className="visually-hidden"> sur {inv.nom} (nouvel onglet)</span>
+                  </a>
+                )}
               </li>
             )
           })}

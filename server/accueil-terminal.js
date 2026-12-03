@@ -1,4 +1,4 @@
-import { INVENTIONS } from '../src/data/inventions.js'
+import { INVENTIONS, formaterAnnee, getInvention } from '../src/data/inventions.js'
 
 const ACCUEIL = `Le Casino des Inventions
 
@@ -7,11 +7,54 @@ Le croupier vous ouvre les portes d'un musée de ${INVENTIONS.length} inventions
 Explorez le casino et jouez pour redécouvrir les réussites de l'humanité.
 
 Commandes disponibles
-  curl -sL --max-time 10 URL_DU_SITE   Afficher cet accueil
+  curl -sL --max-time 10 "$URL/"                 Accueil
+  curl -sL --max-time 10 "$URL/inventions"       Catalogue
+  curl -sL --max-time 10 "$URL/inventions/webb"  Exemple de fiche
+  curl -sL --max-time 10 "$URL/souvenirs"        Mur des souvenirs
 `
 
-function accueilTerminal(req, res, next) {
-  if (req.url?.split('?', 1)[0] !== '/' || !['GET', 'HEAD'].includes(req.method)) return next()
+function ecran(titre, contenu) {
+  const lignes = contenu.flatMap((ligne) => ligne.match(/.{1,78}(?:\s|$)|\S{1,78}/gu) ?? [''])
+  return `${titre}\n${'='.repeat(titre.length)}\n\n${lignes.map((ligne) => ligne.trimEnd()).join('\n')}\n`
+}
+
+function repondre(res, corps, statut = 200, json = false) {
+  res.statusCode = statut
+  res.setHeader('Cache-Control', 'no-store')
+  res.setHeader(
+    'Content-Type',
+    json ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8',
+  )
+  res.end(corps)
+}
+
+async function epingler(req, res, souvenirs) {
+  if (req.headers['content-type']?.split(';')[0] !== 'application/x-www-form-urlencoded') {
+    return repondre(res, 'Envoyez un formulaire id=...\n', 415)
+  }
+  let corps = ''
+  for await (const bloc of req.iterator({ destroyOnReturn: false })) {
+    corps += bloc
+    if (corps.length > 1024) return repondre(res, 'Formulaire trop long.\n', 413)
+  }
+  const id = new URLSearchParams(corps).get('id')
+  const invention = getInvention(id)
+  if (!invention) return repondre(res, 'Invention introuvable.\n', 404)
+  const nouveau = !souvenirs.has(id)
+  souvenirs.add(id)
+  repondre(res, `Souvenir épinglé : ${invention.nom}\nMur : /souvenirs\n`, nouveau ? 201 : 200)
+}
+
+function accueilTerminal(req, res, next, souvenirs) {
+  const chemin = req.url?.split('?', 1)[0]
+  if (chemin === '/souvenirs' && req.method === 'POST') {
+    void epingler(req, res, souvenirs).catch(next)
+    return
+  }
+  if (!['GET', 'HEAD'].includes(req.method)) return next()
+  if (chemin === '/api/souvenirs') return repondre(res, JSON.stringify([...souvenirs]), 200, true)
+  const fiche = /^\/inventions\/([\w-]+)$/.exec(chemin)
+  if (!fiche && !['/', '/inventions', '/souvenirs'].includes(chemin)) return next()
 
   res.setHeader('Vary', 'Accept, User-Agent')
 
@@ -29,12 +72,49 @@ function accueilTerminal(req, res, next) {
   const texte = accept.get('text/plain') ?? (curl && (accept.get('text/*') ?? accept.get('*/*')))
   if (accept.get('text/html') || !texte) return next()
 
-  res.setHeader('Content-Type', 'text/plain; charset=utf-8')
-  res.end(req.method === 'HEAD' ? undefined : ACCUEIL)
+  let corps = ACCUEIL
+  if (chemin === '/inventions') {
+    corps = ecran('Catalogue des inventions', [
+      ...[...INVENTIONS]
+        .reverse()
+        .flatMap((inv) => [
+          `${formaterAnnee(inv.annee, inv.environ)} | ${inv.nom}`,
+          `  /inventions/${inv.id}`,
+        ]),
+      '',
+      'Accueil : /   Mur : /souvenirs',
+    ])
+  }
+  if (fiche) {
+    const inv = getInvention(fiche[1])
+    if (!inv) return repondre(res, 'Invention introuvable.\nCatalogue : /inventions\n', 404)
+    corps = ecran(inv.nom, [
+      `${formaterAnnee(inv.annee, inv.environ)} | ${inv.inventeur} | ${inv.lieu}`,
+      '',
+      inv.resume,
+      '',
+      inv.source ? `Source : ${inv.source}` : 'Souvenir fictif.',
+      '',
+      `curl -sL -d 'id=${inv.id}' "$URL/souvenirs"`,
+      'Catalogue : /inventions',
+    ])
+  }
+  if (chemin === '/souvenirs') {
+    corps = ecran('Mur des souvenirs', [
+      ...(souvenirs.size
+        ? [...souvenirs].map((id) => getInvention(id).nom)
+        : ['Aucun souvenir épinglé.']),
+      '',
+      'Catalogue : /inventions',
+    ])
+  }
+  repondre(res, corps)
 }
 
 function installerAccueilTerminal(server) {
-  server.middlewares.use(accueilTerminal)
+  // shortcut: stocké en mémoire jusqu’au redémarrage, utiliser Firestore pour le déploiement.
+  const souvenirs = new Set()
+  server.middlewares.use((req, res, next) => accueilTerminal(req, res, next, souvenirs))
 }
 
 export default {
