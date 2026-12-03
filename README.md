@@ -1,99 +1,77 @@
-# Nuit de l'Info — base du projet
+# 🎰 Le Casino des Inventions
 
-Stack 100 % gratuite :
+Projet de la **Nuit de l'Info 2026**. Sujet : un musée des inventions humaines remarquables.
+Défi visé : **CGI — « All in sur l'expérience utilisateur »** (ergonomie et accessibilité).
 
-| Rôle            | Outil                                 | Offre gratuite                           |
-| --------------- | ------------------------------------- | ---------------------------------------- |
-| Front           | React 19 + Vite + React Router        | —                                        |
-| Base de données | Firebase Firestore (+ Auth si besoin) | Plan Spark, sans carte bancaire          |
-| Hébergement     | Firebase Hosting                      | 10 Go stockage, 360 Mo/jour de transfert |
-| CI / CD         | GitHub Actions                        | Gratuit pour les dépôts publics          |
-| Qualité         | oxlint + Prettier                     | —                                        |
+Le musée est un casino en 3D dans le navigateur : chaque machine est une salle du musée.
+On joue pour découvrir des inventions, on apprend pour gagner des jetons. Aucun argent réel.
 
-> ⚠️ Firebase **Storage** (upload d'images) n'est plus disponible sur le plan gratuit.
-> Les images de la charte vont dans `public/` ou `src/assets/`.
+- **Site en ligne** : <https://nuit-sans-fin.web.app> (mis à jour à chaque push sur `main`)
+- **Règles pour toute l'équipe et toutes les IA** : [AGENTS.md](AGENTS.md) — à lire en premier
 
-## Démarrer (chaque membre de l'équipe)
+## Démarrer
 
 ```bash
-git clone <url-du-depot> && cd <dossier>
+git clone git@github.com:MarcuSabon/nuit-sans-fin.git && cd nuit-sans-fin
 npm install
-cp .env.example .env.local   # puis coller la config Firebase (demander à l'équipe)
+cp .env.example .env.local   # config Firebase : demander à l'équipe (jamais sur Git)
 npm run dev                  # http://localhost:5173
 ```
 
-## Scripts
+La page Démo (`/demo`) a besoin de `.env.local` ; le casino fonctionne sans.
 
-| Commande               | Effet                                         |
-| ---------------------- | --------------------------------------------- |
-| `npm run dev`          | Serveur de dev avec rechargement à chaud      |
-| `npm run build`        | Build de production dans `dist/`              |
-| `npm run check`        | Lint + format + build (à lancer avant une PR) |
-| `npm run format`       | Formate tout le code                          |
-| `npm run deploy`       | Déploiement manuel sur Firebase Hosting       |
-| `npm run deploy:rules` | Publie les règles de sécurité Firestore       |
+## Se répartir le travail
 
-## Organisation du code
+Chaque personne prend **une zone** (détail : AGENTS.md §4) et travaille sur sa branche :
 
-```
-src/
-  styles/theme.css     ← CHARTE GRAPHIQUE (couleurs, polices, espacements) : seul fichier à toucher
-  styles/base.css      ← styles communs (boutons, champs, mise en page)
-  lib/firebase.js      ← connexion Firebase, importer { db, auth } depuis ici
-  hooks/               ← hooks réutilisables (useCollection = lecture Firestore temps réel)
-  components/          ← composants partagés (Layout = header + footer)
-  pages/               ← une page = un fichier, déclarée dans App.jsx
-  assets/              ← images importées dans le code
-public/                ← fichiers servis tels quels (favicon, images, polices)
-firestore.rules        ← règles de sécurité de la base (fermée par défaut)
-```
-
-## Workflow d'équipe (3 à 6 personnes)
-
-1. Une tâche = une branche : `git switch -c feat/nom-de-la-tache`
-2. Commits petits et fréquents, push régulier.
-3. Ouvrir une **pull request** vers `main` → la CI vérifie le code et Firebase poste
-   une **URL d'aperçu** du site dans la PR.
-4. Une autre personne relit → merge → le site en ligne est mis à jour automatiquement.
-
-Ne jamais pousser `.env.local` (il est ignoré par Git).
-
-## Mise en place unique (à faire avant le jour J)
-
-### 1. Projet Firebase
-
-1. <https://console.firebase.google.com> → **Ajouter un projet** (Analytics inutile).
-2. **Build > Firestore Database** → Créer → mode production. (Projet actuel : base `(default)`
-   en région `nam5`, États-Unis — choix assumé, la région ne peut plus être changée.)
-3. **Paramètres du projet > Vos applications** → icône `</>` (Web) → copier la config
-   dans `.env.local`.
-4. Mettre l'ID du projet dans `.firebaserc`.
-5. `npx firebase login` puis `npm run deploy:rules` et `npm run deploy`.
-
-### 2. Déploiement automatique depuis GitHub
-
-À lancer **une seule fois, dans un terminal sur ton PC**, depuis le dossier du projet :
+| Qui ?      | Quoi                                                                |
+| ---------- | ------------------------------------------------------------------- |
+| 1 par jeu  | Une machine : `src/casino/machines/<id>/` (roulette, cartes, roue…) |
+| 1 personne | La composante IA : `src/ia/` (le cœur de la note du défi)           |
+| 1 personne | La salle 3D et les modèles : `src/casino/`, `public/modeles/`       |
+| 1 personne | Contenu du musée : `src/data/inventions.js` (sources obligatoires)  |
+| 1 personne | Charte, accessibilité, relecture : `src/styles/`, tests clavier     |
 
 ```bash
-npx firebase init hosting:github
+git switch -c feat/ma-tache     # une branche par tâche
+npm run check                   # avant chaque commit
+git push -u origin feat/ma-tache  # puis ouvrir une PR : un lien d'aperçu est posté dedans
 ```
 
-Cette commande ouvre le navigateur pour autoriser Firebase sur GitHub, puis ajoute
-automatiquement le secret `FIREBASE_SERVICE_ACCOUNT_NUIT_SANS_FIN` au dépôt (déjà utilisé
-par `deploy.yml`). Elle génère aussi deux fichiers `.github/workflows/firebase-hosting-*.yml` :
-**les supprimer**, `deploy.yml` fait déjà le travail.
+## Utiliser les agents IA
 
-Ajouter ensuite dans **GitHub > Settings > Secrets and variables > Actions** les six
-variables de `.env.example` (`VITE_FIREBASE_API_KEY`, …) avec les mêmes valeurs que `.env.local`.
+Tous les outils lisent les mêmes règles, générées depuis `AGENTS.md` :
 
-> La config Web Firebase n'est pas un vrai secret (elle finit dans le JS du site) :
-> la sécurité repose sur `firestore.rules`. Ajouter une règle pour chaque nouvelle collection.
+| Outil                   | Fichier lu                                          |
+| ----------------------- | --------------------------------------------------- |
+| Claude Code             | `CLAUDE.md` (importe AGENTS.md) + `.claude/agents/` |
+| Antigravity / Gemini    | `.agent/rules/regles-projet.md`, `GEMINI.md`        |
+| Cursor, Windsurf, Codex | `AGENTS.md`                                         |
+| GitHub Copilot          | `.github/copilot-instructions.md`                   |
 
-## Check-list du jour J
+Pour changer une règle : modifier **AGENTS.md** puis `npm run agents:sync`
+(la CI refuse les copies pas à jour).
 
-- [ ] Lire le sujet et les défis choisis
-- [ ] Remplir `theme.css` avec la charte graphique
-- [ ] Renommer le site (titre dans `index.html` et `Layout.jsx`, favicon)
-- [ ] Supprimer ou transformer la page Démo
-- [ ] Une règle Firestore par collection
-- [ ] Tester sur mobile et au clavier (accessibilité)
+Commence tes demandes par le rôle : « Rôle : machine — crée la Roulette du temps… ».
+Dans Claude Code : « Utilise l'agent machine pour… ». Rôles : `machine`, `scene3d`, `ia`,
+`contenu`, `data`, `designer`, `frontend`, `reviewer`.
+
+## Commandes
+
+| Commande               | Effet                                                 |
+| ---------------------- | ----------------------------------------------------- |
+| `npm run dev`          | Serveur de développement                              |
+| `npm run check`        | Règles des agents + lint + format + build             |
+| `npm run format`       | Formate tout le code                                  |
+| `npm run agents:sync`  | Régénère les règles de chaque outil IA                |
+| `npm run deploy`       | Déploiement manuel (secours, normalement automatique) |
+| `npm run deploy:rules` | Publie les règles de sécurité Firestore               |
+
+## Infrastructure (déjà en place)
+
+- Hébergement **Firebase Hosting**, base **Firestore** (région `nam5`), projet `nuit-sans-fin`.
+- **GitHub Actions** : `ci.yml` vérifie chaque push et PR ; `deploy.yml` met en ligne `main` et
+  crée un aperçu pour chaque PR. Secrets GitHub : `FIREBASE_SERVICE_ACCOUNT_NUIT_SANS_FIN` et
+  les six `VITE_FIREBASE_*`.
+- La config Web Firebase n'est pas un vrai secret (elle finit dans le JS du site) : la sécurité
+  repose sur `firestore.rules`.

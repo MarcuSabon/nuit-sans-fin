@@ -31,6 +31,16 @@
   --radius: 0.5rem;
   --shadow: 0 4px 16px rgb(0 0 0 / 0.08);
   --max-width: 72rem;
+
+  /* Casino — aussi lues par la 3D via useCouleursCasino() */
+  --casino-fond: #140c10;
+  --casino-tapis: #0e4d33;
+  --casino-bois: #5a2e1b;
+  --casino-or: #d4af37;
+  --casino-rouge: #b3202a;
+  --casino-creme: #f3e9d2;
+  --casino-metal: #b8b8c0;
+  --casino-neon: #ff3fa4;
 }
 
 /* Mode sombre automatique */
