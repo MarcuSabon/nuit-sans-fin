@@ -1,0 +1,197 @@
+---
+trigger: always_on
+---
+
+<!-- Fichier GÉNÉRÉ depuis AGENTS.md par `npm run agents:sync` : ne pas modifier à la main. -->
+
+# AGENTS.md — règles communes à toutes les IA et à toute l'équipe
+
+> **Fichier source unique.** Tout agent IA (Claude Code, Antigravity/Gemini, Cursor, Windsurf,
+> Copilot, Codex…) et tout membre de l'équipe suit ces règles.
+> Les copies pour chaque outil (`GEMINI.md`, `.agent/rules/`, `.github/copilot-instructions.md`)
+> sont **générées** par `npm run agents:sync` : ne modifie que ce fichier, puis lance la commande.
+> `CLAUDE.md` importe ce fichier directement.
+
+## 1. Le projet
+
+- **Événement** : Nuit de l'Info 2026 (nuit du 3 au 4 décembre), équipe de 3 à 6 personnes.
+- **Sujet national** : un musée des inventions humaines remarquables.
+- **Défi visé** : CGI — « All in sur l'expérience utilisateur » (thème : ergonomie et accessibilité).
+  Une fonctionnalité inspirée du casino, intégrée au projet principal, qui apporte une vraie valeur,
+  avec une composante IA utile, et **sans aucun argent réel**.
+  Critères du jury : pertinence, intégration, mécanique casino détournée, composante IA utile,
+  qualité de l'expérience (design, fluidité, clarté), qualité technique (code, architecture).
+  Bonus : +1 par clin d'œil casino (easter egg, 404 thématisée, mode aléatoire, avatars, sons…)
+  et +1 si le site est en ligne (il l'est : déploiement automatique de `main`).
+- **Concept : le Casino des Inventions.** Le musée EST un casino en 3D dans le navigateur.
+  Chaque machine est une salle du musée : jouer, c'est découvrir des inventions.
+  Les jetons se gagnent en apprenant (jamais achetés). L'IA adapte ce que révèlent les machines
+  aux intérêts et au niveau du visiteur.
+
+## 2. Règles d'or (non négociables)
+
+1. **Aucun argent réel**, aucun achat, aucune incitation au jeu d'argent. Les jetons sont virtuels
+   et se gagnent en apprenant. Chaque jeu affiche ses vraies probabilités de gain.
+2. **Tout est faisable sans la 3D.** Chaque machine fonctionne dans la vue 2D (HTML, clavier,
+   lecteur d'écran). La 3D est un plus visuel, jamais un passage obligé.
+3. **Accessibilité d'abord** (c'est le thème du défi) : voir §6.
+4. **Site rapide et sobre** : la 3D est chargée à la demande, rendu `frameloop="demand"`,
+   modèles glTF < 2 Mo chacun, textures ≤ 1024 px, aucune dépendance lourde sans accord.
+5. **Contenu historique sourcé** : chaque invention a une source (Wikipédia FR au minimum).
+   Ne jamais inventer une date ou un fait ; en cas de doute, `aVerifier: true`.
+6. **`main` est en ligne** (déployé à chaque push) : `npm run check` doit passer avant tout commit.
+7. **Sécurité** : jamais de secret dans le code, jamais lire ni commiter `.env.local`,
+   jamais `git push --force` sur `main`.
+8. **Jamais d'attribution IA** dans les commits ou PR (pas de ligne `Co-Authored-By`).
+9. **Français partout** : textes, commentaires, noms de fichiers métier, messages de commit.
+
+## 3. Stack (ne pas en changer sans accord de l'équipe)
+
+- React 19.3 + Vite + React Router (`react-router`, pas `react-router-dom`).
+  **Ne pas passer React en 19.4** : React Three Fiber 9 ne le supporte pas encore.
+- 3D : `three` 0.187 + `@react-three/fiber` 9 + `@react-three/drei` 10. Aucun autre moteur 3D.
+- JavaScript (pas de TypeScript). Composants fonctionnels (seule exception : `ErreurBoundary`).
+- CSS simple avec variables (`src/styles/theme.css`) : pas de Tailwind, pas de librairie UI.
+- Firebase : Firestore (+ Auth si besoin), Hosting via GitHub Actions. Pas de Storage (payant).
+- IA : uniquement dans le navigateur, gratuite (voir §7).
+- Toute nouvelle dépendance npm est justifiée dans la PR.
+
+## 4. Architecture et zones
+
+```
+src/
+  casino/                  Salle 3D (React Three Fiber)
+    Casino.jsx             Canvas, caméra, lumières, placement des machines
+    Salle.jsx              Sol, murs, décor
+    machines/
+      registre.js          Liste des machines actives (une ligne par machine)
+      _modele/             Machine vide à copier pour en créer une
+      <id>/index.js        Fiche de la machine (nom, mécanique, position…)
+      <id>/Modele.jsx      Apparence 3D
+      <id>/Jeu.jsx         Le jeu en HTML, affiché dans un panneau accessible
+  ia/                      Composante IA (API stable utilisée par les machines)
+  data/inventions.js       Catalogue des inventions du musée
+  lib/, hooks/             Firebase, progression (jetons, découvertes), utilitaires
+  components/              UI partagée : panneau, liste des machines, barre du casino
+  pages/                   Pages ; App.jsx déclare les routes
+  styles/                  theme.css (charte) et base.css
+public/                    Fichiers servis tels quels (modèles .glb, sons, images)
+```
+
+**Une zone = une personne à la fois.** Un agent ne modifie pas la zone d'un autre : il décrit son
+besoin dans sa PR ou son résumé. Pour cadrer un agent, commence ta demande par « Rôle : … ».
+
+| Rôle       | Zone                                                          |
+| ---------- | ------------------------------------------------------------- |
+| `machine`  | `src/casino/machines/<id>/` (une machine complète, un auteur) |
+| `scene3d`  | `src/casino/*.jsx` (salle, caméra, lumières), `public/*.glb`  |
+| `ia`       | `src/ia/`                                                     |
+| `contenu`  | `src/data/`                                                   |
+| `data`     | `src/lib/`, `src/hooks/`, `firestore.rules`, `firebase.json`  |
+| `designer` | `src/styles/`, `src/components/` (apparence), `public/`       |
+| `frontend` | `src/pages/`, `src/App.jsx`, `src/components/` (logique)      |
+| `reviewer` | lecture seule sur tout le projet                              |
+
+## 5. Contrats entre zones
+
+1. **Machine** : `machines/<id>/index.js` exporte par défaut
+   `{ id, nom, accroche, mecanique, probabilites, position: [x, y, z], rotation, Modele, Jeu }`
+   où `Modele` et `Jeu` sont chargés avec `lazy()`. Elle est active dès qu'elle est ajoutée
+   à `registre.js`. `Modele` reçoit `{ actif, survol }`. `Jeu` reçoit `{ fermer }`.
+2. **Progression** : uniquement via `useProgression()` (`src/hooks/useProgression.js`) →
+   `{ jetons, decouvertes, gagnerJetons(n), depenserJetons(n) → booléen, enregistrer(id, resultat) }`
+   avec `resultat` ∈ `'vu' | 'reussi' | 'rate'`. Les jetons ne sont jamais négatifs.
+3. **Inventions** : uniquement via `src/data/inventions.js` (`INVENTIONS`, `getInvention(id)`,
+   `CATEGORIES`, `formaterAnnee(annee)`). Schéma au §8.
+4. **IA** : les machines appellent seulement les fonctions de `src/ia/index.js`, jamais une
+   librairie de modèle directement. Toute fonction IA a un repli sans modèle.
+5. **Couleurs, polices, espacements** : uniquement via les variables de `theme.css`,
+   y compris en 3D (lire les variables `--casino-*` avec `useCouleursCasino()`).
+6. **Firestore** : les pages et machines n'importent jamais `firebase/*` ; elles passent par
+   `src/lib/` ou `src/hooks/`. Nouvelle collection = règle dans `firestore.rules` + ligne au §9.
+7. **Nouvelle page** : fichier dans `src/pages/`, `<Route>` dans `App.jsx`, lien dans `Layout.jsx`.
+
+## 6. Accessibilité et ergonomie (thème du défi : c'est noté)
+
+- Tout est utilisable **au clavier** (Tab, Entrée, Échap), avec un focus visible.
+- La vue 3D est `aria-hidden` : la **liste des machines** (HTML) porte la navigation et reste
+  toujours disponible. Sans WebGL, le site bascule seul en vue 2D.
+- Les panneaux de jeu sont des `<dialog>` : titre, fermeture par Échap, focus rendu à l'ouverture
+  et au retour.
+- Résultats annoncés avec `aria-live="polite"` (gains, bonnes réponses), pas chaque animation.
+- `prefers-reduced-motion` respecté : pas d'animation de caméra ni de rouleaux.
+- Contraste ≥ 4.5:1, cibles cliquables ≥ 44 px, jamais d'information portée par la couleur seule.
+- Sons coupés par défaut, avec un bouton visible. Aucun flash de plus de 3 fois par seconde.
+- Pas de limite de temps imposée. Règles et probabilités affichées avant de jouer.
+- Tester à 375 px de large, au zoom 200 %, au clavier seul.
+
+## 7. Composante IA
+
+- **Utile, pas décorative** : elle choisit et adapte le contenu (recommandations, difficulté,
+  indices, explications), et l'interface dit ce qu'elle fait.
+- **Dans le navigateur, gratuite, sans clé** : rien n'est envoyé à un serveur d'IA.
+- **Chargée à la demande**, avec barre de progression, et sur action du visiteur si elle pèse
+  plus de 10 Mo. **Toujours un repli** : le site marche sans le modèle.
+- Pistes évaluées : embeddings multilingues via `@huggingface/transformers`
+  (environ 118 Mo, sur processeur, marche sur tous les PC ; le modèle 23 Mo ne comprend que
+  l'anglais) ; LLM local via WebLLM (environ 1 Go, carte graphique WebGPU obligatoire).
+- État actuel : `src/ia/index.js` expose l'API ; l'implémentation est un repli heuristique
+  (privilégie les inventions jamais vues). À remplacer par un vrai modèle sans changer l'API.
+
+## 8. Contenu : schéma d'une invention
+
+```js
+{
+  id: 'imprimerie',            // identifiant unique, minuscules, sans accent
+  nom: "L'imprimerie à caractères mobiles",
+  annee: 1450,                 // nombre ; négatif = avant J.-C.
+  environ: true,               // date approximative (« vers 1450 »)
+  inventeur: 'Johannes Gutenberg',
+  lieu: 'Mayence',
+  categorie: 'communication',  // une clé de CATEGORIES
+  resume: 'Une phrase claire, écrite par l\'équipe (pas copiée).',
+  source: 'https://fr.wikipedia.org/wiki/…',
+  aVerifier: false,            // true si un doute subsiste
+}
+```
+
+## 9. Schéma Firestore
+
+| Collection | Champs                                    | Accès                      |
+| ---------- | ----------------------------------------- | -------------------------- |
+| `messages` | `text` (string ≤ 280), `createdAt` (date) | lecture publique, création |
+
+La progression (jetons, découvertes) est stockée dans le navigateur (`localStorage`).
+
+## 10. Git et travail en équipe
+
+- Une tâche = une branche `feat/…` ou `fix/…`, puis une pull request vers `main`.
+  La PR reçoit un lien d'aperçu Firebase : on teste dessus avant de fusionner.
+- `git pull --rebase` souvent, petits commits, messages courts à l'impératif.
+- Fusionner seulement si la CI est verte. `main` doit toujours marcher : il est en ligne.
+
+## 11. Recettes
+
+- **Ajouter une machine** : copier `src/casino/machines/_modele/` vers `machines/<id>/`, remplir
+  `index.js` (choisir une `position` libre), ajouter une ligne dans `registre.js`,
+  puis vérifier en vue 3D **et** en vue 2D. Exemple complet : `machines/jackpot/`.
+- **Ajouter une invention** : une entrée dans `src/data/inventions.js`, avec une source.
+- **Ajouter un modèle 3D** : fichier `.glb` compressé dans `public/modeles/`, licence notée
+  dans `public/modeles/CREDITS.md` (privilégier CC0, par exemple les kits de Kenney).
+- **Bonus casino visés** : 404 « Rien ne va plus » (fait), mode aléatoire « Faites vos jeux »
+  (fait), sons, avatars-jetons, code Konami → jackpot, favicon en jeton.
+
+## 12. Avant de dire « terminé »
+
+- `npm run check` passe (règles des agents, lint, format, build).
+- Testé dans le navigateur : vue 3D, vue 2D, clavier seul, 375 px, aucune erreur en console.
+
+## 13. Commandes
+
+| Commande              | Effet                                                    |
+| --------------------- | -------------------------------------------------------- |
+| `npm run dev`         | Serveur de dev sur http://localhost:5173                 |
+| `npm run check`       | Vérifie tout (à lancer avant chaque commit)              |
+| `npm run format`      | Formate le code                                          |
+| `npm run agents:sync` | Régénère les règles de chaque outil IA depuis ce fichier |
+| `npm run deploy`      | Déploiement manuel (secours)                             |

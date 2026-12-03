@@ -1,0 +1,7 @@
+# Fins de ligne LF pour toute l'équipe (Windows compris) : évite les faux conflits.
+* text=auto eol=lf
+*.glb binary
+*.png binary
+*.jpg binary
+*.mp3 binary
+*.ogg binary

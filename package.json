@@ -10,15 +10,20 @@
     "lint": "oxlint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run lint && npm run format:check && npm run build",
+    "check": "npm run agents:check && npm run lint && npm run format:check && npm run build",
     "deploy": "npm run build && firebase deploy --only hosting",
-    "deploy:rules": "firebase deploy --only firestore:rules"
+    "deploy:rules": "firebase deploy --only firestore:rules",
+    "agents:sync": "node scripts/agents-sync.mjs",
+    "agents:check": "node scripts/agents-sync.mjs --check"
   },
   "dependencies": {
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
     "firebase": "^13.4.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-router": "^8.5.1"
+    "react": "~19.3.1",
+    "react-dom": "~19.3.1",
+    "react-router": "^8.5.1",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",
