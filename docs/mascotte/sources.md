@@ -11,11 +11,17 @@ la publication d'une première image, pas nécessairement la fabrication d'un in
 | Ombre d'un trou noir         | 2019 : publication de l'image de M87*.                            | [ESO, image de la collaboration EHT](https://www.eso.org/public/images/eso1907a/)                                                                |
 | Images scientifiques de Webb | 2022 : présentation d'une première série d'images et de spectres. | [NASA, communiqué du 12 juillet 2022](https://www.nasa.gov/news-release/nasa-reveals-webb-telescopes-first-images-of-unseen-universe/)           |
 
-Les huit entrées de 2027 à 2046 sont des créations narratives de l'équipe, avec
+Le catalogue intègre aussi les fiches du défi terminal :
+[LIGO, détection de septembre 2015](https://www.ligo.caltech.edu/page/timeline) et
+[Webb, premières images de 2022](https://science.nasa.gov/mission/webb/webbs-first-images/).
+Leurs identifiants sont conservés pour les liens et souvenirs épinglés du terminal.
+
+Les neuf entrées de 2027 à 2046 sont des créations narratives de l'équipe, avec
 `fiction: true` et `source: null`. Chaque apparition porte « Souvenir du futur — fiction ».
 Leur inventeur et leur lieu sont eux aussi explicitement imaginés. Aucune source réelle
 ne leur est attribuée.
 
 Le contrôle automatisé `tests/catalogue.test.js` vérifie les bornes chronologiques,
-l'unicité des années et des identifiants, les catégories et la distinction fait/fiction.
+l'unicité des identifiants, les catégories et la distinction fait/fiction.
+Des années communes sont possibles ; les quiz doivent accepter les ex æquo.
 Il vérifie le schéma, pas le contenu des pages sources.

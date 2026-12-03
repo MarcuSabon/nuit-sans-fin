@@ -1,15 +1,19 @@
-# TODO — Défi mascotte CESI Arras
+# TODO — Casino des Inventions
+
+Suivi partagé des défis. Chaque bloc conserve ses responsables et ses validations.
+
+## TODO — Défi mascotte CESI Arras
 
 Défi : [Faire revenir une mascotte d'antan](https://www.nuitdelinfo.com/defis/01a21535-bf5f-7f01-a633-6e0c4f96e38a).
 Cadrage, choix d'interface et plan : [README mascotte](docs/mascotte/README.md).
 Règles de travail : [AGENTS.md](AGENTS.md).
 
-**État : développement et bonus réalisés ; 11 tests de logique et 14 scénarios navigateur validés.**
+**État : développement et bonus réalisés ; 12 tests Node, dont le terminal, et 14 scénarios navigateur.**
 La demande de réalisation autonome couvre les zones et dépendances de ce chantier.
 L'écoute manuelle avec un lecteur d'écran et les opérations finales de rendu restent identifiées.
 Les choix techniques et visuels retenus sont décrits dans la [fiche M0](docs/mascotte/cadrage.md).
 
-## Comment utiliser cette liste
+### Comment utiliser cette liste
 
 - Suivre l'ordre des lots ; chaque lot doit laisser le casino utilisable.
 - Affecter un responsable à chaque lot et réserver les zones concernées avant de modifier le code.
@@ -20,7 +24,7 @@ Les choix techniques et visuels retenus sont décrits dans la [fiche M0](docs/ma
 - Exécuter `npm run check` avant chaque commit. Ne pas modifier les règles communes pour
   contourner une difficulté d'intégration.
 
-## Vue d'ensemble et dépendances
+### Vue d'ensemble et dépendances
 
 | Lot                 | Priorité | Durée indicative       | Dépend de                    | Résultat attendu                                    |
 | ------------------- | -------- | ---------------------- | ---------------------------- | --------------------------------------------------- |
@@ -35,7 +39,7 @@ Les choix techniques et visuels retenus sont décrits dans la [fiche M0](docs/ma
 
 Budget de base : **5 h 20**, hors attente de revue et marge de correction.
 
-## M0 — Cadrer la contribution
+### M0 — Cadrer la contribution
 
 Responsabilité : chantier mascotte, pris en charge dans cette réalisation.
 
@@ -57,7 +61,7 @@ Jackpot, la Roue, la navigation HTML et le catalogue. Aucun travail n'est attrib
 **Critère de sortie :** chaque message a une source d'état réelle, chaque bouton une action définie,
 et les responsabilités sont connues. Aucune dépendance à un modèle IA pour commencer.
 
-## M1 — Construire une aide manuelle accessible
+### M1 — Construire une aide manuelle accessible
 
 Responsabilité : chantier mascotte, interface et dessin. Fichiers proposés dans le README mascotte.
 
@@ -76,7 +80,7 @@ Responsabilité : chantier mascotte, interface et dessin. Fichiers proposés dan
 **Critère de sortie :** dans le menu puis dans le dialogue du Jackpot, ouvrir, lire et fermer
 l'aide au clavier. Le jeu reste utilisable lorsque l'aide est fermée.
 
-## M2 — Donner le contrôle et mémoriser les choix
+### M2 — Donner le contrôle et mémoriser les choix
 
 Responsabilité : chantier mascotte, interface et stockage.
 
@@ -96,11 +100,11 @@ Responsabilité : chantier mascotte, interface et stockage.
 **Critère de sortie :** recharger conserve les réglages. Le silence coupe les suggestions,
 mais une demande explicite d'aide fonctionne. Le stockage bloqué ne produit pas d'erreur.
 
-## M3 — Réagir à trois situations et maîtriser la fréquence
+### M3 — Réagir à trois situations et maîtriser la fréquence
 
 Responsabilité : chantier mascotte, intégration et Jackpot.
 
-### M3-A — Politique commune de messages
+#### M3-A — Politique commune de messages
 
 - [x] **M3.1** Séparer le choix du message de son affichage pour pouvoir tester les règles sans la 3D.
 - [x] **M3.2** Appliquer l'ordre des filtres : silence, fréquence à la demande, réduction, contexte autorisé, déduplication et délai minimal.
@@ -113,20 +117,20 @@ Responsabilité : chantier mascotte, intégration et Jackpot.
 - [x] **M3.9** Suspendre les interventions pendant les rouleaux, la question et une saisie ; nettoyer les abonnements au démontage.
 - [x] **M3.10** Laisser au visiteur le temps de lire : pas de disparition automatique imposée.
 
-### M3-B — Accueil
+#### M3-B — Accueil
 
 - [x] **M3.11** Déclencher l'accueil à la première présentation du menu de visite, pas à chaque rendu React.
 - [x] **M3.12** Limiter l'accueil à une fois par session et vérifier le comportement sous `StrictMode`.
 - [x] **M3.13** Présenter le rôle de Mémo et proposer de découvrir le Jackpot ; ne pas diriger vers un jeu en construction.
 
-### M3-C — Solde insuffisant
+#### M3-C — Solde insuffisant
 
 - [x] **M3.14** Lire le solde via `useProgression()`, sans importer directement le stockage de progression.
 - [x] **M3.15** Déclencher l'aide uniquement si le Jackpot est dans une phase où le secours gratuit est disponible et le solde inférieur à un.
 - [x] **M3.16** Expliquer le bouton de secours existant ; ne pas attribuer de jetons depuis la mascotte.
 - [x] **M3.17** Invalider cette aide si le solde remonte ou si le visiteur quitte la machine.
 
-### M3-D — Réponse au quiz
+#### M3-D — Réponse au quiz
 
 - [x] **M3.18** Recevoir un événement de réponse avec identifiant unique ; ne pas déduire une partie des compteurs globaux.
 - [x] **M3.19** Réagir une seule fois même si le jeu enregistre plusieurs inventions pour une réponse.
@@ -138,7 +142,7 @@ Responsabilité : chantier mascotte, intégration et Jackpot.
 **Critère de sortie :** reproduire les trois contextes dans le vrai casino, en espaçant les
 événements selon le réglage choisi. Aucun contexte ne dépend d'un bouton de démonstration public.
 
-## M4 — Relier les messages à des actions utiles
+### M4 — Relier les messages à des actions utiles
 
 Responsabilité : chantier mascotte, intégration et Jackpot.
 
@@ -156,11 +160,11 @@ Responsabilité : chantier mascotte, intégration et Jackpot.
 **Critère de sortie :** partir d'un solde nul, atteindre le vrai secours par l'aide puis
 valider une fois : le crédit est de trois jetons. Afficher l'aide seule ne change pas le solde.
 
-## M5 — Fiabiliser et effectuer la recette
+### M5 — Fiabiliser et effectuer la recette
 
 Responsabilité : recette du chantier mascotte ; résultats détaillés dans [recette.md](docs/mascotte/recette.md).
 
-### Vérifications fonctionnelles ciblées
+#### Vérifications fonctionnelles ciblées
 
 - [x] **M5.1** Tester la lecture des préférences : clé absente, JSON invalide, types incorrects et valeurs inconnues.
 - [x] **M5.2** Tester les filtres : silence, à la demande, réduction, délai, priorité et événement déjà traité.
@@ -169,7 +173,7 @@ Responsabilité : recette du chantier mascotte ; résultats détaillés dans [re
 - [x] **M5.5** Tester les réouvertures et démontages : pas d'écouteurs dupliqués ni de nouvelle félicitation.
 - [x] **M5.6** Utiliser quelques tests de logique pure avec les outils existants ou le lanceur Node si adapté ; éviter une nouvelle dépendance lourde.
 
-### Recette dans le navigateur
+#### Recette dans le navigateur
 
 - [x] **M5.7** Parcourir accueil, aide, Jackpot, résultat et réglages avec Tab, Maj+Tab, Entrée, Espace et Échap.
 - [x] **M5.8** Vérifier le retour du focus après fermeture et l'absence de déplacement du focus sur une suggestion.
@@ -189,7 +193,7 @@ Responsabilité : recette du chantier mascotte ; résultats détaillés dans [re
 **Critère de sortie :** renseigner la recette du README mascotte avec les résultats réellement
 observés. Toute dépendance encore manquante est explicitement signalée avant intégration finale.
 
-## M6 — Préparer la démonstration et livrer
+### M6 — Préparer la démonstration et livrer
 
 Responsabilité : livraison de la contribution sur `dev-mascotte`, puis intégration d'équipe.
 
@@ -209,7 +213,7 @@ Responsabilité : livraison de la contribution sur `dev-mascotte`, puis intégra
 **Critère de sortie :** les cinq exigences du défi sont démontrables sur l'aperçu vérifié,
 et la personne chargée du rendu connaît l'URL et le scénario à présenter.
 
-## M7 — Bonus, uniquement après le socle
+### M7 — Bonus, uniquement après le socle
 
 - [x] **M7.1 — P1** Ajouter des expressions et transitions légères, désactivées en mouvement réduit.
 - [x] **M7.2 — P1** Accompagner une autre machine uniquement lorsqu'elle est réellement jouable.
@@ -219,3 +223,72 @@ et la personne chargée du rendu connaît l'URL et le scénario à présenter.
 
 En cas de retard, supprimer les bonus et limiter les expressions visuelles. Conserver les trois
 contextes, l'aide utile, les réglages persistants et l'accessibilité dans la première version.
+
+---
+
+## Défi Othila Academy « curl-moi ça »
+
+Le terminal est l'entrée texte du **Casino des Inventions**. En 2026, le croupier accueille un
+visiteur revenu de 2046 qui cherche à retrouver ses souvenirs. Le jury pourra parcourir les mêmes
+inventions que les joueurs du navigateur et épingler un souvenir sur un mur visible des deux côtés.
+
+### Organisation à deux
+
+- `dev-othila` est la branche commune du défi. Ce fichier y sert de tableau de suivi.
+- `dev-othila-yahya` est la branche de travail de Yahya. Le binôme crée sa branche depuis
+  `dev-othila` après l'intégration du casino.
+- Indiquer qui prend chaque tâche dans ce fichier et la cocher après vérification. Fusionner chaque
+  étape vérifiée par PR vers `dev-othila`. Le travail HTTP et le contenu peuvent avancer en parallèle.
+
+### Tickets
+
+- [x] **1 · Yahya · Intégrer le casino de `dev`.** Fusionner `origin/dev` dans
+      `dev-othila-yahya`, lancer `npm ci` et `npm run check`, puis ouvrir une PR vers
+      `dev-othila`. Vérifier dans le navigateur que `/` ouvre le casino et que le Jackpot se lance.
+      Le catalogue est dans `src/data/inventions.js` et la progression actuelle est dans
+      `src/lib/progression.js`.
+- [ ] **2 · Yahya · Valider l'accueil éliminatoire sur une URL publique.** Comparer le
+      déploiement d'une fonction HTTP derrière Firebase Hosting et celui d'un service Node qui sert
+      aussi le build Vite. Privilégier Firebase si le projet permet le déploiement de la fonction
+      et si la racine atteint bien celle-ci. Firebase donne la priorité aux fichiers statiques sur
+      les réécritures. Tester `/` avec le vrai `curl` et dans le navigateur dès ce ticket.
+  - [x] Accueil disponible en local avec `npm run dev` et `npm run preview`.
+  - [ ] Publier et vérifier les deux réponses sur la même URL publique.
+- [x] **3 · Binôme · Préparer le contenu et le parcours.** Enrichir le catalogue commun avec
+      des réussites sourcées à partir de 2006 et distinguer les souvenirs fictifs jusqu'en 2046.
+      Le catalogue commun inclut LIGO, James Webb et un souvenir fictif de 2046. Les trois écrans
+      sont `/inventions`, `/inventions/<id>` et `/souvenirs`.
+- [ ] **4 · Yahya et binôme · Relier une action aux deux interfaces.** Yahya branche une action
+      `POST /souvenirs` qui valide l'ID d'une invention et l'épingle une seule fois dans un mur
+      commun stocké dans Firestore. Le binôme affiche ce même mur dans le casino. Vérifier qu'un
+      nouvel épinglage via `curl -d "id=<id>" https://HOST/souvenirs` apparaît dans le terminal
+      et dans le navigateur sans connexion. La progression du Jackpot est actuellement stockée
+      dans le navigateur. Le mur commun donne une action vérifiable depuis les deux clients.
+  - [x] Épinglage par `curl` ou par le menu clavier, affiché automatiquement dans le mur web.
+  - [ ] Brancher la persistance Firestore pour le déploiement public.
+- [x] **5 · Binôme · Soigner l'écran fixe.** L'accueil représente le Grand Palais et son tapis
+      rouge en ASCII à partir du plan de la 3D. Les cinq zones ont des enseignes et leurs propres
+      illustrations. `npm run terminal` les rend accessibles au clavier, et les chemins `curl`
+      restent disponibles. Les tests mesurent la largeur après retrait des séquences ANSI.
+- [x] **Machines terminal.** `/jeux` propose le Jackpot, les Cartes, la Roulette, la Roue et
+      la Jonction de la Navette. Les deux modes utilisent les mêmes manches locales. Une bonne
+      réponse peut épingler une invention dans le mur visible côté web.
+- [ ] **6 · Ensemble · Valider le rendu.** Rejouer l'accueil, les trois écrans et l'épinglage
+      depuis un autre réseau, puis vérifier le navigateur sur la même URL. Conserver l'URL et les
+      commandes de démonstration et garder le site en ligne jusqu'au vendredi 11 décembre 2026.
+
+### Contrat de l'accueil
+
+```bash
+curl -sL --max-time 10 https://HOST
+```
+
+- La commande renvoie un statut `200` et `Content-Type: text/plain; charset=utf-8`, avec le nom
+  du casino, son propos en trois lignes et les commandes disponibles. Le corps est sans HTML.
+- La même URL ouvre le casino dans un navigateur. La réponse tient compte de `User-Agent` et
+  `Accept`. Vérifier dans les deux sens que le cache ne mélange pas HTML et texte.
+- Chaque commande de démonstration répond en moins de 10 secondes, tient sur 80 colonnes visibles
+  et fonctionne sans authentification.
+
+[Documentation Firebase Hosting et Cloud Functions](https://firebase.google.com/docs/hosting/functions)
+· [Priorité des réponses Firebase Hosting](https://firebase.google.com/docs/hosting/full-config#hosting_priority_order)

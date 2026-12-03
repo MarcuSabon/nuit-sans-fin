@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react'
-import { DICTIONNAIRE } from './dictionnaire'
-import { abonner, basculerLangue, changerLangue, lireLangue } from './langue'
+import { DICTIONNAIRE } from './dictionnaire.js'
+import { abonner, basculerLangue, changerLangue, lireLangue } from './langue.js'
 
 /**
  * Traduit une clé. Les valeurs du dictionnaire sont des chaînes (avec des {variables})

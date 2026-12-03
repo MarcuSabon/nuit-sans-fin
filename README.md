@@ -38,6 +38,39 @@ npm run dev                  # http://localhost:5173
 
 La page Démo (`/demo`) a besoin de `.env.local` ; le casino (sur `dev`) fonctionne sans.
 
+### Défi Othila en local
+
+Sur `dev-othila`, lancez `npm run dev`, puis ouvrez `http://localhost:5173` dans un navigateur
+pour jouer. Sur la même adresse, la commande suivante affiche l'accueil terminal.
+
+```bash
+curl -sL --max-time 10 http://localhost:5173
+```
+
+Le catalogue, les fiches et le mur fonctionnent dans le navigateur et dans `curl`. Le mur local
+est partagé entre les deux vues, s'actualise automatiquement côté web et se vide au redémarrage.
+
+Lancez `npm run terminal` dans un deuxième terminal pour visiter avec les flèches et Entrée.
+Dans une fiche, choisissez « Épingler ce souvenir ». PgUp et PgDn font défiler l'écran, et Q quitte.
+Un autre serveur compatible se sélectionne avec `npm run terminal -- http://localhost:4173`.
+
+Dans la visite, choisissez « Machines jouables » ou la machine d'une salle. Les chemins `/jeux`
+et `/jeux/<id>` servent aussi à jouer avec `curl`. Recopiez les commandes de démarrage et de
+réponse affichées par la machine, avec le numéro de manche donné par le serveur.
+
+```bash
+URL=http://localhost:5173
+curl -sL --max-time 10 "$URL/palais"
+curl -sL --max-time 10 "$URL/palais/vip"
+curl -sL --max-time 10 "$URL/inventions"
+curl -sL --max-time 10 "$URL/inventions/webb"
+curl -sL --max-time 10 -d 'id=webb' "$URL/souvenirs"
+curl -sL --max-time 10 "$URL/souvenirs"
+```
+
+`npm run build && npm run preview` permet de vérifier le même comportement avec le build local
+sur `http://localhost:4173`. Le déploiement Firebase Hosting actuel sert le site web statique.
+
 ## Se répartir le travail
 
 Chaque personne prend **une zone** (détail : AGENTS.md §4) et travaille sur sa branche :
@@ -80,7 +113,7 @@ Dans Claude Code : « Utilise l'agent machine pour… ». Rôles : `machine`, `s
 | Commande               | Effet                                                 |
 | ---------------------- | ----------------------------------------------------- |
 | `npm run dev`          | Serveur de développement                              |
-| `npm run check`        | Règles des agents + lint + format + build             |
+| `npm run check`        | Règles des agents + lint + format + tests + build     |
 | `npm run format`       | Formate tout le code                                  |
 | `npm run agents:sync`  | Régénère les règles de chaque outil IA                |
 | `npm run deploy`       | Déploiement manuel (secours, normalement automatique) |

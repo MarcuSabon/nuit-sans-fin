@@ -11,6 +11,9 @@ aide concrète, contrôle persistant et accessibilité. L'IA est facultative pou
 Suivi : [TODO détaillé](../../TODO.md), [cadrage initial](cadrage.md),
 [recette et limites de vérification](recette.md), [sources du catalogue](sources.md).
 
+Aperçu intégrant le musée et le terminal de `dev` :
+[essayer Mémo dans le casino](https://nuit-sans-fin--pr33-fix-integration-masc-p818bzib.web.app).
+
 ## Fonctionnalités livrées
 
 | Situation réelle                  | Réaction de Mémo                                      | Action proposée                                                              |
@@ -54,8 +57,10 @@ un thème et complétés par d'autres catégories si nécessaire. Les probabilit
 thème sont affichées sous forme de fraction et de pourcentage avant le tirage.
 Elle ne dépense ni n'attribue de jetons. Mémo lui fournit une aide spécifique.
 
-Le catalogue comporte cinq réussites réelles et huit fictions, de 2006 à 2046, avec années
-distinctes. Les faits renvoient à une source primaire et les fictions affichent toujours
+Après intégration du musée et du terminal de `dev`, le catalogue comporte sept fiches réelles
+et neuf fictions, de 2006 à 2046. Les identifiants apportés par les deux défis sont conservés ;
+plusieurs fiches peuvent partager une année et les quiz acceptent les ex æquo.
+Les faits renvoient à une source primaire et les fictions affichent toujours
 « Souvenir du futur — fiction », sans faux lien source. Les anciennes découvertes ne
 gonflent pas le compteur du nouveau catalogue.
 
