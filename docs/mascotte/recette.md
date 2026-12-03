@@ -55,11 +55,28 @@ du navigateur reste utile lors de la revue humaine.
    demande explicitement la sortie du verrouillage et ouvre le menu, de façon idempotente.
 6. **Retour au musée** : correction de l'ordre des événements de fermeture du dialogue pour
    reprendre la visite après un retour volontaire, tout en gardant Échap comme retour au menu.
+   Le menu rend ensuite le focus à la machine choisie, même si le bouton d'origine a été démonté.
 7. **Durcissement** : focus et frontières de lecture, annulation des conseils périmés,
    mouvement réduit en cours d'animation, cibles tactiles et vérification de l'absence de requêtes externes.
 
 ## Livraison
 
-La PR, l'état de la CI et l'aperçu seront renseignés après leur création et leur vérification.
+PR de contribution : [#27 vers dev-mascotte](https://github.com/MarcuSabon/nuit-sans-fin/pull/27).
+
+Aperçu Firebase : [ouvrir le musée avec Mémo](https://nuit-sans-fin--pr27-feat-mascotte-contex-l35i36er.web.app).
+Les 12 scénarios ont été rejoués avec succès sur cet aperçu pour la version `af4a294`.
+La CI contrôle également les tests de logique et les scénarios Chromium à chaque mise à jour.
+
+Pour rejouer la recette contre cet hébergement depuis PowerShell :
+
+```powershell
+$env:URL_RECETTE = 'https://nuit-sans-fin--pr27-feat-mascotte-contex-l35i36er.web.app'
+npm run test:navigateur
+Remove-Item Env:URL_RECETTE
+```
+
+Les deux dépendances de test n'entrent pas dans les bundles de l'application. Le contrôle
+local final est sans avertissement de lint ; la pile 3D garde son avertissement de dépréciation.
+
 La fusion finale de `dev` vers `main` et la remise officielle du défi restent coordonnées
 par l'équipe pour le rendu. Aucune soumission à l'espace officiel n'est présumée réalisée.
