@@ -264,8 +264,8 @@ export default function Jeu() {
         {tourParTour
           ? 'Choisissez une plaque, puis brisez-la pour révéler un fragment du souvenir.'
           : 'Déplacez la raquette avec les flèches, les touches Q et D, la souris ou le doigt. Espace lance la balle. Échap met en pause.'}{' '}
-        Les plaques renforcées (bordure épaisse) demandent deux coups ; les explosives (✸)
-        fissurent leurs voisines.
+        Les plaques renforcées (bordure épaisse) demandent deux coups ; les explosives (✸) fissurent
+        leurs voisines.
       </p>
       {categorie && !victoire && (
         <p className="casse-site-indice">
