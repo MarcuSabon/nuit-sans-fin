@@ -23,7 +23,15 @@ function MachineDansLaSalle({ machine, actif, survol }) {
   )
 }
 
-export default function Casino({ focus, regardee, bloque, onRegardee, onJouer, onImmersion }) {
+export default function Casino({
+  focus,
+  regardee,
+  bloque,
+  onRegardee,
+  onJouer,
+  onImmersion,
+  entrerRef,
+}) {
   const c = useCouleursCasino()
 
   return (
@@ -50,6 +58,7 @@ export default function Casino({ focus, regardee, bloque, onRegardee, onJouer, o
           onRegardee={onRegardee}
           onJouer={onJouer}
           onImmersion={onImmersion}
+          entrerRef={entrerRef}
         />
       </Canvas>
     </div>

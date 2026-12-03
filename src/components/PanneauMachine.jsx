@@ -1,7 +1,9 @@
 // Panneau de jeu accessible : <dialog> natif (focus piégé, Échap pour fermer, fond inerte).
 import { Suspense, useEffect, useRef } from 'react'
 
-export default function PanneauMachine({ machine, ouvert, onFermer }) {
+// onRetour : appelé au clic sur « Retour » (geste du visiteur), pour reprendre la visite
+// aussitôt (le navigateur n'autorise à reverrouiller la souris que pendant un clic).
+export default function PanneauMachine({ machine, ouvert, onFermer, onRetour }) {
   const dialogue = useRef(null)
   const focusAvant = useRef(null)
 
@@ -24,6 +26,12 @@ export default function PanneauMachine({ machine, ouvert, onFermer }) {
 
   const Jeu = machine?.Jeu
 
+  // Ferme le panneau puis relance la visite (le canvas n'est plus inerte une fois fermé).
+  function retour() {
+    dialogue.current?.close()
+    onRetour?.()
+  }
+
   return (
     <dialog
       ref={dialogue}
@@ -38,11 +46,8 @@ export default function PanneauMachine({ machine, ouvert, onFermer }) {
               <p className="panneau-mecanique">{machine.mecanique}</p>
               <h2 id="panneau-titre">{machine.nom}</h2>
             </div>
-            <button
-              className="btn btn-secondary btn-small"
-              onClick={() => dialogue.current?.close()}
-            >
-              Fermer <span aria-hidden="true">✕</span>
+            <button className="btn btn-secondary btn-small" onClick={retour}>
+              <span aria-hidden="true">←</span> Retour dans la salle
             </button>
           </header>
           <p>{machine.accroche}</p>
@@ -51,7 +56,7 @@ export default function PanneauMachine({ machine, ouvert, onFermer }) {
           </p>
           <Suspense fallback={<p>Chargement du jeu…</p>}>
             {/* key : un jeu neuf à chaque machine */}
-            <Jeu key={machine.id} fermer={() => dialogue.current?.close()} />
+            <Jeu key={machine.id} fermer={retour} />
           </Suspense>
         </>
       )}

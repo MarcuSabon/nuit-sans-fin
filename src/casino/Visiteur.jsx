@@ -60,7 +60,7 @@ function useTouchesEnfoncees(bloque) {
  * (Pointer Lock, comme dans un jeu à la première personne) ; Échap le libère.
  * Une fois verrouillé, un clic joue à la machine visée. Au doigt : glisser pour regarder.
  */
-function useRegard(etat, { bloque, onClic, onImmersion }) {
+function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
   const { gl, invalidate } = useThree()
   const clicVerrouille = useEffectEvent(onClic)
   const immersion = useEffectEvent(onImmersion)
@@ -83,11 +83,16 @@ function useRegard(etat, { bloque, onClic, onImmersion }) {
       invalidate()
     }
 
-    function clic() {
-      if (verrouille()) return clicVerrouille()
+    function verrouiller() {
       // Peut échouer (navigateur qui refuse, ou Échap pressé il y a moins d'une seconde).
       Promise.resolve(surface.requestPointerLock?.()).catch(() => {})
     }
+    function clic() {
+      if (verrouille()) return clicVerrouille()
+      verrouiller()
+    }
+    // La page peut relancer la visite (bouton « Retour dans la salle » d'un jeu).
+    if (entrerRef) entrerRef.current = verrouiller
     function souris(e) {
       if (verrouille()) tourner(e.movementX, e.movementY)
     }
@@ -119,12 +124,13 @@ function useRegard(etat, { bloque, onClic, onImmersion }) {
       window.removeEventListener('pointercancel', doigtLeve)
       document.removeEventListener('mousemove', souris)
       document.removeEventListener('pointerlockchange', changementVerrou)
+      if (entrerRef) entrerRef.current = null
       if (verrouille()) document.exitPointerLock()
     }
-  }, [gl, invalidate, etat])
+  }, [gl, invalidate, etat, entrerRef])
 }
 
-export default function Visiteur({ focus, bloque, onRegardee, onJouer, onImmersion }) {
+export default function Visiteur({ focus, bloque, onRegardee, onJouer, onImmersion, entrerRef }) {
   const invalidate = useThree((s) => s.invalidate)
   const enfoncees = useTouchesEnfoncees(bloque)
   const etat = useRef({ ...DEPART })
@@ -133,6 +139,7 @@ export default function Visiteur({ focus, bloque, onRegardee, onJouer, onImmersi
     bloque,
     onClic: () => regardee.current && onJouer(regardee.current),
     onImmersion,
+    entrerRef,
   })
 
   // Machine choisie (« Faites vos jeux ») : le visiteur s'y rend s'il ne la regarde pas déjà.

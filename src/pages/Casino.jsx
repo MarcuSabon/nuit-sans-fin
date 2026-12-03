@@ -1,7 +1,7 @@
 // Page principale : le musée est un casino en 3D, visité à la première personne.
 // On clique sur la scène pour « entrer » : la souris tourne alors le regard (verrouillage du
 // pointeur), ZQSD déplace, un clic ou E sur la machine visée ouvre son jeu.
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import BarreCasino from '../components/BarreCasino'
 import ErreurBoundary from '../components/ErreurBoundary'
 import PanneauMachine from '../components/PanneauMachine'
@@ -18,6 +18,7 @@ export default function Casino() {
   const [ouvert, setOuvert] = useState(false) // panneau de jeu ouvert
   const [regardee, setRegardee] = useState(null) // machine visée et à portée
   const [immerge, setImmerge] = useState(false) // souris verrouillée sur la scène
+  const entrer = useRef(null) // fonction fournie par la scène pour reverrouiller la souris
 
   const machine = MACHINES.find((m) => m.id === focus) ?? null
   const machineRegardee = MACHINES.find((m) => m.id === regardee) ?? null
@@ -68,6 +69,7 @@ export default function Casino() {
                 onRegardee={setRegardee}
                 onJouer={choisir}
                 onImmersion={setImmerge}
+                entrerRef={entrer}
               />
             </Suspense>
           </ErreurBoundary>
@@ -103,7 +105,12 @@ export default function Casino() {
         )}
       </div>
 
-      <PanneauMachine machine={machine} ouvert={ouvert} onFermer={() => choisir(null)} />
+      <PanneauMachine
+        machine={machine}
+        ouvert={ouvert}
+        onFermer={() => choisir(null)}
+        onRetour={() => entrer.current?.()}
+      />
     </div>
   )
 }
