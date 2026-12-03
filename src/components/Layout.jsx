@@ -79,10 +79,6 @@ export default function Layout() {
           <Outlet />
         </ErreurBoundary>
       </main>
-      <footer className="site-footer">
-        <p>{t('layout.pied')}</p>
-      </footer>
-
       <MoteurTraversee />
       <AnnonceTraversee />
       {regieChargee && (

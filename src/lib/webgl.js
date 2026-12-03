@@ -1,4 +1,4 @@
-// Détecte si l'appareil sait afficher de la 3D (WebGL). Sinon, le casino passe en vue 2D.
+// Détecte si l'appareil sait afficher de la 3D (WebGL). Sinon, le casino affiche un message.
 let disponible
 
 export function webglDisponible() {

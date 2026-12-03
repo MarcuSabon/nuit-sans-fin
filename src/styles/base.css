@@ -83,13 +83,6 @@ img {
   font-size: 1.2rem;
 }
 
-.site-footer {
-  padding: var(--space-4) var(--space-3);
-  border-top: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
 /* Composants */
 .hero {
   padding: var(--space-6) 0;
@@ -231,23 +224,13 @@ select {
 .casino-scene {
   position: relative;
   flex: 1;
-}
-
-.casino-3d .casino-scene {
-  min-height: 32rem;
-  height: calc(100dvh - 9rem);
-}
-
-.casino-2d .casino-scene {
-  width: 100%;
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: var(--space-4) var(--space-3);
+  min-height: 20rem; /* la salle prend toute la hauteur restante */
 }
 
 .casino-canvas {
   position: absolute;
   inset: 0;
+  touch-action: none; /* glisser = regarder, pas faire défiler la page */
   background: var(--casino-fond);
 }
 
@@ -261,92 +244,140 @@ select {
   background: var(--casino-fond);
 }
 
-.casino-intro {
-  max-width: 40rem;
-}
-
-/* Liste des machines : flottante en 3D, grille en 2D */
-.liste-machines ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-2);
-}
-
-.liste-machines-titre {
-  font-size: 1rem;
-  margin: 0 0 var(--space-2);
-}
-
-.liste-laterale {
+/* Bulle « Jouer » et invitation à entrer, posées sur la salle 3D */
+.casino-bulle,
+.casino-entrer {
   position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
-  width: 17rem;
-  max-height: calc(100% - 2 * var(--space-3));
-  overflow: auto;
-  padding: var(--space-3);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius);
+  color: var(--color-text);
+  background: var(--color-bg);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+
+.casino-bulle {
+  top: calc(50% + 2.5rem); /* juste sous le viseur */
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--space-3));
+  font-weight: 700;
+  border: 2px solid var(--color-primary);
+  pointer-events: auto;
+}
+
+.casino-bulle:empty {
+  display: none;
+}
+
+.casino-entrer {
+  bottom: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.85rem;
+  max-width: calc(100% - 2 * var(--space-3));
+  text-align: center;
+}
+
+.casino-bulle kbd,
+.casino-entrer kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  margin: 0 0.1em;
+  padding: 0 0.3em;
+  font: inherit;
+  text-align: center;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+}
+
+/* Viseur au centre de la vue à la première personne */
+.casino-viseur {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid var(--casino-creme);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6);
+}
+
+/* Menu des touches : à l'arrivée et sur Échap */
+.casino-menu {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  overflow: auto;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.casino-menu-panneau {
+  width: min(30rem, 100%);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  border: 2px solid var(--color-primary);
+  color: var(--color-text);
   background: var(--color-bg);
   box-shadow: var(--shadow);
 }
 
-.liste-grille ul {
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+.casino-menu-panneau h2 {
+  margin: 0 0 var(--space-3);
 }
 
-.carte-machine {
-  width: 100%;
-  min-height: 2.75rem;
+.casino-menu-panneau h3 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.casino-menu-touches {
   display: grid;
-  gap: var(--space-1);
-  padding: var(--space-3);
-  text-align: left;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.casino-menu-touches div {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.casino-menu-touches dd {
+  margin: 0;
+}
+
+.casino-menu kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-right: 0.25em;
+  padding: 0 0.35em;
   font: inherit;
-  color: var(--color-text);
+  text-align: center;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
   background: var(--color-surface);
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius);
-  cursor: pointer;
 }
 
-.carte-machine:hover,
-.carte-machine.active {
-  border-color: var(--color-primary);
-}
-
-.carte-machine-mecanique {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-text-muted);
-}
-
-.carte-machine-nom {
-  font-weight: 700;
-}
-
-/* Sur téléphone : la liste passe sous la salle 3D au lieu de la couvrir */
-@media (max-width: 40rem) {
-  .casino-3d .casino-scene {
-    height: auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .casino-3d .casino-canvas {
-    position: relative;
-    height: 55dvh;
-  }
-
-  .liste-laterale {
-    position: static;
-    width: auto;
-    max-height: none;
-    margin: var(--space-3);
-  }
+/* Dans le bouton « Jouer », la touche reprend la couleur du bouton (contraste garanti). */
+.casino-bulle .btn kbd {
+  color: inherit;
+  background: transparent;
+  border-color: currentColor;
 }
 
 /* ---------- Panneau de jeu ---------- */
@@ -835,8 +866,29 @@ a.btn {
   list-style: none;
 }
 
+/* Carte d'activité (reprend l'ancien style des cartes de machines, retiré de dev avec la liste). */
 .navette-activite {
+  width: 100%;
   height: 100%;
+  min-height: 2.75rem;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  text-align: left;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.navette-activite:hover {
+  border-color: var(--color-primary);
+}
+
+.navette-activite-nom {
+  font-weight: 700;
 }
 
 .navette-symbole {

@@ -54,13 +54,13 @@ export default function Jeu() {
               ref={(el) => {
                 boutons.current[id] = el
               }}
-              className="carte-machine navette-activite"
+              className="navette-activite"
               onClick={() => ouvrir(id)}
             >
               <span className="navette-symbole" aria-hidden="true">
                 {symbole}
               </span>
-              <span className="carte-machine-nom">{t(`menu.${id}`)}</span>
+              <span className="navette-activite-nom">{t(`menu.${id}`)}</span>
               <span>{t(`menu.${id}Aide`)}</span>
             </button>
           </li>

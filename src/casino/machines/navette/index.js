@@ -10,9 +10,11 @@ export default {
   mecanique: 'Jeu en famille',
   probabilites:
     'aucun hasard : 1 jeton par bonne réponse, +3 à la jonction, +4 pour la première chasse complète.',
-  // Devant la salle, côté droit : la liste des machines couvre le bord gauche en 3D.
-  position: [3.6, 0, 5],
-  rotation: -0.4,
+  // Devant à droite, tournée vers l'entrée : visible dès l'arrivée dans la salle, sans
+  // gêner le passage vers le fond. Large (quai + wagon ≈ 3 m) : emprise au sol agrandie.
+  position: [4.2, 0, 1.5],
+  rotation: -0.7,
+  emprise: 1.6,
   Modele: lazy(() => import('./Modele')),
   Jeu: lazy(() => import('./Jeu')),
 }

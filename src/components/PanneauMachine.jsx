@@ -5,7 +5,9 @@ import ErreurBoundary from './ErreurBoundary'
 import Traduit from '../i18n/Traduit'
 import { useTraduction } from '../i18n/useTraduction'
 
-export default function PanneauMachine({ machine, ouvert, onFermer }) {
+// onRetour : appelé au clic sur « Retour » (geste du visiteur), pour reprendre la visite
+// aussitôt (le navigateur n'autorise à reverrouiller la souris que pendant un clic).
+export default function PanneauMachine({ machine, ouvert, onFermer, onRetour }) {
   const dialogue = useRef(null)
   const focusAvant = useRef(null)
   const { t } = useTraduction()
@@ -31,6 +33,12 @@ export default function PanneauMachine({ machine, ouvert, onFermer }) {
   const Jeu = machine?.Jeu
   const tm = machine ? traduire(machine) : null
 
+  // Ferme le panneau puis relance la visite (le canvas n'est plus inerte une fois fermé).
+  function retour() {
+    dialogue.current?.close()
+    onRetour?.()
+  }
+
   return (
     <dialog
       ref={dialogue}
@@ -45,11 +53,8 @@ export default function PanneauMachine({ machine, ouvert, onFermer }) {
               <Traduit as="p" valeur={tm.mecanique} className="panneau-mecanique" />
               <Traduit as="h2" valeur={tm.nom} id="panneau-titre" />
             </div>
-            <button
-              className="btn btn-secondary btn-small"
-              onClick={() => dialogue.current?.close()}
-            >
-              {t('panneau.fermer')} <span aria-hidden="true">✕</span>
+            <button className="btn btn-secondary btn-small" onClick={retour}>
+              <span aria-hidden="true">←</span> {t('panneau.retour')}
             </button>
           </header>
           <Traduit as="p" valeur={tm.accroche} />
@@ -60,7 +65,7 @@ export default function PanneauMachine({ machine, ouvert, onFermer }) {
               jamais ouvert), un message clair remplace le jeu : le reste du casino continue. */}
           <ErreurBoundary key={machine.id} repli={<RepliJeu />}>
             <Suspense fallback={<p>{t('panneau.chargement')}</p>}>
-              <Jeu fermer={() => dialogue.current?.close()} />
+              <Jeu fermer={retour} />
             </Suspense>
           </ErreurBoundary>
         </>
