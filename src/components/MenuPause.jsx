@@ -1,9 +1,7 @@
-// Menu affiché à l'arrivée et à chaque Échap : rappelle les touches, relance la visite et
-// donne la liste des machines (on peut tout faire au clavier, sans viser dans la 3D).
+// Menu affiché à l'arrivée et à chaque Échap : rappelle les touches et relance la visite.
 import { useEffect, useRef } from 'react'
 import { useTraduction } from '../i18n/useTraduction'
 import { ouvrirRegie } from '../traversee/ouvertureRegie'
-import ListeMachines from './ListeMachines'
 
 // Clés du dictionnaire (src/i18n/dictionnaire.js). Les lettres restent telles quelles :
 // ZQSD est la position des touches sur un clavier AZERTY (WASD en QWERTY).
@@ -18,20 +16,10 @@ const TOUCHES = [
 ]
 
 /**
- * onChoisir(id) : machine choisie dans la liste.
  * onArriver : à la première ouverture, propose l'arrivée en navette à côté de « Entrer ».
- * versListe : ouvert par le lien d'évitement ; le focus va alors sur la liste (focusListe
- * augmente à chaque nouvelle demande) au lieu du bouton « Entrer ».
+ * onRevoirArrivee : ensuite, propose de revoir l'arrivée.
  */
-export default function MenuPause({
-  premiereFois,
-  onEntrer,
-  onChoisir,
-  versListe,
-  focusListe,
-  onRevoirArrivee,
-  onArriver,
-}) {
+export default function MenuPause({ premiereFois, onEntrer, onRevoirArrivee, onArriver }) {
   const bouton = useRef(null)
   const { t, langue } = useTraduction()
   // Une lettre seule s'affiche telle quelle ; un nom de touche est traduit.
@@ -40,7 +28,7 @@ export default function MenuPause({
   // Sur Échap, le focus va sur « Reprendre » : Entrée ou Espace relance aussitôt la visite.
   // À l'arrivée, on ne le déplace pas : le premier Tab atteint les liens d'évitement.
   // Décidé une seule fois, à l'ouverture du menu.
-  const focusSurBouton = useRef(!premiereFois && !versListe)
+  const focusSurBouton = useRef(!premiereFois)
   useEffect(() => {
     if (focusSurBouton.current) bouton.current?.focus()
   }, [])
@@ -72,7 +60,6 @@ export default function MenuPause({
             {t('menu.arriverAide')}
           </p>
         )}
-        <ListeMachines Titre="h3" onChoisir={onChoisir} focusDemande={versListe ? focusListe : 0} />
         <h3>{t('menu.traversee')}</h3>
         <div className="row">
           <button className="btn btn-secondary btn-small" onClick={ouvrirRegie}>

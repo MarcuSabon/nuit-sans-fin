@@ -4,14 +4,45 @@
 import { useEffect, useRef, useState } from 'react'
 import { MACHINES } from '../casino/machines/registre'
 import { PERSONNAGES } from '../casino/plan'
-import { DIALOGUES } from '../data/personnages'
-import { CATEGORIES, INVENTIONS, formaterAnnee, getInvention } from '../data/inventions'
+import { dialogueTraduit } from '../data/personnages'
+import { CATEGORIES, INVENTIONS, getInvention } from '../data/inventions'
 import { useProgression } from '../hooks/useProgression'
+import { useContenus } from '../i18n/contenus'
+import Traduit from '../i18n/Traduit'
+import { useTraduction } from '../i18n/useTraduction'
 import { expliquerSelection, tirerInventions } from '../ia'
+
+// Textes de l'interface des conversations (les répliques sont dans src/data/personnages.js).
+const TEXTES = {
+  fr: {
+    retour: 'Retour dans la salle',
+    suisMoi: 'Suis-moi',
+    directement: 'Directement',
+    jouer: 'Jouer :',
+    autre: 'Un autre souvenir',
+    source: 'En savoir plus (source)',
+    futur: 'Souvenir du futur',
+    bilan: ({ jetons, nb, total }) =>
+      `Tu as ${jetons} jeton${jetons > 1 ? 's' : ''} et tu as découvert ${nb} invention${nb > 1 ? 's' : ''} sur ${total}.`,
+  },
+  en: {
+    retour: 'Back to the room',
+    suisMoi: 'Follow me',
+    directement: 'Go directly',
+    jouer: 'Play:',
+    autre: 'Another memory',
+    source: 'Learn more (source)',
+    futur: 'Memory from the future',
+    bilan: ({ jetons, nb, total }) =>
+      `You have ${jetons} token${jetons === 1 ? '' : 's'} and you have discovered ${nb} invention${nb === 1 ? '' : 's'} out of ${total}.`,
+  },
+}
 
 /** Une invention choisie par l'IA (jamais vue en priorité), notée « vue » une fois montrée. */
 function Anecdote() {
   const { decouvertes, enregistrer } = useProgression()
+  const { t } = useTraduction(TEXTES)
+  const contenus = useContenus()
   // Tirée une fois à l'ouverture (pas à chaque mise à jour de la progression).
   const [id, setId] = useState(() => tirerInventions(1, decouvertes)[0])
   const invention = getInvention(id)
@@ -21,21 +52,22 @@ function Anecdote() {
   }, [id, enregistrer])
 
   if (!invention) return null
-  const categorie = CATEGORIES[invention.categorie]
+  const symbole = CATEGORIES[invention.categorie]?.symbole
+  const inv = contenus.invention(invention)
 
   return (
     <section className="pnj-anecdote" aria-live="polite">
       <p className="pnj-anecdote-entete">
-        <span aria-hidden="true">{categorie?.symbole}</span> {categorie?.nom} ·{' '}
-        {formaterAnnee(invention.annee, invention.environ)}
-        {invention.fiction && <strong className="pnj-fiction"> · Souvenir du futur</strong>}
+        <span aria-hidden="true">{symbole}</span>{' '}
+        <Traduit valeur={contenus.categorie(invention.categorie)} /> · {inv.annee}
+        {invention.fiction && <strong className="pnj-fiction"> · {t('futur')}</strong>}
       </p>
-      <h3>{invention.nom}</h3>
-      <p>{invention.resume}</p>
+      <Traduit as="h3" valeur={inv.nom} />
+      <Traduit as="p" valeur={inv.resume} />
       {invention.source && (
         <p>
           <a href={invention.source} target="_blank" rel="noreferrer">
-            En savoir plus (source)
+            {t('source')}
           </a>
         </p>
       )}
@@ -46,7 +78,7 @@ function Anecdote() {
         className="btn btn-secondary btn-small"
         onClick={() => setId(tirerInventions(1, decouvertes)[0])}
       >
-        Un autre souvenir
+        {t('autre')}
       </button>
     </section>
   )
@@ -54,23 +86,18 @@ function Anecdote() {
 
 function Bilan() {
   const { jetons, decouvertes } = useProgression()
+  const { t } = useTraduction(TEXTES)
   const nb = Object.keys(decouvertes).length
-  return (
-    <p className="pnj-bilan">
-      Tu as <strong>{jetons}</strong> jeton{jetons > 1 ? 's' : ''} et tu as découvert{' '}
-      <strong>
-        {nb} invention{nb > 1 ? 's' : ''} sur {INVENTIONS.length}
-      </strong>
-      .
-    </p>
-  )
+  return <p className="pnj-bilan">{t('bilan', { jetons, nb, total: INVENTIONS.length })}</p>
 }
 
 export default function PanneauPersonnage({ id, onFermer, onRetour, onJouer, onGuider }) {
   const dialogue = useRef(null)
   const focusAvant = useRef(null)
+  const { t, langue } = useTraduction(TEXTES)
+  const contenus = useContenus()
   const personnage = PERSONNAGES.find((p) => p.id === id)
-  const texte = DIALOGUES[id]
+  const texte = dialogueTraduit(id, langue)
 
   useEffect(() => {
     const d = dialogue.current
@@ -116,17 +143,21 @@ export default function PanneauPersonnage({ id, onFermer, onRetour, onJouer, onG
         <>
           <header className="panneau-entete">
             <div>
-              <p className="panneau-mecanique">{texte.role}</p>
-              <h2 id="pnj-titre">{personnage.nom.split(',')[0]}</h2>
+              <p className="panneau-mecanique" lang={texte.lang}>
+                {texte.role}
+              </p>
+              <h2 id="pnj-titre" lang={contenus.lieu(personnage.nom).lang}>
+                {contenus.lieu(personnage.nom).texte.split(',')[0]}
+              </h2>
             </div>
             <button className="btn btn-secondary btn-small" onClick={retour}>
-              <span aria-hidden="true">←</span> Retour dans la salle
+              <span aria-hidden="true">←</span> {t('retour')}
             </button>
           </header>
 
           {texte.repliques.map((r) => (
-            <p key={r} className="pnj-replique">
-              « {r} »
+            <p key={r} className="pnj-replique" lang={texte.lang}>
+              {texte.lang || langue === 'fr' ? `« ${r} »` : `“${r}”`}
             </p>
           ))}
 
@@ -139,15 +170,18 @@ export default function PanneauPersonnage({ id, onFermer, onRetour, onJouer, onG
                   {MACHINES.map((m) => (
                     <li key={m.id}>
                       <span>
-                        <strong>{m.nom}</strong>
-                        <span className="pnj-mecanique"> · {m.mecanique}</span>
+                        <Traduit as="strong" valeur={contenus.machine(m).nom} />
+                        <span className="pnj-mecanique">
+                          {' · '}
+                          <Traduit valeur={contenus.machine(m).mecanique} />
+                        </span>
                       </span>
                       <span className="pnj-boutons">
                         <button className="btn btn-small" onClick={() => guider(m.id)}>
-                          Suis-moi
+                          {t('suisMoi')}
                         </button>
                         <button className="btn btn-secondary btn-small" onClick={() => jouer(m.id)}>
-                          Directement
+                          {t('directement')}
                         </button>
                       </span>
                     </li>
@@ -159,7 +193,7 @@ export default function PanneauPersonnage({ id, onFermer, onRetour, onJouer, onG
             return (
               machine && (
                 <button key={action} className="btn" onClick={() => jouer(machine.id)}>
-                  Jouer : {machine.nom}
+                  {t('jouer')} <Traduit valeur={contenus.machine(machine).nom} />
                 </button>
               )
             )

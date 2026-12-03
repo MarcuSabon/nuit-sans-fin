@@ -9,8 +9,8 @@ export const REPLIQUES = {
       'Good evening! The shuttle takes 35 minutes to go under the Channel. Just enough time for a game at the casino.',
     ],
     [
-      'À mi-chemin, c’est la pause en famille : un jeu à deux équipes, une chasse au trésor ou une carte postale.',
-      'Halfway there, it’s family break time: a two-team game, a treasure hunt or a postcard.',
+      'Au milieu du tunnel, on passe la frontière : l’écran change de langue tout seul. Magique !',
+      'Halfway through the tunnel, we cross the border: the screen switches language by itself. Magic!',
     ],
     [
       'Plus de réseau sous la mer ? Pas grave : tout le casino marche sur ton appareil. Même les jetons !',

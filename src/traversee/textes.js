@@ -12,13 +12,8 @@ const fr = {
   'reseau.simule': '(simulé)',
   'reseau.libelle': 'Réseau :',
   'marche.en-ligne': 'Tout fonctionne.',
-  'marche.faible':
-    'Le casino et les jeux marchent normalement ; les cartes postales peuvent mettre du temps à partir.',
-  'marche.hors-ligne':
-    'Ce qui marche encore : tout le casino, tes jetons et les jeux en famille. Les cartes postales partiront au retour du réseau.',
-  'cartes.attente': ({ n }) =>
-    `${n} carte${n > 1 ? 's' : ''} postale${n > 1 ? 's' : ''} en attente`,
-
+  'marche.faible': 'Le casino et les jeux marchent normalement.',
+  'marche.hors-ligne': 'Ce qui marche encore : tout le casino, tes jetons et les jeux.',
   'regie.titre': 'Tableau de bord de la traversée',
   'regie.intro':
     'Simule une traversée Coquelles ⇄ Folkestone : le site réagit à chaque événement (tunnel, réseau coupé, remous, langue…).',
@@ -63,8 +58,6 @@ const fr = {
 
   'annonce.region': 'Annonce de la traversée',
   'annonce.fermer': 'Fermer l’annonce',
-  'annonce.jouer': 'Jouer en famille',
-  'annonce.plusTard': 'Plus tard',
 
   'indicateur.nom': ({ etat, simule, marche }) => `Réseau : ${etat}${simule}. ${marche}`,
   'indicateur.etat.en-ligne': 'en ligne',
@@ -80,7 +73,6 @@ const fr = {
   'fenetre.enTraversee':
     'Une traversée de la Manche est en cours : le réseau change avec le trajet.',
   'fenetre.tableau': 'Tableau de bord de la traversée',
-  'cartes.aucune': 'Aucune carte postale en attente.',
 
   'navette.depart': ({ depart, arrivee, min }) =>
     `Navette au départ de ${depart}, arrivée à ${arrivee} dans environ ${min} minutes.`,
@@ -117,10 +109,8 @@ const en = {
   'reseau.simule': '(simulated)',
   'reseau.libelle': 'Network:',
   'marche.en-ligne': 'Everything works.',
-  'marche.faible': 'The casino and games work as usual; postcards may take a while to send.',
-  'marche.hors-ligne':
-    'Still working: the whole casino, your tokens and the family games. Postcards will be sent when the network is back.',
-  'cartes.attente': ({ n }) => `${n} postcard${n === 1 ? '' : 's'} waiting`,
+  'marche.faible': 'The casino and games work as usual.',
+  'marche.hors-ligne': 'Still working: the whole casino, your tokens and the games.',
 
   'regie.titre': 'Crossing dashboard',
   'regie.intro':
@@ -166,8 +156,6 @@ const en = {
 
   'annonce.region': 'Crossing announcement',
   'annonce.fermer': 'Close the announcement',
-  'annonce.jouer': 'Play as a family',
-  'annonce.plusTard': 'Later',
 
   'indicateur.nom': ({ etat, simule, marche }) => `Network: ${etat}${simule}. ${marche}`,
   'indicateur.etat.en-ligne': 'online',
@@ -182,7 +170,6 @@ const en = {
   'fenetre.phrase.hors-ligne': 'No internet for now, like under the sea.',
   'fenetre.enTraversee': 'A Channel crossing is in progress: the network changes along the way.',
   'fenetre.tableau': 'Crossing dashboard',
-  'cartes.aucune': 'No postcards waiting.',
 
   'navette.depart': ({ depart, arrivee, min }) =>
     `Shuttle leaving ${depart}, arriving in ${arrivee} in about ${min} minutes.`,

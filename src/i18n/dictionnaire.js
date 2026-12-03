@@ -8,6 +8,8 @@ const fr = {
   'layout.marque': 'Casino des Inventions',
   'layout.navigation': 'Navigation principale',
   'layout.lienCasino': 'Le casino',
+  'layout.lienCatalogue': 'Le catalogue',
+  'layout.lienSouvenirs': 'Le mur des souvenirs',
   'layout.langue': 'English',
   'layout.langueAide': 'Switch to English',
   'layout.outils': 'Réseau et langue',
@@ -30,6 +32,7 @@ const fr = {
     "La salle 3D n'a pas pu se charger (connexion coupée ?) : choisis une machine ci-dessous.",
   'casino.reessayer3D': 'Réessayer la 3D',
   'casino.jouer': 'Jouer',
+  'casino.parler': 'Parler',
   'casino.toucheClic': 'clic',
   'casino.menuTouches': 'menu et touches',
 
@@ -58,7 +61,6 @@ const fr = {
   // Liste des machines (menu Échap, lien d'évitement, secours si la 3D est en panne)
   'liste.titre': 'Machines du musée',
   'liste.dejaJouee': 'Déjà jouée',
-  'liste.aller': 'Aller à la liste des machines',
   'touche.souris': 'Souris',
   'touche.maj': 'Maj',
   'touche.espace': 'Espace',
@@ -106,6 +108,8 @@ const en = {
   'layout.marque': 'Casino of Inventions',
   'layout.navigation': 'Main navigation',
   'layout.lienCasino': 'The casino',
+  'layout.lienCatalogue': 'The catalogue',
+  'layout.lienSouvenirs': 'The memory wall',
   'layout.langue': 'Français',
   'layout.langueAide': 'Passer en français',
   'layout.outils': 'Network and language',
@@ -124,6 +128,7 @@ const en = {
   'casino.echec3D': 'The 3D room could not load (connection lost?): choose a machine below.',
   'casino.reessayer3D': 'Retry 3D',
   'casino.jouer': 'Play',
+  'casino.parler': 'Talk',
   'casino.toucheClic': 'click',
   'casino.menuTouches': 'menu and keys',
 
@@ -151,7 +156,6 @@ const en = {
 
   'liste.titre': 'Museum machines',
   'liste.dejaJouee': 'Already played',
-  'liste.aller': 'Go to the machine list',
   'touche.souris': 'Mouse',
   'touche.maj': 'Shift',
   'touche.espace': 'Space',

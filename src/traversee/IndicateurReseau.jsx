@@ -2,11 +2,9 @@
 // 0 barre et ✕ (hors ligne). Jamais la couleur seule : le nombre de barres, le ✕ et le nom
 // complet du bouton disent l'état.
 // Au clic, une petite fenêtre (popover natif : non modale, fermée par Échap ou un clic
-// ailleurs) dit l'état en une phrase, ce qui marche encore, les cartes postales en attente,
-// et ouvre le tableau de bord de la traversée (démo jury).
+// ailleurs) dit l'état en une phrase, ce qui marche encore, et ouvre le tableau de bord de la traversée (démo jury).
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTraduction } from '../i18n/useTraduction'
-import { useBoiteEnvoi } from './boiteEnvoi'
 import { useTraversee } from './moteur'
 import { ouvrirRegie } from './ouvertureRegie'
 import { useReseau } from './reseau'
@@ -17,7 +15,6 @@ const BARRES = { 'en-ligne': 4, faible: 2, 'hors-ligne': 0 }
 export default function IndicateurReseau() {
   const reseau = useReseau()
   const traversee = useTraversee()
-  const { attente } = useBoiteEnvoi()
   const { t } = useTraduction(TEXTES_TRAVERSEE)
   const fenetre = useRef(null)
   const bouton = useRef(null)
@@ -76,11 +73,6 @@ export default function IndicateurReseau() {
           ))}
           {reseau.etat === 'hors-ligne' && <span className="indicateur-croix">✕</span>}
         </span>
-        {attente > 0 && (
-          <span className="indicateur-cartes" aria-hidden="true">
-            ✉️{attente}
-          </span>
-        )}
       </button>
       {/* Seule une panne RÉELLE est annoncée ici : les changements simulés le sont déjà par
           les cartes de la traversée (pas de double lecture). */}
@@ -102,10 +94,6 @@ export default function IndicateurReseau() {
         </h2>
         <p>{t(`fenetre.phrase.${reseau.etat}`)}</p>
         <p>{t(`marche.${reseau.etat}`)}</p>
-        <p>
-          <span aria-hidden="true">✉️</span>{' '}
-          {attente > 0 ? t('cartes.attente', { n: attente }) : t('cartes.aucune')}
-        </p>
         {traversee.active && <p className="hint">{t('fenetre.enTraversee')}</p>}
         <div className="row">
           <button type="button" className="btn btn-small" onClick={tableauDeBord}>

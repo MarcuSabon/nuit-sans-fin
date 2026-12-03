@@ -2,7 +2,6 @@
 // change ET ce qui continue de marcher. Discrète et non modale :
 //  - une seule à la fois : l'annonce du scénario passe avant les surprises (aleatoires.js) ;
 //  - jamais pendant qu'un jeu (ou une conversation) est ouvert : elle attend sa fermeture.
-//    Exception : la pause en famille s'affiche DANS le jeu ouvert ;
 //  - si un autre <dialog> modal est ouvert (tableau de bord), elle va dedans (sinon son fond
 //    la cacherait et elle serait inerte). Détection : MutationObserver sur l'attribut open ;
 //  - ne vole jamais le focus. Se ferme seule après 6 s, sauf si elle propose une action, et
@@ -12,7 +11,6 @@
 //    est annoncé dans les deux langues.
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useNavigate } from 'react-router'
 import { useProgression } from '../hooks/useProgression'
 import { useTraduction } from '../i18n/useTraduction'
 import {
@@ -77,8 +75,8 @@ export default function AnnonceTraversee() {
       : courant
         ? contenuSurprise(courant)
         : null
-  // Pendant un jeu, seule la pause en famille s'affiche (dans le jeu) ; le reste attend.
-  const enAttente = contenu && ecran.jeu && contenu.action !== 'famille'
+  // Pendant un jeu, l'annonce attend sa fermeture.
+  const enAttente = contenu && ecran.jeu
   const visible = contenu && !enAttente ? contenu : null
   // Un dialog fermé ou retiré entre-temps ne compte plus.
   const cible = ecran.modal?.isConnected && ecran.modal.open ? ecran.modal : document.body
@@ -130,7 +128,6 @@ export default function AnnonceTraversee() {
 
 function CarteAnnonce({ contenu }) {
   const { t, langue } = useTraduction(TEXTES_TRAVERSEE)
-  const navigate = useNavigate()
   const [survol, setSurvol] = useState(false)
   const [focusDedans, setFocusDedans] = useState(false)
   const autre = langue === 'fr' ? 'en' : 'fr'
@@ -138,8 +135,8 @@ function CarteAnnonce({ contenu }) {
   const secondaire = contenu.bilingue ? contenu.texte(autre) : null
   const devinette = contenu.surprise?.id === 'friandises' ? contenu.surprise : null
   const repondu = devinette && devinette.reponse !== null
-  // Une action en attente (pause en famille, devinette sans réponse) garde la carte ouverte.
-  const attendUneAction = contenu.action === 'famille' || (devinette && !repondu)
+  // Une devinette sans réponse garde la carte ouverte.
+  const attendUneAction = Boolean(devinette && !repondu)
 
   useEffect(() => {
     if (attendUneAction || survol || focusDedans) return undefined
@@ -178,22 +175,6 @@ function CarteAnnonce({ contenu }) {
           </p>
         )}
         {devinette && <Devinette devinette={devinette} />}
-        {contenu.action === 'famille' && (
-          <div className="row">
-            <button
-              className="btn btn-small"
-              onClick={() => {
-                contenu.fermer()
-                navigate('/?machine=navette')
-              }}
-            >
-              <span aria-hidden="true">🎲</span> {t('annonce.jouer')}
-            </button>
-            <button className="btn btn-secondary btn-small" onClick={contenu.fermer}>
-              {t('annonce.plusTard')}
-            </button>
-          </div>
-        )}
       </div>
       <button
         className="annonce-fermer"
