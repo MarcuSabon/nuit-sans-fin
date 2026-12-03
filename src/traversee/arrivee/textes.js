@@ -77,6 +77,10 @@ const fr = {
   'affiche.entete': 'CASINO DES INVENTIONS',
   'affiche.salle': 'Ce soir au casino',
   'affiche.futur': 'Souvenir du futur',
+  'tableau.titre': 'DÉPARTS · COQUELLES',
+  'tableau.aLHeure': 'À L’HEURE',
+  'tableau.casino': 'CASINO DES INVENTIONS',
+  'tableau.voie': 'VOIE 1',
 }
 
 const en = {
@@ -111,6 +115,10 @@ const en = {
   'affiche.entete': 'CASINO OF INVENTIONS',
   'affiche.salle': 'Tonight at the casino',
   'affiche.futur': 'Memory from the future',
+  'tableau.titre': 'DEPARTURES · COQUELLES',
+  'tableau.aLHeure': 'ON TIME',
+  'tableau.casino': 'CASINO OF INVENTIONS',
+  'tableau.voie': 'PLATFORM 1',
 }
 
 export const TEXTES_ARRIVEE = { fr, en }

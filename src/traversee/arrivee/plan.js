@@ -6,8 +6,10 @@
 // voyageurs côté z positif ; le visiteur part à l'ouest du quai et regarde vers l'est (+x),
 // où le tunnel s'ouvre au loin.
 
-// Le quai : on reste dessus (pas de chute sur les voies).
+// Le quai : on reste dessus (pas de chute sur les voies). ZONES_QUAI : là où le centre du
+// visiteur peut aller (rayon de 0,4 retiré côté façade et aux deux bouts).
 export const QUAI = { x1: -16, x2: 16, z1: 0.5, z2: 5.6 }
+export const ZONES_QUAI = [{ x1: QUAI.x1 + 0.4, x2: QUAI.x2 - 0.4, z1: QUAI.z1, z2: QUAI.z2 - 0.4 }]
 export const DEPART_QUAI = { x: -12.5, z: 3.2, cap: Math.PI / 2, inclinaison: 0 }
 // Axe de la voie et face de la navette côté quai (entre les deux : le vide, les roues).
 export const Z_TRAIN = -2.2
@@ -31,8 +33,6 @@ export const CIBLES = [
   },
   { id: 'porte', x: 0, z: 0.2 },
 ]
-export const PORTEE = 2.6
-export const CHAMP = Math.cos((55 * Math.PI) / 180)
 
 // --- Décor (sans dialogue) ---
 
@@ -124,4 +124,24 @@ export const LIGNE = [
   { x: -12.5, z: 3.2 },
   { x: 0, z: 3.2 },
   { x: 0, z: 0.7 },
+]
+
+// --- Wagon (vue assise pendant le trajet) ---
+export const VITESSE_MAX = 30 // unités par seconde, couche proche du paysage
+export const MISE_EN_VITESSE = 3000 // ms pour atteindre la vitesse
+export const ASSIS = { x: 2.3, y: 1.15, z: -0.75 }
+export const CAP_DEPART = -Math.PI / 2 // vers l'avant du wagon : on voit la porte se fermer
+export const CAP_FENETRE = -Math.PI * 0.85 // puis le regard se tourne vers la fenêtre
+export const FERMETURE = { debut: 400, duree: 1200 } // porte du wagon (ms après l'embarquement)
+// Sièges : deux rangées face à l'avant du wagon.
+export const SIEGES = [-5, -3.2, -1.4, 0.4, 2.2, 4].flatMap((x) =>
+  [-0.95, 0.95].map((z) => ({ x, z })),
+)
+// Fenêtres : 4 ouvertures dans le mur côté -z, entre ces piliers [x1, x2].
+export const FENETRES_PILIERS = [
+  [-6, -5.6],
+  [-3.4, -2.6],
+  [-0.4, 0.4],
+  [2.6, 3.4],
+  [5.6, 6],
 ]

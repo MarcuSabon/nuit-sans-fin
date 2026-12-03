@@ -4,121 +4,40 @@
 // Le visiteur y marche à la première personne avec les mêmes touches que dans le casino
 // (intention() de deplacement.js) : c'est le tutoriel.
 // Rendu à la demande, comme le casino : une image seulement quand quelque chose bouge.
-// Décor : Gare.jsx, Navette.jsx, Paysage.jsx, Vie.jsx ; positions dans plan.js.
+// Décor : Gare.jsx, Navette.jsx, Paysage.jsx, Vie.jsx ; positions dans ../plan.js.
+// Regard, déplacement et cible visée : ../premiere-personne/.
 import { useFrame, useThree } from '@react-three/fiber'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { BoxGeometry } from 'three'
-import {
-  intention,
-  TOUCHES_DEPLACEMENT,
-  VITESSE,
-  VITESSE_COURSE,
-  VITESSE_ROTATION,
-} from '../../casino/deplacement'
-import Etiquette from '../../casino/Etiquette'
-import { useModele } from '../../casino/modeles'
-import { useTraduction } from '../../i18n/useTraduction'
-import { useAtelier } from './atelier'
-import { useCouleursArrivee } from './couleurs'
+import { HAUTEUR_YEUX } from '../../../casino/deplacement'
+import Etiquette from '../../../casino/Etiquette'
+import { useModele } from '../../../casino/modeles'
+import { useTraduction } from '../../../i18n/useTraduction'
+import { useAtelier } from '../atelier'
+import { useCouleursArrivee } from '../couleurs'
+import { useCibleVisee } from '../premiere-personne/interaction'
+import { useDeplacement } from '../premiere-personne/useDeplacement'
+import { useRegard } from '../premiere-personne/useRegard'
+import { CIBLES, DEPART_QUAI, LIGNE, OBSTACLES, ZONES_QUAI } from '../plan'
+import { TEXTES_ARRIVEE } from '../textes'
+import { melange } from '../textures'
 import Gare from './Gare'
 import Navette from './Navette'
 import Paysage from './Paysage'
-import { CHAMP, CIBLES, DEPART_QUAI, LIGNE, OBSTACLES, PORTEE, QUAI } from './plan'
-import { TEXTES_ARRIVEE } from './textes'
-import { useRegard } from './premiere-personne/useRegard'
-import { melange } from './textures'
 import Vie from './Vie'
-
-const HAUTEUR_YEUX = 1.6
-const RAYON = 0.4
-
-function corriger(x, z) {
-  let p = {
-    x: Math.min(QUAI.x2 - RAYON, Math.max(QUAI.x1 + RAYON, x)),
-    z: Math.min(QUAI.z2 - RAYON, Math.max(QUAI.z1, z)),
-  }
-  for (const o of OBSTACLES) {
-    const d = Math.hypot(p.x - o.x, p.z - o.z)
-    const min = o.r + RAYON
-    if (d < min && d > 0) p = { x: o.x + ((p.x - o.x) / d) * min, z: o.z + ((p.z - o.z) / d) * min }
-  }
-  return p
-}
-
-function cibleRegardee(x, z, cap) {
-  let meilleure = null
-  let distanceMin = PORTEE
-  for (const c of CIBLES) {
-    const vx = c.x - x
-    const vz = c.z - z
-    const d = Math.hypot(vx, vz)
-    const devant = d && (vx * Math.sin(cap) + vz * Math.cos(cap)) / d
-    if (d < distanceMin && devant > CHAMP) {
-      meilleure = c.id
-      distanceMin = d
-    }
-  }
-  return meilleure
-}
 
 /** Le visiteur à pied : clavier (mêmes touches que le casino), souris verrouillée, doigt. */
 function Marcheur({ onCible, onVerrou, bloque }) {
-  const { camera, invalidate } = useThree()
+  const camera = useThree((s) => s.camera)
   const etat = useRef({ ...DEPART_QUAI })
-  const touches = useRef(new Set())
-  const cible = useRef(undefined)
-  const signaler = useRef(onCible)
-  useEffect(() => {
-    signaler.current = onCible
-  })
-
-  useEffect(() => {
-    const enfoncees = touches.current
-    enfoncees.clear()
-    if (bloque) return undefined
-    function appui(e) {
-      if (!TOUCHES_DEPLACEMENT.has(e.code)) return
-      // Espace sur un bouton : on le laisse cliquer le bouton. Les flèches marchent toujours.
-      const surBouton = e.target instanceof Element && e.target.closest('button, a')
-      if (e.code === 'Space' && surBouton) return
-      if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault()
-      enfoncees.add(e.code)
-      invalidate()
-    }
-    const relache = (e) => enfoncees.delete(e.code)
-    const toutRelacher = () => enfoncees.clear()
-    window.addEventListener('keydown', appui)
-    window.addEventListener('keyup', relache)
-    window.addEventListener('blur', toutRelacher)
-    return () => {
-      window.removeEventListener('keydown', appui)
-      window.removeEventListener('keyup', relache)
-      window.removeEventListener('blur', toutRelacher)
-    }
-  }, [bloque, invalidate])
-
-  // Regard : souris verrouillée (clic sur la scène) ou glissé du doigt.
+  useDeplacement(etat, { bloque, zones: ZONES_QUAI, obstacles: OBSTACLES })
   useRegard(etat, { onVerrou })
-
-  useFrame((_, delta) => {
-    const e = etat.current
-    const dt = Math.min(delta, 0.05)
-    const { deplacement, rotation, course } = intention(touches.current, e.cap)
-    e.cap += rotation * VITESSE_ROTATION * dt
-    if (deplacement) {
-      const pas = (course ? VITESSE_COURSE : VITESSE) * dt
-      Object.assign(e, corriger(e.x + deplacement.dx * pas, e.z + deplacement.dz * pas))
-    }
-    camera.position.set(e.x, HAUTEUR_YEUX, e.z)
-    camera.rotation.set(e.inclinaison, e.cap + Math.PI, 0, 'YXZ')
-    const id = cibleRegardee(e.x, e.z, e.cap)
-    if (id !== cible.current) {
-      cible.current = id
-      signaler.current(id)
-    }
-    if (deplacement || rotation) invalidate()
+  useCibleVisee(etat, CIBLES, onCible)
+  useFrame(() => {
+    const { x, z, cap, inclinaison } = etat.current
+    camera.position.set(x, HAUTEUR_YEUX, z)
+    camera.rotation.set(inclinaison, cap + Math.PI, 0, 'YXZ')
   })
-
   return null
 }
 

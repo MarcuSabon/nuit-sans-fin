@@ -1,53 +1,57 @@
 // Arrivée en navette : scène 3D jouée AVANT le casino, au choix du visiteur (« Arriver en
 // navette » dans le menu de bienvenue, « Revoir l'arrivée en navette » dans le menu Échap,
 // lien direct /?arrivee). Chargée avec lazy() : rien n'est téléchargé si on ne la voit pas.
-//  1. Quai de Coquelles : on marche (mêmes touches que le casino), on parle à trois
+//  1. Quai de Coquelles (quai/) : on marche (mêmes touches que le casino), on parle à trois
 //     personnages avec F, on suit la ligne dorée jusqu'à la porte du wagon ;
 //  2. Embarquement : fondu, vue assise, la porte se ferme, annonce du conducteur, secousse ;
-//  3. Trajet : le paysage défile derrière les fenêtres, puis le tunnel (mode sombre) ;
+//  3. Trajet (wagon/) : le paysage défile derrière les fenêtres, puis le tunnel (mode sombre) ;
 //  4. Frontière : le tableau à palettes (TableauPalettes.jsx) prend le relais, la
 //     traversée démarre et l'interface passe en anglais.
+// Phases et horaires : parcours.js. Regard, déplacement, interaction : premiere-personne/.
 // « Passer l'arrivée » et Échap à tout moment. L'ensemble est un <dialog> modal : la page
 // dessous est inerte ; la 3D est aria-hidden, tout ce qui compte est doublé en HTML.
 //
 // Rendu : à la demande sur le quai (une image quand on bouge, comme le casino) ; continu
 // seulement dans le wagon, pendant que le train roule (le paysage bouge à chaque image).
 import { Canvas } from '@react-three/fiber'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTraduction } from '../../i18n/useTraduction'
 import { declencher } from '../moteur'
-import Interieur from './Interieur'
+import BulleInteraction from './interface/BulleInteraction'
+import Conversation from './interface/Conversation'
+import { NOMS, useConversation } from './interface/useConversation'
+import EnteteArrivee from './interface/EnteteArrivee'
+import SousTitre from './interface/SousTitre'
+import Tampon from './interface/Tampon'
+import Visee from './interface/Visee'
+import { useToucheInteraction } from './premiere-personne/interaction'
+import { useParcours } from './parcours'
 import { DEPART_QUAI } from './plan'
-import Quai from './Quai'
+import Quai from './quai/Quai'
 import { preparerPendantLArrivee } from './souvenir'
-import { REPLIQUES, TEXTES_ARRIVEE } from './textes'
-
-const FONDU = 600
-const ANNONCE_CONDUCTEUR = 600 // ms après l'arrivée dans le wagon
-const DEPART_TRAIN = 2800 // le train démarre
-const TRAJET = 15_000 // paysage, puis tunnel
-const TUNNEL = 5000 // puis la frontière
-
-const NOMS = { agent: 'perso.agent', douanier: 'perso.douanier', enfant: 'perso.enfant' }
+import { TEXTES_ARRIVEE } from './textes'
+import Interieur from './wagon/Interieur'
 
 export default function Arrivee({ onFin }) {
   const dialogue = useRef(null)
   const conteneur = useRef(null)
-  const { t, langue } = useTraduction(TEXTES_ARRIVEE)
-  const [phase, setPhase] = useState('quai') // quai | wagon | tunnel
-  const [fondu, setFondu] = useState(false)
+  const { t } = useTraduction(TEXTES_ARRIVEE)
   const [cible, setCible] = useState(null) // personnage ou porte visé
   const [sourisVerrouillee, setSourisVerrouillee] = useState(false)
-  const [conversation, setConversation] = useState(null) // { id, i }
-  const [tampon, setTampon] = useState(0) // augmente à chaque tampon du douanier
-  const [sousTitre, setSousTitre] = useState('') // annonce du conducteur (lue et affichée)
-  const [debutWagon, setDebutWagon] = useState(0)
-  const [depart, setDepart] = useState(0)
-  const fini = useRef(false)
-  const minuteries = useRef([])
+  const discussion = useConversation()
+  const { conversation } = discussion
 
-  const plus = (ms, f) => minuteries.current.push(setTimeout(f, ms))
-  useEffect(() => () => minuteries.current.forEach(clearTimeout), [])
+  const parcours = useParcours({
+    texteAnnonce: t('arrivee.annonce'),
+    onTunnel: () => declencher('entree-tunnel'), // l'interface passe en mode sombre
+    onFin: () => {
+      if (document.pointerLockElement) document.exitPointerLock()
+      dialogue.current?.close()
+      onFin()
+    },
+  })
+  const { phase, scene, fondu } = parcours
+  const surLeQuai = phase === 'quai'
 
   // Ouverture en modal ; le focus va sur la scène (pas sur un bouton : Espace sert à sauter).
   useEffect(() => {
@@ -57,80 +61,32 @@ export default function Arrivee({ onFin }) {
     preparerPendantLArrivee()
   }, [])
 
-  const terminer = useCallback(() => {
-    if (fini.current) return
-    fini.current = true
-    if (document.pointerLockElement) document.exitPointerLock()
-    dialogue.current?.close()
-    onFin()
-  }, [onFin])
-
   function embarquer() {
-    if (phase !== 'quai' || fondu) return
-    setConversation(null)
-    setFondu(true)
-    plus(FONDU, () => {
-      setPhase('wagon')
-      setDebutWagon(Date.now())
-      setFondu(false)
-      plus(ANNONCE_CONDUCTEUR, () => setSousTitre(t('arrivee.annonce')))
-      plus(DEPART_TRAIN, () => setDepart(Date.now()))
-      plus(DEPART_TRAIN + TRAJET, () => {
-        setSousTitre('')
-        setPhase('tunnel')
-        declencher('entree-tunnel') // l'interface passe en mode sombre
-      })
-      plus(DEPART_TRAIN + TRAJET + TUNNEL, terminer)
-    })
+    discussion.fermer()
+    parcours.embarquer()
   }
 
-  function parler(id) {
-    if (conversation?.id === id) {
-      suivante()
-      return
-    }
-    setConversation({ id, i: 0 })
-  }
-
-  function suivante() {
-    if (!conversation) return
-    const { id, i } = conversation
-    if (i + 1 >= REPLIQUES[id].length) {
-      setConversation(null)
-      return
-    }
-    setConversation({ id, i: i + 1 })
-    // Dernière réplique du douanier : le tampon s'imprime à l'écran.
-    if (id === 'douanier' && i + 1 === REPLIQUES.douanier.length - 1) setTampon((n) => n + 1)
-  }
-
-  function interagir() {
-    if (conversation && (!cible || cible === conversation.id)) suivante()
-    else if (cible === 'porte') embarquer()
-    else if (cible) parler(cible)
+  function activer(id) {
+    if (id === 'porte') embarquer()
+    else discussion.parler(id)
   }
 
   // F (ou Entrée sur la scène) : parler, passer à la suite, monter à bord.
-  const interagirRef = useRef(interagir)
-  useEffect(() => {
-    interagirRef.current = interagir
-  })
-  useEffect(() => {
-    if (phase !== 'quai') return undefined
-    const touche = (e) => {
-      if (e.repeat) return
-      const surScene = e.target === conteneur.current || e.target === document.body
-      if (!(e.code === 'KeyF' || (e.key === 'Enter' && surScene))) return
-      e.preventDefault()
-      interagirRef.current()
-    }
-    window.addEventListener('keydown', touche)
-    return () => window.removeEventListener('keydown', touche)
-  }, [phase])
+  useToucheInteraction(
+    surLeQuai,
+    () => {
+      if (conversation && (!cible || cible === conversation.id)) discussion.suivante()
+      else if (cible) activer(cible)
+    },
+    conteneur,
+  )
 
-  const repliques = conversation ? REPLIQUES[conversation.id] : null
-  const replique = repliques ? repliques[conversation.i][langue === 'en' ? 1 : 0] : ''
-  const nomCible = cible && cible !== 'porte' ? t(NOMS[cible]) : null
+  const libelleBulle =
+    surLeQuai && cible && conversation?.id !== cible
+      ? cible === 'porte'
+        ? t('arrivee.monter')
+        : t('arrivee.parler', { nom: t(NOMS[cible]) })
+      : null
 
   return (
     <dialog
@@ -139,22 +95,22 @@ export default function Arrivee({ onFin }) {
       aria-labelledby="arrivee-titre"
       onCancel={(e) => {
         e.preventDefault() // Échap : on passe l'arrivée
-        terminer()
+        parcours.terminer()
       }}
     >
       <div ref={conteneur} className="arrivee-scene" tabIndex={-1}>
         <div className="arrivee-canvas" aria-hidden="true">
           <Canvas
-            frameloop={phase === 'quai' ? 'demand' : 'always'}
+            frameloop={scene === 'quai' ? 'demand' : 'always'}
             dpr={[1, 1.5]}
             camera={{ position: [DEPART_QUAI.x, 1.6, DEPART_QUAI.z], fov: 70 }}
           >
-            {phase === 'quai' ? (
+            {scene === 'quai' ? (
               <Quai onCible={setCible} onVerrou={setSourisVerrouillee} bloque={fondu} />
             ) : (
               <Interieur
-                debut={debutWagon}
-                depart={depart}
+                debut={parcours.debutWagon}
+                depart={parcours.depart}
                 tunnel={phase === 'tunnel'}
                 onVerrou={setSourisVerrouillee}
               />
@@ -162,101 +118,22 @@ export default function Arrivee({ onFin }) {
           </Canvas>
         </div>
 
-        <header className="arrivee-entete">
-          <h2 id="arrivee-titre">
-            <span aria-hidden="true">
-              {phase === 'quai' ? '🚉' : phase === 'wagon' ? '🚆' : '🌑'}
-            </span>{' '}
-            {t(
-              phase === 'quai'
-                ? 'arrivee.quai'
-                : phase === 'wagon'
-                  ? 'arrivee.wagon'
-                  : 'arrivee.tunnel',
-            )}
-          </h2>
-          <p>
-            {t(
-              phase === 'quai'
-                ? 'arrivee.quaiAide'
-                : phase === 'wagon'
-                  ? 'arrivee.wagonAide'
-                  : 'arrivee.tunnelAide',
-            )}
-          </p>
-          {phase === 'quai' && (
-            <button type="button" className="btn btn-secondary btn-small" onClick={embarquer}>
-              <span aria-hidden="true">🚪</span> {t('arrivee.directement')}
-            </button>
-          )}
-        </header>
+        <EnteteArrivee
+          lieu={scene === 'quai' ? 'quai' : phase === 'tunnel' ? 'tunnel' : 'wagon'}
+          onEmbarquer={scene === 'quai' ? embarquer : null}
+        />
 
-        <button type="button" className="btn btn-small arrivee-passer" onClick={terminer}>
+        <button type="button" className="btn btn-small arrivee-passer" onClick={parcours.terminer}>
           {t('arrivee.passer')} <span aria-hidden="true">⏭</span>
         </button>
 
-        {/* Souris libre (Échap, changement de fenêtre, refus du navigateur) : on le dit, au
-            centre, à la place du viseur. Le clic traverse le message jusqu'à la scène. */}
-        {sourisVerrouillee ? (
-          phase === 'quai' && <span className="casino-viseur" aria-hidden="true" />
-        ) : (
-          <p className="arrivee-cliquer" aria-hidden="true">
-            🖱️ {t('arrivee.cliquerCourt')}
-          </p>
-        )}
+        <Visee verrouillee={sourisVerrouillee} viseur={scene === 'quai'} />
+        <BulleInteraction libelle={libelleBulle} onActiver={() => activer(cible)} />
+        <Conversation conversation={conversation} onSuivante={discussion.suivante} />
+        <Tampon key={discussion.tampon} numero={discussion.tampon} />
+        <SousTitre texte={parcours.annonce} />
 
-        {/* Ce qu'on vise, annoncé : la 3D elle-même est aria-hidden. */}
-        <div className="arrivee-bulle" aria-live="polite">
-          {phase === 'quai' && !fondu && cible && conversation?.id !== cible && (
-            <button
-              type="button"
-              className="btn btn-small"
-              onClick={() => (cible === 'porte' ? embarquer() : parler(cible))}
-            >
-              {cible === 'porte' ? t('arrivee.monter') : t('arrivee.parler', { nom: nomCible })}{' '}
-              <kbd>F</kbd>
-            </button>
-          )}
-        </div>
-
-        <div className="arrivee-conversation" aria-live="polite">
-          {conversation && (
-            <>
-              <p className="arrivee-nom">{t(NOMS[conversation.id])}</p>
-              <p key={`${conversation.id}-${conversation.i}`}>{replique}</p>
-              <div className="row">
-                <button type="button" className="btn btn-small" onClick={suivante}>
-                  {conversation.i + 1 < repliques.length
-                    ? t('arrivee.suivant')
-                    : t('arrivee.fermer')}{' '}
-                  <kbd>F</kbd>
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-
-        {tampon > 0 && (
-          <div key={tampon} className="arrivee-tampon">
-            <p aria-hidden="true">
-              <span>🛂</span> {t('arrivee.tampon')}
-            </p>
-            <p className="visually-hidden" role="status">
-              {t('arrivee.tamponAnnonce')}
-            </p>
-          </div>
-        )}
-
-        <p className="arrivee-sous-titre" aria-live="polite">
-          {sousTitre && (
-            <>
-              <span aria-hidden="true">📢 </span>
-              {sousTitre}
-            </>
-          )}
-        </p>
-
-        {phase === 'quai' && (
+        {scene === 'quai' && (
           <p className="arrivee-touches">
             {t('arrivee.touches')}
             <br />

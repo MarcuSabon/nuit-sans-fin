@@ -6,10 +6,10 @@
 import { useMemo } from 'react'
 import { MeshStandardMaterial } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { useLiberer } from './atelier'
-import Lot from './Lot'
-import { FACE_TRAIN as F, Z_TRAIN as Z } from './plan'
-import { textureInscription } from './textures'
+import { useLiberer } from '../atelier'
+import Lot from '../Lot'
+import { FACE_TRAIN as F, Z_TRAIN as Z } from '../plan'
+import { textureInscription } from '../textures'
 
 const VOITURES = [
   { x: -10, role: 'queue' },
