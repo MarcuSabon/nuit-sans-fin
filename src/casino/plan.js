@@ -133,7 +133,8 @@ export const MACHINES_DECOR = EMPLACEMENTS_MACHINES.filter((m) => m !== PLACE_JA
 // Personnages (décor) : hôtesse, croupiers, barman, garde et directrice.
 // modele : personnage du kit Kenney (voir modeles.js). Tous regardent vers le sud (rotation 0).
 export const PERSONNAGES = [
-  { nom: 'Claire, hôtesse', x: 1100, y: 1345, modele: 'female-b' },
+  // rehausseur : estrade sous ses pieds, pour qu'elle dépasse du comptoir d'accueil
+  { nom: 'Claire, hôtesse', x: 1100, y: 1345, modele: 'female-b', rehausseur: 0.5 },
   { nom: 'Marc, croupier', x: 455, y: 1005, modele: 'male-c' },
   { nom: 'Thomas, croupier', x: 305, y: 805, modele: 'male-e' },
   { nom: 'Lucas, croupier', x: 625, y: 805, modele: 'male-a' },

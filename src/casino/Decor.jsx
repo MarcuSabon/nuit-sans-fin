@@ -95,12 +95,25 @@ function Comptoir({ zone, teinte, hauteur = 1.1 }) {
   )
 }
 
-/** Personnage (modèle Kenney) et son nom au-dessus. */
-function Personnage({ nom, x, z, rotation, modele }) {
+/** Personnage (modèle Kenney) et son nom au-dessus, éventuellement sur une estrade. */
+function Personnage({ nom, x, z, rotation, modele, rehausseur = 0 }) {
+  const c = useCouleursCasino()
   return (
     <group position={[x, 0, z]} rotation-y={rotation}>
-      <Objet nom={`personnage-${modele}`} x={0} z={0} />
-      <Etiquette texte={nom} position={[0, 2.05, 0]} hauteur={0.2} />
+      {rehausseur > 0 && (
+        <group>
+          <mesh position-y={rehausseur / 2}>
+            <boxGeometry args={[0.9, rehausseur, 0.7]} />
+            <meshStandardMaterial color={c.bois} roughness={0.7} />
+          </mesh>
+          <mesh position-y={rehausseur + 0.01}>
+            <boxGeometry args={[0.94, 0.02, 0.74]} />
+            <meshStandardMaterial color={c.or} metalness={0.6} roughness={0.35} />
+          </mesh>
+        </group>
+      )}
+      <Objet nom={`personnage-${modele}`} x={0} y={rehausseur} z={0} />
+      <Etiquette texte={nom} position={[0, 2.05 + rehausseur, 0]} hauteur={0.2} />
     </group>
   )
 }
