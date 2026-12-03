@@ -47,6 +47,11 @@ son tour et raconte 2046.
 
 ## 4. La salle
 
+> **Plan actuel : « Le Grand Palais »** (carte de l'équipe), décrit dans `src/casino/plan.js` :
+> hall d'entrée et accueil au sud, salle du Blackjack à l'ouest, salle de la Roulette à l'est,
+> Bar Lounge et machines à sous au centre, salon VIP et coffre-fort au nord, reliés par un
+> tapis rouge. Le schéma ci-dessous est l'idée de départ.
+
 Vue **à la première personne** : la caméra est les yeux du visiteur (1,60 m), avec un viseur au
 centre. Une machine est « à portée » quand elle est proche et devant soi.
 

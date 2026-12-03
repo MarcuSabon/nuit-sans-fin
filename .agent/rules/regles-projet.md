@@ -35,7 +35,9 @@ trigger: always_on
   qualité de l'expérience (design, fluidité, clarté), qualité technique (code, architecture).
   Bonus : +1 par clin d'œil casino (easter egg, 404 thématisée, mode aléatoire, avatars, sons…)
   et +1 si le site est en ligne (il l'est : déploiement automatique de `main`).
-- **Concept : le Casino des Inventions.** Le musée EST un casino en 3D dans le navigateur.
+- **Concept : le Casino des Inventions.** Le musée EST un casino en 3D dans le navigateur, visité
+  à la première personne (plan « Le Grand Palais » : accueil, salles du Blackjack et de la
+  Roulette, bar et machines à sous, salon VIP, reliés par un tapis rouge). Détails : `docs/CONCEPT-JEU.md`.
   Chaque machine est une salle du musée : jouer, c'est faire ressurgir des souvenirs du futur.
   Les jetons se gagnent en apprenant (jamais achetés). L'IA adapte ce que révèlent les machines
   aux intérêts et au niveau du visiteur. Pistes liées au sujet : l'IA « obscure » du voyage
@@ -46,8 +48,10 @@ trigger: always_on
 
 1. **Aucun argent réel**, aucun achat, aucune incitation au jeu d'argent. Les jetons sont virtuels
    et se gagnent en apprenant. Chaque jeu affiche ses vraies probabilités de gain.
-2. **Tout est faisable sans la 3D.** Chaque machine fonctionne dans la vue 2D (HTML, clavier,
-   lecteur d'écran). La 3D est un plus visuel, jamais un passage obligé.
+2. **La 3D est l'interface du jeu** (pas de vue 2D, choix de l'équipe). Mais tout ce qui compte
+   passe aussi par du HTML accessible : les jeux sont des `<dialog>`, la machine visée, le lieu
+   et les résultats sont annoncés (`aria-live`), le menu Échap rappelle les touches. Tout se
+   joue au clavier seul, sans souris.
 3. **Accessibilité d'abord** (c'est le thème du défi) : voir §6.
 4. **Site rapide et sobre** : la 3D est chargée à la demande, rendu `frameloop="demand"`,
    modèles glTF < 2 Mo chacun, textures ≤ 1024 px, aucune dépendance lourde sans accord.
@@ -56,7 +60,8 @@ trigger: always_on
    `aVerifier: true`). Les inventions imaginées (2027–2046) portent `fiction: true` et
    l'interface les signale toujours comme « Souvenir du futur », sans ambiguïté possible.
 6. **`main` et `dev` sont en ligne** (déployés à chaque push, voir §10) : `npm run check` doit
-   passer avant tout commit. Le jeu se développe sur `dev`, jamais directement sur `main`.
+   passer avant tout commit. Le jeu se développe sur `dev` et ses branches (§10), jamais
+   directement sur `main`.
 7. **Sécurité** : jamais de secret dans le code, jamais lire ni commiter `.env.local`,
    jamais `git push --force` sur `main`.
 8. **Jamais d'attribution IA** dans les commits ou PR (pas de ligne `Co-Authored-By`).
@@ -78,18 +83,23 @@ trigger: always_on
 ```
 src/
   casino/                  Salle 3D (React Three Fiber)
-    Casino.jsx             Canvas, caméra, lumières, placement des machines
-    Salle.jsx              Sol, murs, décor
+    plan.js                Plan du casino : zones, murs, tapis rouge, meubles, places des machines
+    Casino.jsx             Canvas, brouillard, placement des machines jouables (allumées)
+    Salle.jsx              Bâtiment : sols, murs, tapis rouge, lustres, panneaux
+    Decor.jsx              Décor non jouable : machines à sous éteintes, tables, bar, personnages
+    Visiteur.jsx           Caméra à la première personne : regard, marche, saut, accroupi
+    deplacement.js         Touches, collisions, machine visée (fonctions pures)
+    Etiquette.jsx          Panneaux 3D qui s'effacent quand on s'approche
     machines/
       registre.js          Liste des machines actives (une ligne par machine)
       _modele/             Machine vide à copier pour en créer une
-      <id>/index.js        Fiche de la machine (nom, mécanique, position…)
+      <id>/index.js        Fiche de la machine (nom, mécanique, place dans plan.js…)
       <id>/Modele.jsx      Apparence 3D
       <id>/Jeu.jsx         Le jeu en HTML, affiché dans un panneau accessible
   ia/                      Composante IA (API stable utilisée par les machines)
   data/inventions.js       Catalogue des inventions du musée
   lib/, hooks/             Firebase, progression (jetons, découvertes), utilitaires
-  components/              UI partagée : panneau, liste des machines, barre du casino
+  components/              UI partagée : panneau de jeu, menu Échap, mini-carte, barre du casino
   pages/                   Pages ; App.jsx déclare les routes
   styles/                  theme.css (charte) et base.css
 public/                    Fichiers servis tels quels (modèles .glb, sons, images)
@@ -101,22 +111,23 @@ version stable mise en ligne.
 **Une zone = une personne à la fois.** Un agent ne modifie pas la zone d'un autre : il décrit son
 besoin dans sa PR ou son résumé. Pour cadrer un agent, commence ta demande par « Rôle : … ».
 
-| Rôle       | Zone                                                          |
-| ---------- | ------------------------------------------------------------- |
-| `machine`  | `src/casino/machines/<id>/` (une machine complète, un auteur) |
-| `scene3d`  | `src/casino/*.jsx` (salle, caméra, lumières), `public/*.glb`  |
-| `ia`       | `src/ia/`                                                     |
-| `contenu`  | `src/data/`                                                   |
-| `data`     | `src/lib/`, `src/hooks/`, `firestore.rules`, `firebase.json`  |
-| `designer` | `src/styles/`, `src/components/` (apparence), `public/`       |
-| `frontend` | `src/pages/`, `src/App.jsx`, `src/components/` (logique)      |
-| `reviewer` | lecture seule sur tout le projet                              |
+| Rôle       | Zone                                                                 |
+| ---------- | -------------------------------------------------------------------- |
+| `machine`  | `src/casino/machines/<id>/` (une machine complète, un auteur)        |
+| `scene3d`  | `src/casino/*.jsx` et `*.js` (plan, salle, visiteur), `public/*.glb` |
+| `ia`       | `src/ia/`                                                            |
+| `contenu`  | `src/data/`                                                          |
+| `data`     | `src/lib/`, `src/hooks/`, `firestore.rules`, `firebase.json`         |
+| `designer` | `src/styles/`, `src/components/` (apparence), `public/`              |
+| `frontend` | `src/pages/`, `src/App.jsx`, `src/components/` (logique)             |
+| `reviewer` | lecture seule sur tout le projet                                     |
 
 ## 5. Contrats entre zones
 
 1. **Machine** : `machines/<id>/index.js` exporte par défaut
    `{ id, nom, accroche, mecanique, probabilites, position: [x, y, z], rotation, Modele, Jeu }`
-   où `Modele` et `Jeu` sont chargés avec `lazy()`. Elle est active dès qu'elle est ajoutée
+   où `Modele` et `Jeu` sont chargés avec `lazy()`. `position` et `rotation` viennent de
+   `PLACES` dans `src/casino/plan.js` (façade vers le sud quand `rotation` vaut 0). Elle est active dès qu'elle est ajoutée
    à `registre.js`. `Modele` reçoit `{ actif, survol }`. `Jeu` reçoit `{ fermer }`.
 2. **Progression** : uniquement via `useProgression()` (`src/hooks/useProgression.js`) →
    `{ jetons, decouvertes, gagnerJetons(n), depenserJetons(n) → booléen, enregistrer(id, resultat) }`
@@ -133,13 +144,17 @@ besoin dans sa PR ou son résumé. Pour cadrer un agent, commence ta demande par
 
 ## 6. Accessibilité et ergonomie (thème du défi : c'est noté)
 
-- Tout est utilisable **au clavier** (Tab, Entrée, Échap), avec un focus visible.
-- La vue 3D est `aria-hidden` : la **liste des machines** (HTML) porte la navigation et reste
-  toujours disponible. Sans WebGL, le site bascule seul en vue 2D.
+- Tout est utilisable **au clavier**, avec un focus visible. Contrôles du jeu : ZQSD (ou ↑ ↓)
+  se déplacer, souris (pointeur verrouillé) ou ← → regarder, Maj courir, Espace sauter,
+  E (maintenir) s'accroupir, clic / F / Entrée jouer à la machine visée, Échap menu des touches.
+  Toute nouvelle touche est ajoutée au menu (`MenuPause.jsx`) et à `docs/CONCEPT-JEU.md`.
+- La 3D est `aria-hidden` : ce qui compte est doublé en HTML (bulle « Jouer » de la machine
+  visée, nom du lieu sous la mini-carte, résultats). Sans WebGL, un message l'explique.
 - Les panneaux de jeu sont des `<dialog>` : titre, fermeture par Échap, focus rendu à l'ouverture
   et au retour.
 - Résultats annoncés avec `aria-live="polite"` (gains, bonnes réponses), pas chaque animation.
-- `prefers-reduced-motion` respecté : pas d'animation de caméra ni de rouleaux.
+- `prefers-reduced-motion` respecté : pas d'animation de caméra, de rouleaux ni de balancement
+  de marche.
 - Contraste ≥ 4.5:1, cibles cliquables ≥ 44 px, jamais d'information portée par la couleur seule.
 - Sons coupés par défaut, avec un bouton visible. Aucun flash de plus de 3 fois par seconde.
 - Pas de limite de temps imposée. Règles et probabilités affichées avant de jouer.
@@ -201,26 +216,34 @@ La progression (jetons, découvertes) est stockée dans le navigateur (`localSto
 
 ## 10. Git et travail en équipe
 
-- **Deux branches principales :**
-  - `main` : les règles communes (ce fichier et ses copies) et la version stable, en ligne sur
-    <https://nuit-sans-fin.web.app>. On n'y pousse que des changements de règles, et la fusion
-    finale de `dev`.
-  - `dev` : le jeu en cours, mis en ligne à chaque push sur le canal d'aperçu Firebase `dev`
-    (lien dans l'onglet Actions de GitHub, tâche Deploy).
-- Une tâche = une branche `feat/…` ou `fix/…` **créée depuis `dev`**, puis une pull request
-  **vers `dev`**. La PR reçoit un lien d'aperçu Firebase : on teste dessus avant de fusionner.
+- **Les branches :**
+  - `main` : la version stable, en ligne sur <https://nuit-sans-fin.web.app>. On n'y fusionne
+    que `dev`, à la fin.
+  - `dev` : le jeu en cours et ces règles, mis en ligne à chaque push sur le canal d'aperçu
+    Firebase `dev` (lien dans l'onglet Actions de GitHub, tâche Deploy).
+  - `dev-casino` : la base du jeu (le casino 3D), partie de `dev`, refusionnée dans `dev`.
+  - `dev-cgi`, `dev-cgemini`, `dev-othila`, `dev-eurotunnel`, `dev-mascotte` : une branche par
+    défi, parties de `main`, fusionnées dans `dev` quand le défi est prêt.
+- Une tâche = une branche `feat/…` ou `fix/…` **créée depuis la branche du défi concerné**
+  (`dev-casino` pour le casino), puis une pull request **vers cette branche**. La PR reçoit un
+  lien d'aperçu Firebase : on teste dessus avant de fusionner.
 - **Rendu : au plus tard vers 7 h 30**, pull request de `dev` vers `main` pour mettre le jeu en
   ligne avant 8 h 01.
-- Une règle commune change ? Modifier AGENTS.md sur `main` (puis `npm run agents:sync`), et
-  fusionner `main` dans `dev` pour que tout le monde l'ait.
+- Une règle commune change ? Modifier AGENTS.md sur `dev`, lancer `npm run agents:sync`, puis
+  fusionner `dev` dans les branches de travail pour que tout le monde l'ait.
 - `git pull --rebase` souvent, petits commits, messages courts à l'impératif.
 - Fusionner seulement si la CI est verte.
 
 ## 11. Recettes
 
 - **Ajouter une machine** : copier `src/casino/machines/_modele/` vers `machines/<id>/`, remplir
-  `index.js` (choisir une `position` libre), ajouter une ligne dans `registre.js`,
-  puis vérifier en vue 3D **et** en vue 2D. Exemple complet : `machines/jackpot/` (sur `dev`).
+  `index.js`, lui donner une place dans `PLACES` (`src/casino/plan.js` ; pour une machine à sous,
+  retirer un emplacement de `MACHINES_DECOR`), ajouter une ligne dans `registre.js`, puis
+  vérifier dans la salle : on s'approche, elle s'allume sous le viseur, la bulle « Jouer »
+  apparaît, F ouvre le jeu, « Retour dans la salle » ramène en mouvement.
+  Exemple complet : `machines/jackpot/`.
+- **Modifier le plan** (murs, meubles, zones) : uniquement `src/casino/plan.js` ; l'affichage,
+  les collisions et la mini-carte suivent tout seuls.
 - **Ajouter une invention** : une entrée dans `src/data/inventions.js`, avec une source.
 - **Ajouter un modèle 3D** : fichier `.glb` compressé dans `public/modeles/`, licence notée
   dans `public/modeles/CREDITS.md` (privilégier CC0, par exemple les kits de Kenney).
@@ -230,7 +253,8 @@ La progression (jetons, découvertes) est stockée dans le navigateur (`localSto
 ## 12. Avant de dire « terminé »
 
 - `npm run check` passe (règles des agents, lint, format, build).
-- Testé dans le navigateur : vue 3D, vue 2D, clavier seul, 375 px, aucune erreur en console.
+- Testé dans le navigateur : dans la salle, au clavier seul, avec le menu Échap, à 375 px,
+  aucune erreur en console.
 
 ## 13. Commandes
 

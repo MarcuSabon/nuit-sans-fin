@@ -41,6 +41,15 @@
   --casino-creme: #f3e9d2;
   --casino-metal: #b8b8c0;
   --casino-neon: #ff3fa4;
+  /* Sols des zones du casino (plan « Le Grand Palais ») */
+  --casino-sol: #2a2226;
+  --casino-sol-accueil: #4a2630;
+  --casino-sol-blackjack: #1d4a36;
+  --casino-sol-roulette: #4d1d27;
+  --casino-sol-bar: #382a52;
+  --casino-sol-vip: #4d3c1c;
+  --casino-tapis-rouge: #8b1e1e;
+  --casino-violet: #9b5cf6;
 }
 
 /* Mode sombre automatique */
