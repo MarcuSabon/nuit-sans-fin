@@ -149,7 +149,8 @@ export const PERSONNAGES = [
   { id: 'lucas', nom: 'Lucas, croupier', x: 625, y: 805, modele: 'male-a' },
   { id: 'sofia', nom: 'Sofia, croupière', x: 1675, y: 985, modele: 'female-d' },
   { id: 'hugo', nom: 'Hugo, croupier', x: 1580, y: 785, modele: 'male-b' },
-  { id: 'julian', nom: 'Julian, barman', x: 1100, y: 805, modele: 'male-f' },
+  // rehausseur : comme Claire, pour qu'il dépasse du comptoir du bar
+  { id: 'julian', nom: 'Julian, barman', x: 1100, y: 805, modele: 'male-f', rehausseur: 0.5 },
   { id: 'garde', nom: 'Le garde du salon VIP', x: 950, y: 535, modele: 'male-g' },
   { id: 'directrice', nom: 'La directrice du casino', x: 1240, y: 170, modele: 'female-e' },
 ].map(({ x, y, ...p }) => ({ ...p, x: X(x), z: Z(y), rotation: 0 }))
