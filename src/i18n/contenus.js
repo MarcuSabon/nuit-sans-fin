@@ -2,9 +2,9 @@
 // Chaque champ renvoie { texte, lang } : `lang` vaut 'fr' quand le texte n'est pas traduit,
 // pour que les lecteurs d'écran le prononcent correctement (attribut lang sur l'élément).
 import { useMemo } from 'react'
-import { CATEGORIES } from '../data/inventions'
-import { CATEGORIES_EN, INVENTIONS_EN, LIEUX_EN, MACHINES_EN } from './contenus.en'
-import { useTraduction } from './useTraduction'
+import { CATEGORIES } from '../data/inventions.js'
+import { CATEGORIES_EN, INVENTIONS_EN, LIEUX_EN, MACHINES_EN } from './contenus.en.js'
+import { useTraduction } from './useTraduction.js'
 
 export function champTraduit(objet, champ, langue, tableEn = {}) {
   const francais = objet?.[champ] ?? ''

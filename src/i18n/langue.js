@@ -1,7 +1,7 @@
 // Langue de l'interface (fr ou en), partagée par tout le site et retenue dans le navigateur.
 // Les composants utilisent le hook useTraduction() ; le moteur de traversée appelle
 // changerLangue() directement (contrôle britannique → anglais, retour en France → français).
-import { ecrireJSON, lireJSON } from '../lib/stockageLocal'
+import { ecrireJSON, lireJSON } from '../lib/stockageLocal.js'
 
 const CLE = 'casino-inventions:langue'
 export const LANGUES = ['fr', 'en']
