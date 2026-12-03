@@ -101,8 +101,8 @@ Chaque jeu affiche ses vraies probabilités avant de jouer et n'a aucune limite 
 
 ## 9. Étapes proposées
 
-1. **Marcher** : avatar jeton, ZQSD/flèches, caméra qui suit, collisions.
-2. **Interagir** : détection de la machine proche, bulle « E : jouer », ouverture du panneau.
+1. ✅ **Marcher** : avatar jeton, ZQSD/flèches, caméra qui suit, collisions.
+2. ✅ **Interagir** : détection de la machine proche, bulle « Jouer » (E, Entrée ou clic).
 3. **Le Mur des souvenirs** : vitrine qui affiche les souvenirs débloqués.
 4. **Le croupier** : PNJ au centre, branché sur `src/ia/`.
 5. **Les zones par époque** et l'aile 2027–2046 à débloquer.
