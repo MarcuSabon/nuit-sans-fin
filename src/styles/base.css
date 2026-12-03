@@ -808,3 +808,201 @@ a.btn {
     font-size: 2rem;
   }
 }
+
+/* ---------- Machine « La Navette sous la Manche » ---------- */
+.navette {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.navette > * {
+  max-width: 100%;
+}
+
+.navette h3,
+.navette h4 {
+  margin: 0;
+}
+
+.navette-menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navette-activite {
+  height: 100%;
+}
+
+.navette-symbole {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.jonction,
+.chasse,
+.carte-postale {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.jonction p,
+.chasse p,
+.carte-postale p {
+  margin: 0;
+}
+
+.jonction-reglages {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.jonction-reglages fieldset {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.champ {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+.champ input {
+  min-height: 2.75rem;
+  max-width: 24rem;
+}
+
+.jonction-coupe {
+  margin: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.coupe-tunnel {
+  width: 100%;
+  max-width: 32rem;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.coupe-tunnel-texte {
+  font-size: 14px;
+}
+
+.jonction-tour {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.jonction-indice,
+.savais {
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border-left: 4px solid var(--casino-or);
+  border-radius: calc(var(--radius) / 2);
+}
+
+.jonction-indice ul {
+  margin: var(--space-1) 0 0;
+}
+
+.savais {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.jonction-resultat {
+  font-weight: 700;
+}
+
+.chasse-securite {
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--traversee-annonce-bord);
+  border-radius: var(--radius);
+}
+
+.chasse-defis {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chasse-defi {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.chasse-defi.trouve {
+  border-color: var(--traversee-ok);
+  border-style: double;
+  border-width: 4px;
+}
+
+.chasse-emoji {
+  font-size: 1.8rem;
+}
+
+.chasse-texte {
+  display: grid;
+}
+
+.chasse-autre {
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+.chasse-boutons {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.carte-formulaire {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+.carte-formulaire textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.carte-boite {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carte-boite li {
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+
+.carte-texte {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
