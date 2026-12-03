@@ -23,9 +23,14 @@ export function enregistrerServiceWorker() {
 // un jeu déjà ouvert…) ne sont pas dans son cache. On les redemande une fois qu'il contrôle
 // la page : ils viennent du cache HTTP du navigateur et le service worker les garde.
 function garderDejaCharges() {
+  // Un seul essai par fichier : un fetch raté (hors ligne) crée lui-même une nouvelle entrée
+  // de ressource, qui relancerait le fetch sans fin.
+  const essayes = new Set()
   const garder = async (entree) => {
     const u = new URL(entree.name)
     if (u.origin !== location.origin || !u.pathname.startsWith('/assets/')) return
+    if (essayes.has(u.pathname)) return
+    essayes.add(u.pathname)
     if (!(await caches.match(u.pathname))) fetch(u.pathname).catch(() => {})
   }
   const gardes = () => {
