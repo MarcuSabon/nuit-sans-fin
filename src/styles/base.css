@@ -248,6 +248,8 @@ select {
 .casino-canvas {
   position: absolute;
   inset: 0;
+  cursor: grab;
+  touch-action: none; /* glisser = regarder, pas faire défiler la page */
   background: var(--casino-fond);
 }
 
@@ -279,7 +281,7 @@ select {
 }
 
 .casino-bulle {
-  bottom: var(--space-4);
+  top: calc(50% + 2.5rem); /* juste sous le viseur */
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -315,6 +317,20 @@ select {
   border: 1px solid var(--color-border);
   border-radius: 4px;
   background: var(--color-surface);
+}
+
+/* Viseur au centre de la vue à la première personne */
+.casino-viseur {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid var(--casino-creme);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6);
 }
 
 /* Dans le bouton « Jouer », la touche reprend la couleur du bouton (contraste garanti). */
@@ -404,10 +420,12 @@ select {
     display: none;
   }
 
+  .casino-viseur {
+    top: calc(55dvh / 2);
+  }
+
   .casino-bulle {
-    top: calc(55dvh - var(--space-3));
-    bottom: auto;
-    transform: translate(-50%, -100%);
+    top: calc(55dvh / 2 + 2rem);
   }
 
   .liste-laterale {

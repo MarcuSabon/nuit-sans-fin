@@ -7,17 +7,15 @@ import ListeMachines from '../components/ListeMachines'
 import PanneauMachine from '../components/PanneauMachine'
 import { MACHINES } from '../casino/machines/registre'
 import { useModeAffichage } from '../hooks/useModeAffichage'
-import { usePrefereMoinsDeMouvement } from '../hooks/usePrefereMoinsDeMouvement'
 
 // La 3D (three.js) n'est téléchargée que si on l'affiche.
 const Casino3D = lazy(() => import('../casino/Casino'))
 
 export default function Casino() {
   const { mode, basculer, forcer2D, webgl } = useModeAffichage()
-  const mouvementReduit = usePrefereMoinsDeMouvement()
   const [focus, setFocus] = useState(null) // machine choisie (l'avatar s'y rend)
   const [ouvert, setOuvert] = useState(false) // panneau de jeu ouvert
-  const [proche, setProche] = useState(null) // machine à portée de l'avatar (vue 3D)
+  const [proche, setProche] = useState(null) // machine regardée et à portée (vue 3D)
 
   const machine = MACHINES.find((m) => m.id === focus) ?? null
   const machineProche = mode === '3d' ? (MACHINES.find((m) => m.id === proche) ?? null) : null
@@ -27,7 +25,7 @@ export default function Casino() {
     setOuvert(Boolean(id))
   }
 
-  // E (ou Entrée hors d'un bouton) : jouer à la machine à portée de l'avatar.
+  // E (ou Entrée hors d'un bouton) : jouer à la machine regardée.
   useEffect(() => {
     if (!machineProche || ouvert) return
     function interagir(e) {
@@ -55,13 +53,7 @@ export default function Casino() {
         {mode === '3d' && (
           <ErreurBoundary onErreur={forcer2D}>
             <Suspense fallback={<p className="casino-chargement">Ouverture du casino…</p>}>
-              <Casino3D
-                focus={focus}
-                onSelection={choisir}
-                mouvementReduit={mouvementReduit}
-                bloque={ouvert}
-                onProche={setProche}
-              />
+              <Casino3D focus={focus} onSelection={choisir} bloque={ouvert} onProche={setProche} />
             </Suspense>
           </ErreurBoundary>
         )}
@@ -78,11 +70,13 @@ export default function Casino() {
                 </>
               )}
             </div>
+            <span className="casino-viseur" aria-hidden="true" />
             <p className="casino-aide">
               <kbd>Z</kbd>
               <kbd>Q</kbd>
               <kbd>S</kbd>
-              <kbd>D</kbd> ou flèches : se déplacer · <kbd>Maj</kbd> : courir
+              <kbd>D</kbd> : se déplacer · <kbd>←</kbd>
+              <kbd>→</kbd> ou glisser la souris : regarder · <kbd>Maj</kbd> : courir
             </p>
           </>
         )}

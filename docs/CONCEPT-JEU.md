@@ -14,8 +14,8 @@ Ces souvenirs s'accrochent au **Mur des souvenirs** : c'est le musée que tu rec
 
 ## 2. La boucle de jeu
 
-1. **Se balader** dans la salle avec ZQSD (ou les flèches).
-2. **S'approcher** d'une machine : une bulle « E : jouer » apparaît.
+1. **Se balader** dans la salle, à la première personne, avec ZQSD.
+2. **Regarder** une machine de près : une bulle « Jouer » apparaît sous le viseur.
 3. **Jouer** : le jeu s'ouvre dans le panneau accessible existant (`<dialog>`).
 4. **Gagner** : des jetons (jamais achetés) et un souvenir débloqué, présenté par le croupier.
 5. **Voir le musée grandir** : le souvenir rejoint le Mur des souvenirs ; une nouvelle zone
@@ -26,23 +26,25 @@ son tour et raconte 2046.
 
 ## 3. Contrôles
 
-| Action                    | Clavier AZERTY | Autre                               |
-| ------------------------- | -------------- | ----------------------------------- |
-| Avancer / reculer         | Z / S          | flèches haut / bas                  |
-| Aller à gauche / à droite | Q / D          | flèches gauche / droite             |
-| Interagir                 | E              | Entrée, ou clic sur la machine      |
-| Fermer un jeu             | Échap          | bouton « Fermer »                   |
-| Plan de la salle          | M              | la liste des machines (toujours là) |
+| Action            | Clavier AZERTY   | Autre                               |
+| ----------------- | ---------------- | ----------------------------------- |
+| Avancer / reculer | Z / S            | flèches haut / bas                  |
+| Tourner le regard | souris (glisser) | flèches gauche / droite, doigt      |
+| Pas de côté       | Q / D            |                                     |
+| Interagir         | E                | Entrée, ou clic sur la machine      |
+| Fermer un jeu     | Échap            | bouton « Fermer »                   |
+| Plan de la salle  | M                | la liste des machines (toujours là) |
 
 - **QWERTY aussi** : on lit `event.code` (position de la touche) et non `event.key`, donc
   WASD fonctionne sans réglage.
-- **Souris et tactile** : clic (ou tap) sur une machine → l'avatar y marche tout seul.
+- **Souris et tactile** : glisser pour regarder ; clic (ou tap) sur une machine → on s'y
+  retrouve devant et le jeu s'ouvre.
 - **Sans clavier ni 3D** : la liste des machines et la vue 2D donnent accès à tout (règle d'or 2).
 
 ## 4. La salle
 
-Vue **à la troisième personne**, caméra légèrement au-dessus et derrière l'avatar (plus lisible
-et moins de mal des transports que la première personne).
+Vue **à la première personne** : la caméra est les yeux du visiteur (1,60 m), avec un viseur au
+centre. Une machine est « à portée » quand elle est proche et devant soi.
 
 ```
                      fond : Mur des souvenirs (vitrine qui se remplit)
@@ -57,7 +59,7 @@ et moins de mal des transports que la première personne).
         └────────────────────── entrée (départ) ────────────────┘
 ```
 
-- **Avatar** : un jeton de casino qui roule (clin d'œil casino, pas d'animation complexe).
+- **Visiteur** : pas d'avatar visible (vue à la première personne).
 - **Croupier IA** : un personnage au centre. Lui parler = recommandations, indices, explications.
 - **Zones par époque** : 2006–2016, 2016–2026, puis l'aile des souvenirs du futur, plus floue
   (brouillard, couleurs passées) tant qu'elle n'est pas débloquée.
@@ -85,8 +87,9 @@ Chaque jeu affiche ses vraies probabilités avant de jouer et n'a aucune limite 
 ## 7. Accessibilité (thème du défi)
 
 - Le déplacement n'est **jamais obligatoire** : la liste des machines permet d'ouvrir chaque jeu
-  directement, et un bouton « Aller à la machine » y téléporte l'avatar.
-- `prefers-reduced-motion` : caméra fixe sans glissement, déplacement sans inertie.
+  directement, et un bouton « Aller à la machine » y téléporte le visiteur.
+- `prefers-reduced-motion` : aucun mouvement de caméra automatique ; on ne bouge que si on
+  appuie sur une touche, sans inertie.
 - La bulle « E : jouer » est aussi annoncée en `aria-live` (« Machine Jackpot à portée »).
 - Vitesse de marche réglable ; aucune action en temps limité.
 
@@ -95,13 +98,13 @@ Chaque jeu affiche ses vraies probabilités avant de jouer et n'a aucune limite 
 - Clavier : `KeyboardControls` de drei, lu dans un `useFrame`.
 - Le rendu reste à la demande : on appelle `invalidate()` tant qu'une touche est enfoncée ou que
   la caméra bouge, puis la scène s'arrête de calculer.
-- État de l'avatar (position, machine proche) dans un petit hook, pour que la liste HTML et la
+- État du visiteur (position, machine proche) dans un petit hook, pour que la liste HTML et la
   3D partagent la même « machine à portée ».
 - Aucune nouvelle dépendance nécessaire.
 
 ## 9. Étapes proposées
 
-1. ✅ **Marcher** : avatar jeton, ZQSD/flèches, caméra qui suit, collisions.
+1. ✅ **Marcher** : vue à la première personne, ZQSD, flèches et souris pour regarder, collisions.
 2. ✅ **Interagir** : détection de la machine proche, bulle « Jouer » (E, Entrée ou clic).
 3. **Le Mur des souvenirs** : vitrine qui affiche les souvenirs débloqués.
 4. **Le croupier** : PNJ au centre, branché sur `src/ia/`.
@@ -110,7 +113,5 @@ Chaque jeu affiche ses vraies probabilités avant de jouer et n'a aucune limite 
 
 ## 10. Questions ouvertes (à préciser)
 
-- Vue à la troisième personne ou première personne ?
-- Avatar jeton, ou personnage ?
 - Une seule grande salle, ou plusieurs petites salles reliées par des portes ?
 - Y a-t-il une « fin », ou le musée reste-t-il ouvert indéfiniment ?

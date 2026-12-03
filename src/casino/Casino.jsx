@@ -1,13 +1,13 @@
 // Scène 3D du casino (React Three Fiber). Chargée seulement en vue 3D.
-// Le visiteur s'y déplace avec un avatar (voir Avatar.jsx et deplacement.js).
+// Le visiteur s'y promène à la première personne (voir Visiteur.jsx et deplacement.js).
 // Rendu « à la demande » : rien n'est recalculé tant que rien ne bouge (sobriété, batterie).
 import { Canvas } from '@react-three/fiber'
 import { Suspense, useEffect, useState } from 'react'
 import { MACHINES } from './machines/registre'
-import Avatar from './Avatar'
-import { DEPART } from './deplacement'
+import { DEPART, HAUTEUR_YEUX } from './deplacement'
 import Etiquette from './Etiquette'
 import Salle from './Salle'
+import Visiteur from './Visiteur'
 import { useCouleursCasino } from './useCouleursCasino'
 
 function MachineDansLaSalle({ machine, active, onSelection }) {
@@ -20,6 +20,7 @@ function MachineDansLaSalle({ machine, active, onSelection }) {
       rotation-y={machine.rotation ?? 0}
       onClick={(e) => {
         e.stopPropagation()
+        if (e.delta > 6) return // c'était un glissé pour regarder, pas un clic
         onSelection(machine.id)
       }}
       onPointerOver={(e) => {
@@ -40,7 +41,7 @@ function MachineDansLaSalle({ machine, active, onSelection }) {
   )
 }
 
-export default function Casino({ focus, onSelection, mouvementReduit, bloque, onProche }) {
+export default function Casino({ focus, onSelection, bloque, onProche }) {
   const c = useCouleursCasino()
 
   // Ne jamais laisser un curseur « main » si la scène disparaît pendant un survol.
@@ -51,7 +52,7 @@ export default function Casino({ focus, onSelection, mouvementReduit, bloque, on
       <Canvas
         frameloop="demand"
         dpr={[1, 2]}
-        camera={{ position: [DEPART.x - 1, 4.5, DEPART.z + 7.5], fov: 50 }}
+        camera={{ position: [DEPART.x, HAUTEUR_YEUX, DEPART.z], fov: 70 }}
         onPointerMissed={() => onSelection(null)}
       >
         <color attach="background" args={[c.fond]} />
@@ -65,12 +66,7 @@ export default function Casino({ focus, onSelection, mouvementReduit, bloque, on
             onSelection={onSelection}
           />
         ))}
-        <Avatar
-          focus={focus}
-          bloque={bloque}
-          mouvementReduit={mouvementReduit}
-          onProche={onProche}
-        />
+        <Visiteur focus={focus} bloque={bloque} onRegardee={onProche} />
       </Canvas>
     </div>
   )
