@@ -9,7 +9,7 @@ import { changerLangue, lireLangue } from '../i18n/langue'
 import { ecrireJSON, lireJSON } from '../lib/stockageLocal'
 import { EVENEMENTS } from './evenements'
 import { envoyerReseauSimule } from './horsConnexion'
-import { chronologie, dureeTotale, PARCOURS, VITESSES } from './scenario'
+import { chronologie, dureeTotale, PARCOURS, PARCOURS_DEFAUT, VITESSES } from './scenario'
 
 const CLE = 'casino-inventions:traversee:v1'
 const TAILLE_JOURNAL = 40
@@ -19,7 +19,7 @@ const OUBLI = 60 * 60_000
 
 const etatInitial = () => ({
   active: false,
-  parcours: 'aller',
+  parcours: PARCOURS_DEFAUT,
   vitesse: 'demo',
   debut: 0,
   pauseDepuis: null,
@@ -86,11 +86,11 @@ function appliquer(e, id, { manuel = false, annoncer = true } = {}) {
   }
 }
 
-export function demarrer({ parcours = 'aller', vitesse = 'demo' } = {}) {
+export function demarrer({ parcours = PARCOURS_DEFAUT, vitesse = 'demo' } = {}) {
   mettreAJour({
     ...etatInitial(),
     active: true,
-    parcours: PARCOURS[parcours] ? parcours : 'aller',
+    parcours: PARCOURS[parcours] ? parcours : PARCOURS_DEFAUT,
     vitesse: VITESSES[vitesse] ? vitesse : 'demo',
     debut: Date.now(),
     annonce: etat.annonce,
@@ -159,6 +159,12 @@ export function evenementSuivant() {
 export function declencher(id) {
   if (!EVENEMENTS[id]) return
   mettreAJour(appliquer(etat, id, { manuel: true }))
+}
+
+// Secousse seule (événement aléatoire « tremblement marin ») : ni journal ni annonce du
+// scénario, la carte vient des événements aléatoires.
+export function secouer() {
+  mettreAJour({ ...etat, remous: Date.now() })
 }
 
 export function fermerAnnonce() {

@@ -10,7 +10,7 @@ const fr = {
   'layout.lienCasino': 'Le casino',
   'layout.langue': 'English',
   'layout.langueAide': 'Switch to English',
-  'layout.outils': 'Langue et traversée',
+  'layout.outils': 'Réseau et langue',
   'erreur.page':
     "Cette page n'a pas pu s'afficher. Le reste du site reste disponible : essaie de recharger la page.",
   'erreur.recharger': 'Recharger la page',
@@ -48,6 +48,8 @@ const fr = {
   'guide.depart': ({ nom }) => `Claire t'emmène : ${nom}. Suis-la, ou suis la ligne dorée au sol.`,
   'guide.arrivee': ({ nom }) => `Te voici devant ${nom}. Clic ou F pour jouer.`,
   'menu.ouvrir': 'Ouvrir ce menu',
+  'menu.traversee': 'Traversée sous la Manche',
+  'menu.tableau': 'Tableau de bord de la traversée',
 
   // Liste des machines (menu Échap, lien d'évitement, secours si la 3D est en panne)
   'liste.titre': 'Machines du musée',
@@ -102,7 +104,7 @@ const en = {
   'layout.lienCasino': 'The casino',
   'layout.langue': 'Français',
   'layout.langueAide': 'Passer en français',
-  'layout.outils': 'Language and crossing',
+  'layout.outils': 'Network and language',
   'erreur.page':
     'This page could not be displayed. The rest of the site is still available: try reloading the page.',
   'erreur.recharger': 'Reload the page',
@@ -136,6 +138,8 @@ const en = {
     `Claire is taking you to: ${nom}. Follow her, or follow the golden line on the floor.`,
   'guide.arrivee': ({ nom }) => `Here you are at ${nom}. Click or press F to play.`,
   'menu.ouvrir': 'Open this menu',
+  'menu.traversee': 'Channel crossing',
+  'menu.tableau': 'Crossing dashboard',
 
   'liste.titre': 'Museum machines',
   'liste.dejaJouee': 'Already played',

@@ -11,6 +11,7 @@ import ErreurBoundary from '../components/ErreurBoundary'
 import ListeMachines, { ID_LISTE_MACHINES } from '../components/ListeMachines'
 import MenuPause from '../components/MenuPause'
 import MiniCarte from '../components/MiniCarte'
+import MiniNavette from '../traversee/MiniNavette'
 import PanneauMachine from '../components/PanneauMachine'
 import PanneauPersonnage from '../components/PanneauPersonnage'
 import { PERSONNAGES } from '../casino/plan'
@@ -259,7 +260,11 @@ export default function Casino() {
             <p className="casino-annonce" aria-live="polite">
               {annonce}
             </p>
-            <MiniCarte zone={zone} suiviRef={suivi} />
+            {/* Coin haut droit : la mini-carte et, pendant une traversée, la mini-navette. */}
+            <div className="casino-coin">
+              <MiniCarte zone={zone} suiviRef={suivi} />
+              <MiniNavette />
+            </div>
             {/* Annoncée aux lecteurs d'écran : la 3D elle-même est aria-hidden. */}
             <div className="casino-bulle" aria-live="polite">
               {!dialogueOuvert && !menuOuvert && machineRegardee && (

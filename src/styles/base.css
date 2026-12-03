@@ -756,6 +756,14 @@ select {
     height: auto;
   }
 
+  .mini-navette svg {
+    width: 96px;
+  }
+
+  .mini-navette-nom {
+    display: none; /* les drapeaux restent ; la phrase cachée donne les gares */
+  }
+
   .mini-carte-zone {
     max-width: 96px;
     font-size: 0.7rem;
@@ -798,7 +806,7 @@ a.btn {
   .btn,
   .panneau-machine,
   .regie-traversee,
-  .bandeau-traversee,
+  .fenetre-reseau,
   .annonce-traversee {
     transition:
       background-color var(--traversee-duree-couleurs) ease,
@@ -834,113 +842,58 @@ a.btn {
   }
 }
 
-.bandeau-traversee {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.bandeau-trajet {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex: 1 1 22rem;
-  min-width: 0;
-}
-
-.carte-trajet {
-  width: 9.5rem;
-  height: auto;
-  flex-shrink: 0;
-  border-radius: calc(var(--radius) / 2);
-  background: var(--color-bg);
-}
-
-.carte-trajet-texte {
-  font-size: 10px;
-}
-
-.bandeau-texte,
-.bandeau-marche,
-.bandeau-cartes,
-.pastille-reseau {
-  margin: 0;
-}
-
-.bandeau-reseau {
-  display: grid;
-  gap: var(--space-1);
-  flex: 2 1 18rem;
-}
-
-.pastille-reseau {
-  justify-self: start;
-  padding: 0 var(--space-2);
-  font-weight: 700;
-  border: 2px solid currentColor;
-  border-radius: 999px;
-}
-
-.pastille-en-ligne {
-  color: var(--traversee-ok);
-}
-
-.pastille-faible {
-  color: var(--traversee-faible);
-}
-
-.pastille-hors-ligne {
-  color: var(--traversee-coupe);
-}
-
-.bandeau-marche {
-  font-size: 0.9rem;
-}
-
-.bandeau-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-/* Annonce d'un événement : carte non modale en bas de l'écran */
+/* Carte d'événement : petite et discrète, en bas à gauche, non modale */
 .annonce-traversee {
   position: fixed;
   z-index: 50;
-  right: var(--space-3);
+  left: var(--space-3);
   bottom: var(--space-3);
   display: grid;
   grid-template-columns: auto 1fr auto;
-  gap: var(--space-3);
+  gap: var(--space-2);
   align-items: start;
-  width: min(28rem, calc(100vw - 2 * var(--space-3)));
+  width: min(22rem, calc(100vw - 2 * var(--space-3)));
   max-height: calc(100dvh - 2 * var(--space-3));
   overflow: auto;
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  font-size: 0.9rem;
   color: var(--color-text);
   background: var(--traversee-annonce-fond);
-  border: 3px solid var(--traversee-annonce-bord);
+  border: 2px solid var(--traversee-annonce-bord);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .annonce-traversee {
+    animation: annonce-arrivee 0.3s ease-out;
+  }
+}
+
+@keyframes annonce-arrivee {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
 .annonce-symbole {
   margin: 0;
-  font-size: 2.5rem;
-  line-height: 1;
+  font-size: 1.6rem;
+  line-height: 1.2;
 }
 
 .annonce-titre {
-  margin: 0 0 var(--space-1);
-  font-size: 1.15rem;
+  margin: 0;
+  font-size: 1rem;
 }
 
 .annonce-texte {
-  margin: 0 0 var(--space-2);
+  margin: var(--space-1) 0 0;
+}
+
+.annonce-texte:empty {
+  display: none;
 }
 
 .annonce-autre-langue {
@@ -948,16 +901,228 @@ a.btn {
   font-style: italic;
 }
 
+.annonce-corps .row {
+  margin-top: var(--space-2);
+}
+
+.annonce-question {
+  margin: var(--space-2) 0 0;
+  font-weight: 700;
+}
+
 .annonce-fermer {
   min-width: 2.75rem;
   min-height: 2.75rem;
   font: inherit;
-  font-size: 1.1rem;
   color: var(--color-text);
   background: transparent;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   cursor: pointer;
+}
+
+/* Indicateur de réseau (en-tête) : 4 barres, jamais la couleur seule */
+.indicateur-reseau {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-2);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--traversee-ok);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.indicateur-faible {
+  color: var(--traversee-faible);
+}
+
+.indicateur-hors-ligne {
+  color: var(--traversee-coupe);
+}
+
+.indicateur-barres {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 1.1rem;
+}
+
+.indicateur-barres .barre {
+  width: 4px;
+  border: 1px solid currentColor;
+  border-radius: 1px;
+}
+
+.indicateur-barres .barre:nth-child(1) {
+  height: 25%;
+}
+
+.indicateur-barres .barre:nth-child(2) {
+  height: 50%;
+}
+
+.indicateur-barres .barre:nth-child(3) {
+  height: 75%;
+}
+
+.indicateur-barres .barre:nth-child(4) {
+  height: 100%;
+}
+
+.indicateur-barres .allumee {
+  background: currentColor;
+}
+
+/* ✕ à côté des barres vides : hors ligne */
+.indicateur-croix {
+  align-self: center;
+  margin-left: 2px;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Fenêtre du réseau (popover natif, sous l'en-tête, à droite) */
+.fenetre-reseau {
+  position: fixed;
+  inset: auto;
+  top: 4.5rem;
+  right: var(--space-3);
+  width: min(22rem, calc(100vw - 2 * var(--space-3)));
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 2px solid var(--casino-or);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.fenetre-reseau p {
+  margin: 0 0 var(--space-2);
+}
+
+.fenetre-reseau-titre {
+  margin: 0 0 var(--space-2);
+  font-size: 1.05rem;
+}
+
+.fenetre-simule {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+/* Coin haut droit de la salle : mini-carte et mini-navette, l'une sous l'autre */
+.casino-coin {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: grid;
+  gap: var(--space-1);
+  justify-items: stretch;
+  pointer-events: none;
+}
+
+.casino-coin .mini-carte {
+  position: static;
+}
+
+.mini-navette {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  border: 1px solid var(--casino-or);
+  background: var(--color-bg);
+  box-shadow: var(--shadow);
+}
+
+.mini-navette svg {
+  display: block;
+  width: 160px;
+  height: auto;
+  overflow: hidden;
+}
+
+.mini-navette-gares {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.mn-mer {
+  fill: var(--traversee-mer);
+}
+
+.mn-vagues {
+  fill: none;
+  stroke: var(--traversee-craie);
+  stroke-width: 0.8;
+  opacity: 0.7;
+}
+
+.mn-terre {
+  fill: var(--traversee-terre);
+}
+
+.mn-craie {
+  fill: var(--traversee-craie);
+}
+
+.mn-tunnel {
+  stroke: var(--traversee-tunnel);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.mn-frontiere {
+  stroke: var(--traversee-frontiere);
+  stroke-width: 1;
+  stroke-dasharray: 2 1.5;
+}
+
+.mn-wagon,
+.mn-nez {
+  fill: var(--traversee-train);
+  stroke: var(--traversee-tunnel);
+  stroke-width: 0.6;
+}
+
+.mn-fenetre {
+  fill: var(--traversee-tunnel);
+}
+
+.mn-poissons text {
+  font-size: 7px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mn-train {
+    transition: transform 1s linear;
+  }
+
+  /* Les poissons traversent la mer (un passage lent, sans clignotement). */
+  .mn-poissons {
+    animation: poissons 7s linear forwards;
+  }
+}
+
+@keyframes poissons {
+  from {
+    transform: translateX(-20px);
+  }
+  to {
+    transform: translateX(110px);
+  }
 }
 
 /* Tableau de bord de la traversée */
@@ -1041,75 +1206,7 @@ a.btn {
   cursor: not-allowed;
 }
 
-/* Ligne compacte du bandeau : seulement sur téléphone. Sur grand écran, les détails
-   se placent comme avant (display: contents). */
-.bandeau-compact {
-  display: none;
-}
-
-.bandeau-details {
-  display: contents;
-}
-
 @media (max-width: 40rem) {
-  .bandeau-traversee {
-    row-gap: var(--space-1);
-  }
-
-  .bandeau-compact {
-    display: flex;
-    flex: 1 1 100%;
-    align-items: center;
-    gap: var(--space-2);
-    min-width: 0;
-  }
-
-  .bandeau-compact-infos {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: var(--space-2);
-    min-width: 0;
-    overflow: hidden;
-  }
-
-  .bandeau-compact .pastille-reseau,
-  .bandeau-minutes {
-    margin: 0;
-    white-space: nowrap;
-  }
-
-  .bandeau-minutes {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-weight: 700;
-  }
-
-  .bandeau-compact .bandeau-simule {
-    display: none; /* « (simulé) » reste dans les détails */
-  }
-
-  .bandeau-deplier {
-    flex-shrink: 0;
-    margin-left: auto;
-  }
-
-  /* Replié : seule la ligne compacte (et l'annonce réservée aux lecteurs d'écran) reste. */
-  .bandeau-traversee:not(.bandeau-deplie) {
-    row-gap: 0;
-  }
-
-  .bandeau-traversee:not(.bandeau-deplie) .bandeau-trajet,
-  .bandeau-traversee:not(.bandeau-deplie) .bandeau-actions,
-  .bandeau-traversee:not(.bandeau-deplie) .bandeau-reseau > :not([role='status']) {
-    display: none;
-  }
-
-  /* Déplié : les détails prennent le relais de la ligne compacte (rien n'est lu deux fois). */
-  .bandeau-deplie .bandeau-compact-infos {
-    display: none;
-  }
-
   /* En-tête et barre resserrés : la salle reste visible sans faire défiler. */
   .site-header {
     gap: var(--space-2);
@@ -1157,20 +1254,10 @@ a.btn {
     padding: var(--space-3);
   }
 
-  .carte-trajet {
-    width: 7rem;
-  }
-
   .annonce-traversee {
-    right: var(--space-2);
+    left: var(--space-2);
     bottom: var(--space-2);
     width: calc(100vw - 2 * var(--space-2));
-    grid-template-columns: auto 1fr auto;
-    gap: var(--space-2);
-  }
-
-  .annonce-symbole {
-    font-size: 2rem;
   }
 }
 

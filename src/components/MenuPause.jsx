@@ -2,6 +2,7 @@
 // donne la liste des machines (on peut tout faire au clavier, sans viser dans la 3D).
 import { useEffect, useRef } from 'react'
 import { useTraduction } from '../i18n/useTraduction'
+import { ouvrirRegie } from '../traversee/ouvertureRegie'
 import ListeMachines from './ListeMachines'
 
 // Clés du dictionnaire (src/i18n/dictionnaire.js). Les lettres restent telles quelles :
@@ -47,6 +48,12 @@ export default function MenuPause({ premiereFois, onEntrer, onChoisir, versListe
           {premiereFois ? t('menu.entrer') : t('menu.reprendre')}
         </button>
         <ListeMachines Titre="h3" onChoisir={onChoisir} focusDemande={versListe ? focusListe : 0} />
+        <h3>{t('menu.traversee')}</h3>
+        <div className="row">
+          <button className="btn btn-secondary btn-small" onClick={ouvrirRegie}>
+            <span aria-hidden="true">🚆</span> {t('menu.tableau')}
+          </button>
+        </div>
         <h3>{t('menu.touches')}</h3>
         <dl className="casino-menu-touches">
           {TOUCHES.map(({ touches, action }) => (
