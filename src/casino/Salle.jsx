@@ -118,7 +118,7 @@ export default function Salle() {
 
       {/* Panneaux d'orientation */}
       {PANNEAUX.map(({ texte, x, z }) => (
-        <Etiquette key={texte} texte={texte} position={[x, 2.8, z]} />
+        <Etiquette key={texte} texte={texte} position={[x, 3.7, z]} hauteur={0.38} />
       ))}
     </group>
   )

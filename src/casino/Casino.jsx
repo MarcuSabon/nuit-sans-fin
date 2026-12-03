@@ -20,7 +20,7 @@ function MachineDansLaSalle({ machine, actif, survol }) {
       <Suspense fallback={null}>
         <Modele actif={actif} survol={survol} />
       </Suspense>
-      <Etiquette texte={machine.nom} position={[0, 2.95, 0]} />
+      <Etiquette texte={machine.nom} position={[0, 3.2, 0]} hauteur={0.36} />
       {/* Machine jouable = machine allumée : halo doré au sol et lumière sur sa façade */}
       <mesh rotation-x={-Math.PI / 2} position-y={0.02}>
         <ringGeometry args={[1.15, 1.35, 48]} />

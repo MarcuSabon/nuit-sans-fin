@@ -178,7 +178,7 @@ function Personnage({ nom, x, z, tenue, chapeau }) {
           <meshStandardMaterial color={c.fond} roughness={0.6} />
         </mesh>
       )}
-      <Etiquette texte={nom} position={[0, 2.2, 0]} hauteur={0.32} />
+      <Etiquette texte={nom} position={[0, 2.35, 0]} hauteur={0.2} />
     </group>
   )
 }
@@ -204,10 +204,10 @@ export default function Decor() {
       ))}
 
       <Comptoir zone={ACCUEIL} teinte={c.bois} />
-      <Etiquette texte="Accueil" position={[milieu(ACCUEIL), 1.6, ACCUEIL.z2]} />
+      <Etiquette texte="Accueil" position={[milieu(ACCUEIL), 3, (ACCUEIL.z1 + ACCUEIL.z2) / 2]} />
 
       <Comptoir zone={BAR} teinte={c.violet} />
-      <Etiquette texte="Bar Lounge" position={[milieu(BAR), 1.6, BAR.z2]} />
+      <Etiquette texte="Bar Lounge" position={[milieu(BAR), 3, (BAR.z1 + BAR.z2) / 2]} />
       {TABOURETS.map(({ x, z }, i) => (
         <group key={i} position={[x, 0, z]}>
           <mesh position-y={0.35}>
