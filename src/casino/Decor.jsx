@@ -167,7 +167,7 @@ export default function Decor() {
         <meshStandardMaterial color={c.or} metalness={0.8} roughness={0.25} />
       </mesh>
 
-      {PERSONNAGES.map((p) => (
+      {PERSONNAGES.filter((p) => !p.guide).map((p) => (
         <Personnage key={p.nom} {...p} />
       ))}
     </group>

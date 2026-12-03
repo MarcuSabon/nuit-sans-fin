@@ -161,3 +161,8 @@ export function useModele(nom) {
     return support
   }, [scene, echelle, c])
 }
+
+/** Animations d'un modèle (personnages Kenney : 'idle', 'walk', 'static'…). */
+export function useAnimationsModele(nom) {
+  return useGLTF(DOSSIER + MODELES[nom].url).animations
+}

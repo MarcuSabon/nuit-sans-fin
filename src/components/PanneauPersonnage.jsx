@@ -66,7 +66,7 @@ function Bilan() {
   )
 }
 
-export default function PanneauPersonnage({ id, onFermer, onRetour, onJouer }) {
+export default function PanneauPersonnage({ id, onFermer, onRetour, onJouer, onGuider }) {
   const dialogue = useRef(null)
   const focusAvant = useRef(null)
   const personnage = PERSONNAGES.find((p) => p.id === id)
@@ -97,6 +97,12 @@ export default function PanneauPersonnage({ id, onFermer, onRetour, onJouer }) {
   function jouer(machineId) {
     dialogue.current?.close()
     onJouer(machineId)
+  }
+
+  // Ferme le dialogue : le personnage emmène le visiteur (le clic autorise la souris).
+  function guider(machineId) {
+    dialogue.current?.close()
+    onGuider(machineId)
   }
 
   return (
@@ -136,9 +142,14 @@ export default function PanneauPersonnage({ id, onFermer, onRetour, onJouer }) {
                         <strong>{m.nom}</strong>
                         <span className="pnj-mecanique"> · {m.mecanique}</span>
                       </span>
-                      <button className="btn btn-small" onClick={() => jouer(m.id)}>
-                        Y aller
-                      </button>
+                      <span className="pnj-boutons">
+                        <button className="btn btn-small" onClick={() => guider(m.id)}>
+                          Suis-moi
+                        </button>
+                        <button className="btn btn-secondary btn-small" onClick={() => jouer(m.id)}>
+                          Directement
+                        </button>
+                      </span>
                     </li>
                   ))}
                 </ul>

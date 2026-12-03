@@ -159,6 +159,7 @@ export default function Visiteur({
   suiviRef,
   onPersonnage,
   onParler,
+  positionRef,
 }) {
   const invalidate = useThree((s) => s.invalidate)
   const enfoncees = useTouchesEnfoncees(bloque)
@@ -251,6 +252,7 @@ export default function Visiteur({
       onZone?.(zone)
     }
     suiviRef?.current?.(e.x, e.z, e.cap)
+    if (positionRef) positionRef.current = { x: e.x, z: e.z }
 
     const enMouvement = deplacement || rotation || e.hauteur > 0 || e.vitesseVerticale
     if (enMouvement || e.intensitePas || e.yeux !== yeuxVises) invalidate()

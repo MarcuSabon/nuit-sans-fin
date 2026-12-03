@@ -2,7 +2,7 @@
 //
 // actions possibles (affichées sous les répliques) :
 //   '<id>'    : id d'une machine du registre (ex. 'cartes') → bouton « Jouer à … »
-//   'visite'  : la liste de toutes les machines, avec un bouton « Y aller » pour chacune
+//   'visite'  : la liste des machines : « Suis-moi » (guidage) ou « Directement » (téléportation)
 //   'anecdote': une invention choisie par l'IA selon ta progression (src/ia)
 //   'bilan'   : tes jetons et tes découvertes
 
@@ -12,7 +12,7 @@ export const DIALOGUES = {
     repliques: [
       'Bienvenue au Grand Palais, le casino-musée des réussites de l’Humanité, de 2006 à 2046 !',
       'Ici, rien ne s’achète : les jetons se gagnent en apprenant. Chaque machine fait ressurgir des souvenirs, réels ou venus du futur.',
-      'Suis le tapis rouge, il fait le tour de toutes les salles. Et si tu préfères, je peux t’emmener directement à une machine.',
+      'Suis le tapis rouge, il fait le tour de toutes les salles. Ou dis-moi où tu veux aller : je t’y emmène, il suffit de suivre la ligne dorée au sol.',
     ],
     actions: ['visite'],
   },

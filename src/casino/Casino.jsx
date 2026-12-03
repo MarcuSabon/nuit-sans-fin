@@ -2,12 +2,13 @@
 // Le visiteur s'y promène à la première personne (voir Visiteur.jsx et deplacement.js).
 // Rendu « à la demande » : rien n'est recalculé tant que rien ne bouge (sobriété, batterie).
 import { Canvas } from '@react-three/fiber'
-import { Suspense } from 'react'
+import { Suspense, useRef } from 'react'
 import { MACHINES } from './machines/registre'
 import { DEPART, HAUTEUR_YEUX } from './deplacement'
 import Decor from './Decor'
 import { prechargerModeles } from './modeles'
 import Etiquette from './Etiquette'
+import Hotesse from './Hotesse'
 import Salle from './Salle'
 import Visiteur from './Visiteur'
 import { useCouleursCasino } from './useCouleursCasino'
@@ -52,7 +53,10 @@ export default function Casino({
   suiviRef,
   onPersonnage,
   onParler,
+  guide,
+  onArriveeGuide,
 }) {
+  const positionVisiteur = useRef(null) // { x, z }, mis à jour par Visiteur
   const c = useCouleursCasino()
 
   return (
@@ -67,6 +71,7 @@ export default function Casino({
         <Salle />
         <Suspense fallback={null}>
           <Decor />
+          <Hotesse guide={guide} positionRef={positionVisiteur} onArrivee={onArriveeGuide} />
         </Suspense>
         {MACHINES.map((m) => (
           <MachineDansLaSalle
@@ -87,6 +92,7 @@ export default function Casino({
           suiviRef={suiviRef}
           onPersonnage={onPersonnage}
           onParler={onParler}
+          positionRef={positionVisiteur}
         />
       </Canvas>
     </div>

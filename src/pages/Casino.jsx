@@ -28,6 +28,8 @@ export default function Casino() {
   const [zone, setZone] = useState('') // lieu actuel (nom de la zone du plan)
   const [pnjVise, setPnjVise] = useState(null) // personnage visé et à portée
   const [pnjOuvert, setPnjOuvert] = useState(null) // personnage à qui l'on parle
+  const [guide, setGuide] = useState(null) // machine vers laquelle l'hôtesse emmène le visiteur
+  const [annonce, setAnnonce] = useState('') // message du guidage (lu par les lecteurs d'écran)
 
   const machine = MACHINES.find((m) => m.id === focus) ?? null
   const machineRegardee = MACHINES.find((m) => m.id === regardee) ?? null
@@ -38,6 +40,27 @@ export default function Casino() {
     setFocus(id)
     setOuvert(Boolean(id))
   }
+
+  // L'hôtesse emmène le visiteur : il suit la ligne dorée (appelé pendant un clic).
+  function guider(id) {
+    setGuide(id)
+    const nom = MACHINES.find((m) => m.id === id)?.nom
+    setAnnonce(`Claire t'emmène : ${nom}. Suis-la, ou suis la ligne dorée au sol.`)
+    entrerDansLaSalle()
+  }
+
+  function arriveeGuide(id) {
+    setGuide(null)
+    const nom = MACHINES.find((m) => m.id === id)?.nom
+    setAnnonce(`Te voici devant ${nom}. Clic ou F pour jouer.`)
+  }
+
+  // Le message d'arrivée s'efface tout seul après quelques secondes.
+  useEffect(() => {
+    if (!annonce || guide) return
+    const minuteur = setTimeout(() => setAnnonce(''), 6000)
+    return () => clearTimeout(minuteur)
+  }, [annonce, guide])
 
   function entrerDansLaSalle() {
     setMenuOuvert(false)
@@ -108,6 +131,8 @@ export default function Casino() {
                 suiviRef={suivi}
                 onPersonnage={setPnjVise}
                 onParler={setPnjOuvert}
+                guide={guide}
+                onArriveeGuide={arriveeGuide}
               />
             </Suspense>
           </ErreurBoundary>
@@ -116,6 +141,9 @@ export default function Casino() {
         {!sans3D && (
           <>
             <span className="casino-viseur" aria-hidden="true" />
+            <p className="casino-annonce" aria-live="polite">
+              {annonce}
+            </p>
             <MiniCarte zone={zone} suiviRef={suivi} />
             {/* Annoncée aux lecteurs d'écran : la 3D elle-même est aria-hidden. */}
             <div className="casino-bulle" aria-live="polite">
@@ -159,6 +187,7 @@ export default function Casino() {
         onFermer={() => setPnjOuvert(null)}
         onRetour={entrerDansLaSalle}
         onJouer={choisir}
+        onGuider={guider}
       />
     </div>
   )

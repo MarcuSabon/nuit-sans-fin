@@ -135,7 +135,15 @@ export const MACHINES_DECOR = EMPLACEMENTS_MACHINES.filter((m) => m !== PLACE_JA
 // (voir modeles.js). Tous regardent vers le sud (rotation 0).
 export const PERSONNAGES = [
   // rehausseur : estrade sous ses pieds, pour qu'elle dépasse du comptoir d'accueil
-  { id: 'claire', nom: 'Claire, hôtesse', x: 1100, y: 1345, modele: 'female-b', rehausseur: 0.5 },
+  {
+    id: 'claire',
+    nom: 'Claire, hôtesse',
+    x: 1100,
+    y: 1345,
+    modele: 'female-b',
+    rehausseur: 0.5,
+    guide: true, // elle peut emmener le visiteur (Hotesse.jsx) : pas dessinée par Decor.jsx
+  },
   { id: 'marc', nom: 'Marc, croupier', x: 455, y: 1005, modele: 'male-c' },
   { id: 'thomas', nom: 'Thomas, croupier', x: 305, y: 805, modele: 'male-e' },
   { id: 'lucas', nom: 'Lucas, croupier', x: 625, y: 805, modele: 'male-a' },
