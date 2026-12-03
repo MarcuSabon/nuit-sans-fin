@@ -14,7 +14,7 @@ inventions que les joueurs du navigateur et épingler un souvenir sur un mur vis
 
 ## Tickets
 
-- [ ] **1 · Yahya · Intégrer le casino de `dev`.** Fusionner `origin/dev` dans
+- [x] **1 · Yahya · Intégrer le casino de `dev`.** Fusionner `origin/dev` dans
       `dev-othila-yahya`, lancer `npm ci` et `npm run check`, puis ouvrir une PR vers
       `dev-othila`. Vérifier dans le navigateur que `/` ouvre le casino et que le Jackpot se lance.
       Le catalogue est dans `src/data/inventions.js` et la progression actuelle est dans
