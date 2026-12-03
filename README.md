@@ -40,8 +40,8 @@ pour jouer. Sur la même adresse, la commande suivante affiche l'accueil termina
 curl -sL --max-time 10 http://localhost:5173
 ```
 
-Les mêmes chemins fonctionnent dans le navigateur et dans `curl`. Le mur local est partagé entre
-les deux vues, s'actualise automatiquement côté web et se vide au redémarrage du serveur.
+Le catalogue, les fiches et le mur fonctionnent dans le navigateur et dans `curl`. Le mur local
+est partagé entre les deux vues, s'actualise automatiquement côté web et se vide au redémarrage.
 
 Lancez `npm run terminal` dans un deuxième terminal pour visiter avec les flèches et Entrée.
 Dans une fiche, choisissez « Épingler ce souvenir ». PgUp et PgDn font défiler l'écran, et Q quitte.
