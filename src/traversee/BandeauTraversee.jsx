@@ -1,7 +1,9 @@
 // Bandeau sous l'en-tête : où en est le train, l'état du réseau (icône + texte, jamais la
 // couleur seule), ce qui marche encore, et les raccourcis (pause en famille, tableau de bord).
 // Il apparaît pendant une traversée, et aussi sans traversée si le VRAI réseau tombe.
-import { useEffect, useState } from 'react'
+// Sur téléphone, il tient sur une ligne (réseau + minutes restantes) et se déplie à la demande,
+// pour laisser la place à la salle.
+import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router'
 import { useTraduction } from '../i18n/useTraduction'
 import { useBoiteEnvoi } from './boiteEnvoi'
@@ -26,6 +28,8 @@ export default function BandeauTraversee({ onOuvrirRegie }) {
   const { attente } = useBoiteEnvoi()
   const { t } = useTraduction(TEXTES_TRAVERSEE)
   const [maintenant, setMaintenant] = useState(Date.now)
+  const [deplie, setDeplie] = useState(false) // détails dépliés (téléphone seulement)
+  const idDetails = useId()
 
   // Rafraîchit le temps restant chaque seconde pendant une traversée.
   useEffect(() => {
@@ -49,11 +53,13 @@ export default function BandeauTraversee({ onOuvrirRegie }) {
   const gare = (id) => t(`gare.${id}`)
 
   let progression = null
+  let minutes = null
   if (pos) {
     const { depart, arrivee } = TRAJETS[pos.trajet]
     const dureeTrajet = VITESSES[traversee.vitesse].trajet
     const min = Math.max(1, Math.ceil((pos.restantMs / dureeTrajet) * DUREE_REELLE_MIN))
     const arrive = pos.fraction >= 1 && !pos.enEscale
+    minutes = arrive ? null : min
     progression = {
       trajet: t('bandeau.trajet', { depart: gare(depart), arrivee: gare(arrivee) }),
       etat: pos.enEscale
@@ -68,50 +74,88 @@ export default function BandeauTraversee({ onOuvrirRegie }) {
     }
   }
 
+  const pastille = (
+    <p className={`pastille-reseau pastille-${reseau.etat}`}>
+      <span className="visually-hidden">{t('reseau.libelle')} </span>
+      <span aria-hidden="true">{ICONES[reseau.etat]}</span> {t(`reseau.${reseau.etat}`)}
+      {reseau.cause === 'simulation' && (
+        <span className="bandeau-simule"> {t('reseau.simule')}</span>
+      )}
+    </p>
+  )
+
   return (
-    <section className="bandeau-traversee" aria-labelledby="bandeau-traversee-titre">
+    <section
+      className={`bandeau-traversee${deplie ? ' bandeau-deplie' : ''}`}
+      aria-labelledby="bandeau-traversee-titre"
+    >
       <h2 id="bandeau-traversee-titre" className="visually-hidden">
         {t('bandeau.titre')}
       </h2>
 
-      {progression && (
-        <div className="bandeau-trajet">
-          <CarteTrajet trajet={pos.trajet} fraction={pos.fraction} />
-          <p className="bandeau-texte">
-            <strong>{progression.trajet}</strong> · {progression.etat}
-            {traversee.vitesse === 'demo' && <> · {t('bandeau.demo')}</>}
-            {traversee.pauseDepuis && <> · {t('bandeau.pause')}</>}
-            <span className="visually-hidden"> {progression.position}</span>
-          </p>
+      {/* Ligne compacte, affichée seulement sur téléphone (voir base.css). Une fois dépliée,
+          réseau et minutes laissent la place aux détails : rien n'est lu deux fois. */}
+      <div className="bandeau-compact">
+        <div className="bandeau-compact-infos">
+          {pastille}
+          {minutes !== null && (
+            <p className="bandeau-minutes">
+              <span className="visually-hidden">
+                {t(pos.enEscale ? 'bandeau.courtEscale' : 'bandeau.courtArrivee')}{' '}
+              </span>
+              <span aria-hidden="true">🕒</span> ~{minutes} min
+            </p>
+          )}
         </div>
-      )}
-
-      <div className="bandeau-reseau">
-        {/* Les changements simulés sont déjà lus par l'annonce : seule une panne réelle
-            est annoncée ici (pas de double lecture). */}
-        <p className="visually-hidden" role="status">
-          {reseau.cause === 'reel' && reseau.etat !== 'en-ligne' ? t(`reseau.${reseau.etat}`) : ''}
-        </p>
-        <p className={`pastille-reseau pastille-${reseau.etat}`}>
-          <span className="visually-hidden">{t('reseau.libelle')} </span>
-          <span aria-hidden="true">{ICONES[reseau.etat]}</span> {t(`reseau.${reseau.etat}`)}
-          {reseau.cause === 'simulation' && <> {t('reseau.simule')}</>}
-        </p>
-        <p className="bandeau-marche">{t(`marche.${reseau.etat}`)}</p>
-        {attente > 0 && (
-          <p className="bandeau-cartes">
-            <span aria-hidden="true">✉️</span> {t('cartes.attente', { n: attente })}
-          </p>
-        )}
+        <button
+          className="btn btn-secondary btn-small bandeau-deplier"
+          aria-expanded={deplie}
+          aria-controls={idDetails}
+          onClick={() => setDeplie((d) => !d)}
+        >
+          {deplie ? t('bandeau.replier') : t('bandeau.details')}{' '}
+          <span aria-hidden="true">{deplie ? '▴' : '▾'}</span>
+        </button>
       </div>
 
-      <div className="bandeau-actions">
-        <Link className="btn btn-small" to="/?machine=navette">
-          <span aria-hidden="true">🎲</span> {t('bandeau.famille')}
-        </Link>
-        <button className="btn btn-secondary btn-small" onClick={onOuvrirRegie}>
-          <span aria-hidden="true">🚆</span> {t('bandeau.tableau')}
-        </button>
+      <div className="bandeau-details" id={idDetails}>
+        {progression && (
+          <div className="bandeau-trajet">
+            <CarteTrajet trajet={pos.trajet} fraction={pos.fraction} />
+            <p className="bandeau-texte">
+              <strong>{progression.trajet}</strong> · {progression.etat}
+              {traversee.vitesse === 'demo' && <> · {t('bandeau.demo')}</>}
+              {traversee.pauseDepuis && <> · {t('bandeau.pause')}</>}
+              <span className="visually-hidden"> {progression.position}</span>
+            </p>
+          </div>
+        )}
+
+        <div className="bandeau-reseau">
+          {/* Les changements simulés sont déjà lus par l'annonce : seule une panne réelle
+            est annoncée ici (pas de double lecture). */}
+          <p className="visually-hidden" role="status">
+            {reseau.cause === 'reel' && reseau.etat !== 'en-ligne'
+              ? t(`reseau.${reseau.etat}`)
+              : ''}
+          </p>
+          {pastille}
+          <p className="bandeau-marche">{t(`marche.${reseau.etat}`)}</p>
+          {attente > 0 && (
+            <p className="bandeau-cartes">
+              <span aria-hidden="true">✉️</span> {t('cartes.attente', { n: attente })}
+            </p>
+          )}
+        </div>
+
+        <div className="bandeau-actions">
+          <Link className="btn btn-small" to="/?machine=navette">
+            <span aria-hidden="true">🎲</span> {t('bandeau.famille')}
+          </Link>
+          <button className="btn btn-secondary btn-small" onClick={onOuvrirRegie}>
+            <span aria-hidden="true">🚆</span> {t('bandeau.tableau')}
+          </button>
+        </div>
       </div>
     </section>
   )

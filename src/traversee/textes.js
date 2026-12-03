@@ -17,6 +17,10 @@ const fr = {
   'bandeau.pause': 'en pause',
   'bandeau.famille': 'Pause en famille',
   'bandeau.tableau': 'Tableau de bord',
+  'bandeau.courtArrivee': 'Arrivée dans',
+  'bandeau.courtEscale': 'Départ du retour dans',
+  'bandeau.details': 'Détails',
+  'bandeau.replier': 'Masquer',
   'bandeau.position': ({ pourcent, lieu }) =>
     `Le train a parcouru ${pourcent} % du trajet ${lieu}.`,
   'lieu.quai': '(sur le quai)',
@@ -101,6 +105,10 @@ const en = {
   'bandeau.pause': 'paused',
   'bandeau.famille': 'Family break',
   'bandeau.tableau': 'Dashboard',
+  'bandeau.courtArrivee': 'Arriving in',
+  'bandeau.courtEscale': 'Return trip leaves in',
+  'bandeau.details': 'Details',
+  'bandeau.replier': 'Hide',
   'bandeau.position': ({ pourcent, lieu }) =>
     `The train has covered ${pourcent}% of the trip ${lieu}.`,
   'lieu.quai': '(on the platform)',
