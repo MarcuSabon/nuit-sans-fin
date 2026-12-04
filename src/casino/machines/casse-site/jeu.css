@@ -125,11 +125,38 @@
   color: var(--color-text-muted);
 }
 
-/* Anneau sombre : la balle reste visible sur les bandes crème et or du souvenir révélé. */
-.casse-site-balle {
+/* La balle est un soleil : des rayons (::before) qui tournent lentement autour d'un cœur
+   (::after). L'anneau sombre du cœur le garde visible sur les bandes crème et or du souvenir. */
+.casse-site-balle::before,
+.casse-site-balle::after {
+  position: absolute;
   border-radius: 50%;
-  background: var(--casino-creme);
+  content: '';
+}
+
+.casse-site-balle::before {
+  inset: -75%;
+  background: repeating-conic-gradient(var(--casino-or) 0 14deg, transparent 14deg 36deg);
+  mask: radial-gradient(circle, #000 0 68%, transparent 70%);
+  animation: casse-site-soleil 8s linear infinite;
+}
+
+.casse-site-balle::after {
+  inset: 0;
+  background: radial-gradient(circle at 38% 35%, var(--casino-creme) 0 35%, var(--casino-or) 75%);
   box-shadow: 0 0 0 2px var(--casino-fond);
+}
+
+@keyframes casse-site-soleil {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .casse-site-balle::before {
+    animation: none;
+  }
 }
 
 /* Capsules : bonus en pilule crème, malus rectangle rouge à bord pointillé ; le symbole dit l'effet. */
