@@ -2,7 +2,7 @@
 // murs sombres à moulures dorées, tapis rouge, une vitrine par invention (socle, cloche de
 // verre, objet qui tourne, cartel éclairé au mur) et, tout au bout, la porte dorée du casino.
 // Les boîtes sont dessinées par lots (instancing, atelier partagé avec le wagon) : le musée
-// coûte une trentaine d'appels de dessin. Monté dès la montée à bord, derrière la porte.
+// coûte une trentaine d'appels de dessin. Souvenirs du futur verrouillés : deblocages.js. Monté dès la montée à bord, derrière la porte.
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { IcosahedronGeometry, MeshBasicMaterial, MeshStandardMaterial } from 'three'
@@ -11,6 +11,7 @@ import { CATEGORIES } from '../../../data/inventions'
 import { inventionTraduite } from '../../../i18n/contenus'
 import { useTraduction } from '../../../i18n/useTraduction'
 import { useLiberer } from '../atelier'
+import { prixSuivant, useDebloques } from './deblocages'
 import Lot from '../Lot'
 import { EXPOSITION, MUSEE, PORTE_CASINO, SOUFFLET, VITRINES } from '../plan'
 import { TEXTES_ARRIVEE } from '../textes'
@@ -103,25 +104,41 @@ export default function WagonMusee({ c, atelier, reduit }) {
       opacity: 0.18,
       depthWrite: false,
     })
-    return { objet, teintes, lumiere, verre }
+    // Souvenir du futur encore verrouillé : un objet flou, sans couleur.
+    const flou = new MeshStandardMaterial({
+      color: c.creme,
+      transparent: true,
+      opacity: 0.35,
+      roughness: 1,
+    })
+    return { objet, teintes, lumiere, verre, flou }
   }, [c])
   useLiberer(
     useMemo(
-      () => [ressources.objet, ...ressources.teintes, ressources.lumiere, ressources.verre],
+      () => [
+        ressources.objet,
+        ...ressources.teintes,
+        ressources.lumiere,
+        ressources.verre,
+        ressources.flou,
+      ],
       [ressources],
     ),
   )
+  const debloques = useDebloques()
 
-  // Un cartel éclairé par vitrine, dans la langue de l'interface.
+  // Un cartel éclairé par vitrine, dans la langue de l'interface. Souvenir du futur verrouillé :
+  // cadenas, nom et année seulement, et le prix pour le débloquer.
   const cartels = useMemo(
     () =>
       EXPOSITION.map(({ inv }) => {
         const traduite = inventionTraduite(inv, langue)
+        const verrou = inv.fiction && !debloques.has(inv.id)
         const map = textureCartel(c, {
-          symbole: CATEGORIES[inv.categorie]?.symbole ?? '✨',
+          symbole: verrou ? '🔒' : (CATEGORIES[inv.categorie]?.symbole ?? '✨'),
           annee: traduite.annee,
           nom: traduite.nom.texte,
-          resume: traduite.resume.texte,
+          resume: verrou ? t('musee.verrouCartel', { prix: prixSuivant() }) : traduite.resume.texte,
           mention: inv.fiction ? t('train.futur') : t('train.reel'),
           fiction: inv.fiction,
         })
@@ -132,7 +149,7 @@ export default function WagonMusee({ c, atelier, reduit }) {
           emissiveIntensity: 0.45,
         })
       }),
-    [c, t, langue],
+    [c, t, langue, debloques],
   )
   useLiberer(useMemo(() => cartels.flatMap((m) => [m.map, m]), [cartels]))
 
@@ -153,7 +170,7 @@ export default function WagonMusee({ c, atelier, reduit }) {
           <ObjetTournant
             position={[vitrine.x, 1.22, vitrine.z]}
             geometrie={ressources.objet}
-            materiau={teinte(inv)}
+            materiau={inv.fiction && !debloques.has(inv.id) ? ressources.flou : teinte(inv)}
             reduit={reduit}
           />
           <mesh

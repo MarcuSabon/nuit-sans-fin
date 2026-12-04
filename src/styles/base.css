@@ -1830,3 +1830,33 @@ a.btn {
     width: calc(100vw - 2 * var(--space-2));
   }
 }
+
+/* Wagon-musée : pop-up « Vous avez tout débloqué ! » */
+.arrivee-tout-debloque {
+  text-align: center;
+}
+
+.arrivee-tout-debloque-symbole {
+  margin: 0;
+  font-size: 3rem;
+  line-height: 1.2;
+}
+
+.arrivee-tout-debloque h2 {
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+/* Arrivée en navette : le solde de jetons en haut au centre (l'aide est à gauche) */
+.compteur-jetons.arrivee-jetons {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  /* Sur mobile, l'aide descend sous la ligne du haut : le solde prend le coin gauche. */
+  .compteur-jetons.arrivee-jetons {
+    left: var(--space-3);
+    transform: none;
+  }
+}

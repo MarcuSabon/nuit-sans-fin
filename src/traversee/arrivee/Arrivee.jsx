@@ -24,7 +24,9 @@
 // Rendu : à la demande sur le quai ; continu dans le wagon (le paysage défile).
 import { Canvas } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import CompteurJetons from '../../components/CompteurJetons'
 import { usePrefereMoinsDeMouvement } from '../../hooks/usePrefereMoinsDeMouvement'
+import { useProgression } from '../../hooks/useProgression'
 import { useTraduction } from '../../i18n/useTraduction'
 import { declencherAleatoire } from '../aleatoires'
 import { EVENEMENTS, texteEvenement } from '../evenements'
@@ -40,12 +42,20 @@ import EnteteArrivee from './interface/EnteteArrivee'
 import QueFaire from './interface/QueFaire'
 import SousTitre from './interface/SousTitre'
 import Tampon from './interface/Tampon'
+import ToutDebloque from './interface/ToutDebloque'
 import { NOMS, nomDe, useConversation } from './interface/useConversation'
 import { useFileAnnonces } from './interface/useFileAnnonces'
 import { RappelSouris, Viseur } from './interface/Visee'
 import { useParcours } from './parcours'
 import { useToucheInteraction } from './premiere-personne/interaction'
-import { DEPART_QUAI } from './plan'
+import {
+  debloquer,
+  estVerrouillee,
+  prixSuivant,
+  toutDebloque,
+  useDebloques,
+} from './musee/deblocages'
+import { DEPART_QUAI, EXPOSITION } from './plan'
 import Quai from './quai/Quai'
 import { demarrerTraversee, oublierTraverseePrecedente, preparerPendantLArrivee } from './souvenir'
 import { PLAQUE, TEXTES_ARRIVEE } from './textes'
@@ -53,6 +63,9 @@ import { ouvrirFamille, signalerDansLeTrain, signalerMessageArrivee, useTrain } 
 import { useFrontiereDuTrain } from './useFrontiereDuTrain'
 import { useTrajet } from './useTrajet'
 import Interieur from './wagon/Interieur'
+
+// Vitrines du wagon-musée : `expo-<id>` → invention.
+const EXPOSEES = new Map(EXPOSITION.map(({ inv }) => [`expo-${inv.id}`, inv]))
 
 const ACTIONS_QUAI = ['agent', 'douanier', 'enfant', 'porte']
 const ACTIONS_WAGON = ['ecran', 'famille', 'chariot', 'enfant-train', 'passager']
@@ -70,10 +83,13 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
   const [posture, setPosture] = useState(lieu === 'quai' ? 'assis' : 'debout')
   const [auMusee, setAuMusee] = useState(lieu === 'musee') // dans le soufflet ou le musée
   const [queFaire, setQueFaire] = useState(false)
+  const [bravo, setBravo] = useState(false) // pop-up « tout débloqué »
   const discussion = useConversation()
   const { conversation } = discussion
   const { famille, carte: carteAffichee } = useTrain()
   const regieOuverte = useRegieOuverte()
+  const { jetons, depenserJetons } = useProgression()
+  useDebloques() // les vitrines et la bulle suivent les déblocages
 
   const parcours = useParcours({
     lieu,
@@ -174,12 +190,23 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
         discussion.fermer()
         ouvrirFamille()
         break
-      default:
+      default: {
+        // Souvenir du futur verrouillé : on le débloque si l'on a assez de jetons (la bulle
+        // annonce le prix et le solde) ; sinon, le cartel dit comment en gagner.
+        const inv = EXPOSEES.get(id)
+        if (inv && estVerrouillee(inv) && depenserJetons(prixSuivant())) {
+          debloquer(inv.id)
+          if (toutDebloque()) {
+            libererSouris()
+            setBravo(true)
+          }
+        }
         discussion.parler(id)
+      }
     }
   }
 
-  const occupe = queFaire || famille || regieOuverte
+  const occupe = queFaire || bravo || famille || regieOuverte
   // F (ou Entrée sur la scène) : parler, passer à la suite, se lever, agir sur la cible.
   useToucheInteraction(
     (surLeQuai || dansLeWagon) && !occupe,
@@ -207,7 +234,12 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
   const libelle = (id) => {
     if (id === 'se-lever') return t('wagon.seLever')
     if (surLeQuai && id !== 'porte') return t('arrivee.parler', { nom: t(NOMS[id]) })
-    if (id.startsWith('expo-')) return t('cible.lire', { nom: nomDe(id, t, langue) })
+    if (id.startsWith('expo-')) {
+      const nom = nomDe(id, t, langue)
+      if (estVerrouillee(EXPOSEES.get(id)) && jetons >= prixSuivant())
+        return t('cible.debloquer', { nom, prix: prixSuivant(), jetons })
+      return t('cible.lire', { nom })
+    }
     return t(`cible.${id}`)
   }
   let libelleBulle = null
@@ -318,6 +350,9 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
           }}
         />
 
+        {/* Le solde, en haut au centre : on en dépense au wagon-musée. */}
+        <CompteurJetons titre={false} className="arrivee-jetons" />
+
         <button
           type="button"
           className="btn btn-small arrivee-passer"
@@ -362,6 +397,13 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
         onChoisir={activer}
         onFermer={() => {
           setQueFaire(false)
+          revenirALaScene()
+        }}
+      />
+      <ToutDebloque
+        ouvert={bravo}
+        onFermer={() => {
+          setBravo(false)
           revenirALaScene()
         }}
       />

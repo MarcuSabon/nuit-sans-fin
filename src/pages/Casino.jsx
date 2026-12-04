@@ -250,7 +250,9 @@ export default function Casino() {
           </ErreurBoundary>
         )}
 
-        {!sans3D && (
+        {/* Pendant l'arrivée (son code se charge encore), rien du casino par-dessus : sinon on
+            verrait une demi-seconde le menu de bienvenue avant le quai. */}
+        {!sans3D && !arrivee && (
           <>
             <span className="casino-viseur" aria-hidden="true" />
             <p className="casino-annonce" aria-live="polite">
