@@ -1,6 +1,7 @@
 // Menu affiché à l'arrivée et à chaque Échap : rappelle les touches et relance la visite.
 import { useEffect, useRef } from 'react'
 import { useTraduction } from '../i18n/useTraduction'
+import Mascotte from './mascotte/Mascotte.jsx'
 
 // Clés du dictionnaire (src/i18n/dictionnaire.js). Les lettres restent telles quelles :
 // ZQSD est la position des touches sur un clavier AZERTY (WASD en QWERTY).
@@ -11,6 +12,7 @@ const TOUCHES = [
   { touches: ['touche.espace'], action: 'menu.sauter' },
   { touches: ['E'], action: 'menu.accroupir' },
   { touches: ['touche.clic', 'F'], action: 'menu.jouer' },
+  { touches: ['M'], action: 'menu.fee' },
   { touches: ['touche.echap'], action: 'menu.ouvrir' },
 ]
 
@@ -41,6 +43,7 @@ export default function MenuPause({ premiereFois, onEntrer }) {
             {premiereFois ? t('menu.entrer') : t('menu.reprendre')}
           </button>
         </div>
+        <Mascotte />
         <h3>{t('menu.touches')}</h3>
         <dl className="casino-menu-touches">
           {TOUCHES.map(({ touches, action }) => (

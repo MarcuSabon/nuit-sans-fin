@@ -1,0 +1,74 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 720 240"
+  role="img"
+  aria-labelledby="titre description"
+>
+  <title id="titre">Mémo, le jeton-guide : trois expressions originales</title>
+  <desc id="description">
+    Trois jetons ronds à double bord et petit signet : accueil souriant, réflexion avec un sourcil
+    levé, puis encouragement avec les yeux en arcs.
+  </desc>
+  <defs>
+    <g
+      id="jeton"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <circle r="69" />
+      <circle r="57" stroke-width="2" />
+      <path d="M-7-68V-58H7V-68M-67 3H-57V-11H-67M-7 68V58H7V68" />
+      <path d="M35-67H55V-33L45-40 35-33Z" fill="currentColor" stroke-width="2" />
+    </g>
+  </defs>
+  <g transform="translate(120 103)">
+    <use href="#jeton" />
+    <g fill="currentColor">
+      <circle cx="-19" cy="-9" r="5" />
+      <circle cx="19" cy="-9" r="5" />
+    </g>
+    <path
+      d="M-23 13Q0 42 23 13Q0 25-23 13Z"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="4"
+      stroke-linejoin="round"
+    />
+  </g>
+  <g transform="translate(360 103)">
+    <use href="#jeton" />
+    <g fill="currentColor">
+      <circle cx="-19" cy="-9" r="5" />
+      <circle cx="19" cy="-9" r="5" />
+    </g>
+    <path
+      d="M-28-25-10-30"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="4"
+      stroke-linecap="round"
+    />
+    <ellipse cx="0" cy="23" rx="8" ry="10" fill="none" stroke="currentColor" stroke-width="4" />
+  </g>
+  <g transform="translate(600 103)">
+    <use href="#jeton" />
+    <g
+      fill="none"
+      stroke="currentColor"
+      stroke-width="4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M-29-7Q-19-24-9-7M9-7Q19-24 29-7" />
+      <path d="M-25 13Q0 46 25 13Z" />
+    </g>
+  </g>
+  <g fill="currentColor" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+    <text x="120" y="209">Accueil</text>
+    <text x="360" y="209">Réflexion</text>
+    <text x="600" y="209">Encouragement</text>
+  </g>
+</svg>

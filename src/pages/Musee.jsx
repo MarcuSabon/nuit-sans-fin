@@ -10,6 +10,7 @@ function ListeInventions({ inventions }) {
         <li key={inv.id}>
           {formaterAnnee(inv.annee, inv.environ)} ·{' '}
           <Link to={`/inventions/${inv.id}`}>{inv.nom}</Link>
+          {inv.fiction && <span className="souvenir-futur"> Souvenir du futur — fiction</span>}
         </li>
       ))}
     </ul>
@@ -73,6 +74,7 @@ export default function Musee({ mode }) {
   return (
     <article className="container">
       <h1>{inv.nom}</h1>
+      {inv.fiction && <p className="souvenir-futur">Souvenir du futur — fiction</p>}
       <p>
         {formaterAnnee(inv.annee, inv.environ)} · {inv.inventeur} · {inv.lieu}
       </p>

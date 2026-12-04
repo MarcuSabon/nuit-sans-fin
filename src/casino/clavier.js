@@ -5,7 +5,7 @@ const CHAMPS = 'input, textarea, select, [contenteditable]'
 // Zones qui gardent leur clavier : un <dialog> (jeu, tableau de bord de la traversée),
 // une annonce de la traversée, un menu déroulant ou autre fenêtre ARIA hors du menu de pause.
 const ZONES =
-  'dialog, [role="dialog"]:not(.casino-menu-panneau), [role="alertdialog"], .annonce-traversee, [popover]'
+  'dialog, [data-mascotte], [role="dialog"]:not(.casino-menu-panneau), [role="alertdialog"], .annonce-traversee, [popover]'
 
 /** Vrai si l'on écrit dans un champ (noms d'équipes, carte postale…). */
 export function estChampDeSaisie(cible) {

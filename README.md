@@ -9,6 +9,11 @@ On joue pour découvrir des inventions, on apprend pour gagner des jetons. Aucun
 
 - **Règles pour toute l'équipe et toutes les IA** : [AGENTS.md](AGENTS.md) — à lire en premier
 - **Un README par défi** (CGI, Eurotunnel, Othila, mascotte, Casse-site) : [docs/defis](docs/defis/README.md)
+- **Défi mascotte CESI Arras** : [cahier des charges et plan incrémental](docs/mascotte/README.md)
+  pour « Faire revenir une mascotte d'antan » (distinct du défi CGI décrit ci-dessus).
+- **Travail à réaliser pour la mascotte** : [TODO détaillé](TODO.md), avec dépendances,
+  responsabilités et critères de validation.
+- **Mémo est intégré** : [recette, vérifications et livraison](docs/mascotte/recette.md).
 
 ## Les branches
 
@@ -17,7 +22,9 @@ On joue pour découvrir des inventions, on apprend pour gagner des jetons. Aucun
 | `main`  | Règles communes + version stable           | <https://nuit-sans-fin.web.app>                   |
 | `dev`   | **Le jeu en cours** : c'est ici qu'on code | canal d'aperçu `dev` (lien dans Actions → Deploy) |
 
-On part toujours de `dev`, on revient dans `dev` par pull request. **Vers 7 h 30 au plus tard** :
+Chaque défi possède sa branche de travail (notamment `dev-mascotte`). Les tâches partent
+de la branche du défi et y reviennent par pull request, puis le défi rejoint `dev`.
+**Vers 7 h 30 au plus tard** :
 pull request de `dev` vers `main` pour mettre le jeu en ligne avant le rendu de 8 h 01.
 
 ## Démarrer

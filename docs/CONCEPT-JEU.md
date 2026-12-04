@@ -33,7 +33,8 @@ son tour et raconte 2046.
 | Pas de côté       | Q / D                             |                                |
 | Sauter            | Espace                            |                                |
 | S'accroupir       | E (maintenir)                     |                                |
-| Interagir         | clic (machine visée)              | F, Entrée, bouton « Jouer »    |
+| Interagir         | clic (machine, fée ou personnage) | F, Entrée, bouton « Jouer »    |
+| Appeler la fée    | M                                 | deux fois M pour discuter      |
 | Quitter un jeu    | bouton « ← Retour dans la salle » | Échap                          |
 | Menu des touches  | Échap                             |                                |
 
