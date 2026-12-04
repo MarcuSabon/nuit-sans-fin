@@ -1,6 +1,7 @@
 // Plan du quai de Coquelles (arrivée en navette) : bords du quai, personnages, porte du
 // wagon, décor, obstacles et ligne dorée. Données pures, lues par Quai.jsx et ses voisins
-// (Gare.jsx, Navette.jsx, Paysage.jsx).
+// (Gare.jsx, Navette.jsx, Paysage.jsx), puis du wagon et du wagon-musée.
+import { INVENTIONS } from '../../data/inventions'
 //
 // Repère : le quai va de x = -16 à 16 ; la navette est côté z négatif, la façade du bâtiment
 // voyageurs côté z positif ; le visiteur part à l'ouest du quai et regarde vers l'est (+x),
@@ -128,7 +129,7 @@ export const LIGNE = [
 
 // --- Wagon ---
 // Repère : l'avant du wagon est côté x négatif (le paysage défile vers +x). Au bout, le
-// vestibule (x < VESTIBULE) : porte d'embarquement sur le côté, porte du casino au fond.
+// vestibule (x < VESTIBULE) : porte d'embarquement sur le côté, porte du wagon-musée au fond.
 // Fenêtres des deux côtés (z = ±DEMI_LARGEUR) ; l'allée au milieu (|z| < ALLEE).
 export const WAGON = { avant: -9, arriere: 8, demiLargeur: 1.5, hauteur: 2.4 }
 export const VESTIBULE = -7 // cloison vitrée entre le vestibule et les sièges
@@ -151,6 +152,7 @@ export const FERMETURE = { debut: 400, duree: 1200 } // porte d'embarquement (ms
 // Debout : dans l'allée à côté de sa place, ou dans le vestibule (retour du casino).
 export const DEBOUT_PLACE = { x: ASSIS.x, z: 0, cap: CAP_AVANT, inclinaison: 0 }
 export const DEBOUT_VESTIBULE = { x: -8.25, z: 0, cap: Math.PI / 2, inclinaison: 0 }
+export const DEMI_PORTE_VESTIBULE = 0.5 // porte du wagon-musée, au fond du vestibule
 export const PORTE_EMBARQUEMENT = { x: -8, largeur: 1.1 } // côté +z du vestibule
 
 // Zones où le centre du visiteur peut aller (le rayon de 0,4 m y est déjà retiré).
@@ -165,7 +167,7 @@ export const ECRAN_INFO = { x: -6.85, y: 2.0, largeur: 1.3, hauteur: 0.42 }
 export const CHARIOT = { x: 7.35, z: 0.55 }
 export const TABLE_FAMILLE = { x: -3.2, z: 0.95 }
 export const CIBLES_WAGON = [
-  { id: 'porte-casino', x: -8.95, z: 0, portee: 2.2 },
+  { id: 'porte-musee', x: -8.95, z: 0, portee: 2.2 },
   { id: 'ecran', x: ECRAN_INFO.x, z: 0, portee: 2.4 },
   { id: 'passager', x: -7.6, z: -1.0, portee: 2 },
   { id: 'famille', x: TABLE_FAMILLE.x, z: TABLE_FAMILLE.z, portee: 1.8 },
@@ -227,3 +229,38 @@ export const PASSAGERS = [
   { id: 'passager', modele: 'personnage-male-a', x: -7.6, z: -1.0, rotation: VERS_PLUS_X },
   { id: 'vendeur', modele: 'personnage-male-g', x: 7.75, z: 1.0, rotation: -VERS_PLUS_X },
 ]
+
+// --- Soufflet et wagon-musée (idée et décor de mpsabon) ---
+// Accrochés derrière la porte du vestibule : on y passe à pied, le train roule toujours.
+// Une vitrine par invention (les plus récentes du catalogue), des deux côtés de l'allée,
+// et tout au bout la porte dorée du casino.
+export const SOUFFLET = { x1: -10.2, x2: WAGON.avant, demi: 0.7 }
+export const MUSEE = { x1: -25.4, x2: SOUFFLET.x1, z1: -2, z2: 2, hauteur: 2.8 }
+export const PORTE_CASINO = { x: MUSEE.x1, demi: 0.85 }
+export const VITRINES = [-12.6, -16.1, -19.6, -23.1].flatMap((x) =>
+  [-1, 1].map((cote) => ({ x, z: cote * (MUSEE.z2 - 0.5), cote })),
+)
+export const EXPOSITION = [...INVENTIONS]
+  .sort((a, b) => b.annee - a.annee)
+  .slice(0, VITRINES.length)
+  .map((inv, i) => ({ inv, vitrine: VITRINES[i] }))
+// Revenu du casino par sa porte dorée : juste devant elle, tourné vers les vitrines.
+export const DEPART_MUSEE = { x: MUSEE.x1 + 1.6, z: 0, cap: Math.PI / 2, inclinaison: 0 }
+
+// Une fois la porte du vestibule ouverte : on passe par son seuil, le soufflet, le musée.
+export const ZONES_MUSEE = [
+  { x1: SOUFFLET.x1 - 0.5, x2: WAGON.avant + 0.8, z1: -0.1, z2: 0.1 }, // seuil et soufflet
+  { x1: MUSEE.x1 + 0.4, x2: MUSEE.x2 - 0.4, z1: MUSEE.z1 + 0.4, z2: MUSEE.z2 - 0.4 },
+]
+export const OBSTACLES_MUSEE = VITRINES.map(({ x, z }) => ({ x, z, r: 0.55 }))
+export const CIBLES_MUSEE = [
+  ...EXPOSITION.map(({ inv, vitrine }) => ({
+    id: `expo-${inv.id}`,
+    x: vitrine.x,
+    z: vitrine.z * 0.8,
+    portee: 2,
+  })),
+  { id: 'porte-casino', x: MUSEE.x1 + 0.3, z: 0, portee: 2.4 },
+]
+/** Le visiteur est-il passé dans le soufflet ou le musée ? */
+export const estAuMusee = (x) => x < WAGON.avant - 0.3

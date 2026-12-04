@@ -13,10 +13,9 @@ import MenuPause from '../components/MenuPause'
 import MiniCarte from '../components/MiniCarte'
 import MiniNavette from '../traversee/MiniNavette'
 import { finirArrivee } from '../traversee/arrivee/souvenir'
-import { useTraversee } from '../traversee/moteur'
 import PanneauMachine from '../components/PanneauMachine'
 import PanneauPersonnage from '../components/PanneauPersonnage'
-import { PERSONNAGES } from '../casino/plan'
+import { PERSONNAGES, PORTE_MUSEE } from '../casino/plan'
 import { MACHINES } from '../casino/machines/registre'
 import { toucheHorsVisite } from '../casino/clavier'
 import { useMachinesJouees } from '../hooks/useMachinesJouees'
@@ -32,49 +31,41 @@ const charger3D = () => lazy(() => import('../casino/Casino'))
 const Arrivee = lazy(() => import('../traversee/arrivee/Arrivee'))
 
 const mouvementReduit = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-// L'arrivée en 3D (et le wagon) se joue seulement avec WebGL et sans mouvement réduit ;
-// sinon on va directement au casino : la traversée démarre, la langue change à la frontière.
+// L'arrivée en 3D se joue seulement avec WebGL et sans mouvement réduit ; sinon on passe
+// directement au tableau à palettes (version fondu), puis au casino.
 const arrivee3DPossible = () => webglDisponible() && !mouvementReduit()
 
 export default function Casino() {
   const [webgl] = useState(webglDisponible)
-  // L'arrivée en navette n'est plus imposée : le menu de bienvenue la propose à côté de
-  // « Entrer dans le casino ». Lien direct pour le jury Eurotunnel : /?arrivee.
+  // La visite commence toujours sur le quai de Coquelles : on marche jusqu'à la navette, on
+  // traverse le wagon-musée, puis on entre dans le casino. Sans 3D (pas de WebGL, mouvement
+  // réduit), on passe directement au tableau à palettes, puis au casino.
   const [parametres, setParametres] = useSearchParams()
-  const arriveeDemandee = parametres.has('arrivee')
-  // Arrivée en cours : false, 'quai' (arrivée complète) ou 'wagon' (retour dans le train).
-  const [arrivee, setArrivee] = useState(() => arriveeDemandee && arrivee3DPossible() && 'quai')
-  const [arriveeFaite, setArriveeFaite] = useState(arriveeDemandee)
+  const [arrivee, setArrivee] = useState(arrivee3DPossible)
+  const [retourMusee, setRetourMusee] = useState(false) // revenu au wagon-musée par la porte
   useEffect(() => {
-    if (!arriveeDemandee) return
     if (!arrivee3DPossible()) finirArrivee()
-    setParametres(
-      (p) => {
-        p.delete('arrivee')
-        return p
-      },
-      { replace: true },
-    )
-  }, [arriveeDemandee, setParametres])
-  // Fin de l'arrivée : le menu s'ouvre (« Entrer dans le casino » ou « Reprendre »), car
-  // c'est un clic qui verrouille la souris pour regarder.
+  }, [])
+  // Fin de l'arrivée : le menu s'ouvre (« Entrer dans le casino »), car c'est un clic qui
+  // verrouille la souris pour regarder.
   function finDeLArrivee() {
     setArrivee(false)
     setMenuOuvert(true)
-    finirArrivee()
-  }
-  function revoirArrivee() {
-    setMenuOuvert(false)
-    setArriveeFaite(true)
-    if (arrivee3DPossible()) setArrivee('quai')
+    // Retour depuis le wagon-musée : la traversée continue, rien à relancer.
+    if (retourMusee) setRetourMusee(false)
     else finirArrivee()
   }
-  // Pendant la traversée, on peut retourner dans le wagon (debout dans le vestibule).
-  const { active: traverseeActive } = useTraversee()
-  function retournerDansLeTrain() {
-    setMenuOuvert(false)
-    setDejaEntre(true)
-    setArrivee('wagon')
+  // La porte dorée du hall ramène dans le wagon-musée (la navette roule toujours).
+  function versLeMusee() {
+    if (document.pointerLockElement) document.exitPointerLock()
+    setRegardee(null)
+    setPnjVise(null)
+    setRetourMusee(true)
+    setArrivee(true)
+  }
+  function parler(id) {
+    if (id === PORTE_MUSEE.id) versLeMusee()
+    else setPnjOuvert(id)
   }
   const [erreur3D, setErreur3D] = useState(false)
   const [Casino3D, setCasino3D] = useState(charger3D)
@@ -177,13 +168,16 @@ export default function Casino() {
     return () => window.removeEventListener('keydown', menu)
   }, [dialogueOuvert])
 
-  // F (ou Entrée hors d'un bouton) : jouer à la machine visée, ou parler au personnage visé.
+  // F (ou Entrée hors d'un bouton) : jouer à la machine visée, parler au personnage visé ou
+  // passer la porte du wagon-musée.
+  const porteVisee = pnjVise === PORTE_MUSEE.id
   const interagirAvecLaCible = useEffectEvent(() => {
     if (machineRegardee) choisir(machineRegardee.id)
+    else if (porteVisee) versLeMusee()
     else setPnjOuvert(personnageVise.id)
   })
   useEffect(() => {
-    if ((!machineRegardee && !personnageVise) || dialogueOuvert || menuOuvert) return
+    if ((!machineRegardee && !personnageVise && !porteVisee) || dialogueOuvert || menuOuvert) return
     function interagir(e) {
       const surLaPage = e.target === document.body
       if (e.repeat || !(e.code === 'KeyF' || (e.key === 'Enter' && surLaPage))) return
@@ -194,7 +188,7 @@ export default function Casino() {
     }
     window.addEventListener('keydown', interagir)
     return () => window.removeEventListener('keydown', interagir)
-  }, [machineRegardee, personnageVise, dialogueOuvert, menuOuvert])
+  }, [machineRegardee, personnageVise, porteVisee, dialogueOuvert, menuOuvert])
 
   // Bonus casino : « Faites vos jeux » envoie vers une machine au hasard.
   function auHasard() {
@@ -253,7 +247,7 @@ export default function Casino() {
                   onZone={setZone}
                   suiviRef={suivi}
                   onPersonnage={setPnjVise}
-                  onParler={setPnjOuvert}
+                  onParler={parler}
                   guide={guide}
                   onArriveeGuide={arriveeGuide}
                 />
@@ -283,6 +277,11 @@ export default function Casino() {
                   </button>
                 </>
               )}
+              {!dialogueOuvert && !menuOuvert && pnjVise === PORTE_MUSEE.id && (
+                <button className="btn btn-small" onClick={versLeMusee}>
+                  {t('casino.versMusee')} <kbd>{t('casino.toucheClic')}</kbd> <kbd>F</kbd>
+                </button>
+              )}
               {!dialogueOuvert && !menuOuvert && !machineRegardee && personnageVise && (
                 <>
                   <Traduit valeur={lieu(personnageVise.nom)} />
@@ -298,15 +297,7 @@ export default function Casino() {
               </p>
             )}
             {!dialogueOuvert && menuOuvert && (
-              <MenuPause
-                premiereFois={!dejaEntre}
-                onEntrer={entrerDansLaSalle}
-                onRevoirArrivee={revoirArrivee}
-                onArriver={!dejaEntre && !arriveeFaite ? revoirArrivee : undefined}
-                onRetourTrain={
-                  traverseeActive && arrivee3DPossible() ? retournerDansLeTrain : undefined
-                }
-              />
+              <MenuPause premiereFois={!dejaEntre} onEntrer={entrerDansLaSalle} />
             )}
           </>
         )}
@@ -316,7 +307,11 @@ export default function Casino() {
         // Hors ligne sans le code de l'arrivée : on passe directement au casino.
         <ErreurBoundary repli={null} onErreur={finDeLArrivee}>
           <Suspense fallback={null}>
-            <Arrivee key={arrivee} lieu={arrivee} onFin={finDeLArrivee} />
+            <Arrivee
+              key={retourMusee ? 'musee' : 'quai'}
+              lieu={retourMusee ? 'musee' : 'quai'}
+              onFin={finDeLArrivee}
+            />
           </Suspense>
         </ErreurBoundary>
       )}

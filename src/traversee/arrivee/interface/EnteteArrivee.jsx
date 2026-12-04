@@ -11,6 +11,7 @@ const LIEUX = {
   quai: { symbole: '🚉', titre: 'arrivee.quai' },
   wagon: { symbole: '🚆', titre: 'arrivee.wagon' },
   tunnel: { symbole: '🌑', titre: 'arrivee.tunnel' },
+  musee: { symbole: '🏛️', titre: 'arrivee.musee' },
 }
 
 export const DUREE_ENTETE = 6000 // ms

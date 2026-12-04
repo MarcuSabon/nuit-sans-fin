@@ -1,6 +1,7 @@
 // Intérieur du wagon de la navette, cohérent avec la gare (mêmes couleurs, même bois, même
 // or) : Caisse (parois, fenêtres, porte-bagages), Mobilier (sièges, tables, lampes),
-// Vestibule (porte du casino), Objets (écran d'information, chariot, table familiale),
+// Vestibule (porte du wagon-musée), puis le wagon-musée lui-même une fois la porte ouverte
+// (musee/WagonMusee.jsx, avec la porte du casino au bout), Objets (écran d'information, chariot, table familiale),
 // Passagers. Dehors, le paysage défile des deux côtés (PaysageDefilant.jsx), puis le tunnel
 // et ses lampes qui filent : lumières tamisées. Rendu continu (frameloop « always »).
 import { useFrame } from '@react-three/fiber'
@@ -8,6 +9,7 @@ import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { BoxGeometry, ConeGeometry, CylinderGeometry, SphereGeometry } from 'three'
 import { useAtelier } from '../atelier'
 import { useCouleursArrivee } from '../couleurs'
+import WagonMusee from '../musee/WagonMusee'
 import { MISE_EN_VITESSE, VITESSE_MAX } from '../plan'
 import { melange } from '../textures'
 import Caisse from './Caisse'
@@ -40,7 +42,9 @@ function useGeometriesPaysage() {
 
 /**
  * roule : le train avance (il prend de la vitesse en douceur, ou freine). tunnel : dans le
- * tunnel. Le reste est passé au visiteur (Voyageur), au vestibule et aux objets.
+ * tunnel. ouverture : heure où la porte du wagon-musée s'est ouverte (null : fermée).
+ * entree : 'place' (montée à bord), 'vestibule' ou 'musee' (retours du casino).
+ * Le reste est passé au visiteur (Voyageur), au vestibule et aux objets.
  */
 export default function Interieur({
   roule,
@@ -50,6 +54,7 @@ export default function Interieur({
   remous,
   reduit,
   posture,
+  entree,
   bloque,
   ouverture,
   carte,
@@ -57,6 +62,7 @@ export default function Interieur({
   plaque,
   onCible,
   onVerrou,
+  onMusee,
 }) {
   const c = useCouleursArrivee()
   const atelier = useAtelier(c)
@@ -98,6 +104,7 @@ export default function Interieur({
         ouverture={ouverture}
         plaque={plaque}
       />
+      {ouverture && <WagonMusee c={c} atelier={atelier} reduit={reduit} />}
       <Objets c={c} atelier={atelier} carte={carte} palettes={palettes} />
       <Suspense fallback={null}>
         <Passagers />
@@ -116,6 +123,8 @@ export default function Interieur({
       )}
       <Voyageur
         posture={posture}
+        entree={entree}
+        porteOuverte={Boolean(ouverture)}
         debutWagon={debutWagon}
         depart={depart}
         remous={remous}
@@ -123,6 +132,7 @@ export default function Interieur({
         bloque={bloque}
         onCible={onCible}
         onVerrou={onVerrou}
+        onMusee={onMusee}
       />
     </>
   )

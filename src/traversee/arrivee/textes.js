@@ -73,8 +73,8 @@ export const REPLIQUES = {
   ],
 }
 
-// Plaque au-dessus de la porte du casino : toujours dans les deux langues.
-export const PLAQUE = ['Casino des Inventions →', 'Casino of Inventions →']
+// Plaque au-dessus de la porte du vestibule : toujours dans les deux langues.
+export const PLAQUE = ['Wagon-musée →', 'Museum car →']
 
 const fr = {
   'arrivee.titre': 'Arrivée en navette',
@@ -109,13 +109,26 @@ const fr = {
   'wagon.assisAide':
     'Te voilà à ta place, côté fenêtre. F ou Espace : te lever et explorer le wagon.',
   'wagon.deboutAide':
-    'Marche dans l’allée. Au bout du wagon, la porte dorée mène au casino ; reviens à ta place pour te rasseoir.',
+    'Marche dans l’allée. Au bout du wagon, la porte dorée mène au wagon-musée, puis au casino ; reviens à ta place pour te rasseoir.',
+  'arrivee.musee': 'Wagon-musée',
+  'musee.aide':
+    'Une vitrine par invention : approche-toi et appuie sur F pour lire son cartel. Tout au bout, la porte dorée du casino.',
+  'musee.retourAide':
+    'De retour dans le wagon-musée. La traversée continue : la porte dorée derrière toi ramène au casino.',
+  'train.musee': 'Wagon-musée',
+  'train.casino': 'Casino des Inventions',
+  'train.futur': 'Souvenir du futur',
+  'train.reel': 'Réussite réelle',
+  'cible.porte-musee': 'Ouvrir la porte du wagon-musée',
+  'cible.porte-casino': 'Entrer dans le casino',
+  'cible.lire': ({ nom }) => `Lire le cartel : ${nom}`,
+  'cible.cartels': 'Lire les cartels du wagon-musée',
+  'perso.cartel': 'Cartel',
   'wagon.tunnelAide': 'Dans le tunnel, les lumières baissent. La traversée continue.',
   'wagon.touches':
     'Z Q S D ou flèches : marcher · souris ou ← → : regarder · F : agir · Échap : que faire ici ?',
   'wagon.seLever': 'Se lever',
   'cible.siege': 'Se rasseoir',
-  'cible.porte-casino': 'Ouvrir la porte du casino',
   'cible.ecran': 'Écran d’information : tableau de bord',
   'cible.chariot': 'Chariot de friandises : une devinette',
   'cible.enfant-train': 'Parler à l’enfant',
@@ -180,13 +193,26 @@ const en = {
   'wagon.assisAide':
     'Here’s your seat, by the window. F or Space: stand up and explore the carriage.',
   'wagon.deboutAide':
-    'Walk down the aisle. At the end of the carriage, the golden door leads to the casino; go back to your seat to sit down.',
+    'Walk down the aisle. At the end of the carriage, the golden door leads to the museum car, then to the casino; go back to your seat to sit down.',
+  'arrivee.musee': 'Museum car',
+  'musee.aide':
+    'One display case per invention: walk up to one and press F to read its label. At the very end, the golden casino door.',
+  'musee.retourAide':
+    'Back in the museum car. The crossing goes on: the golden door behind you leads back to the casino.',
+  'train.musee': 'Museum car',
+  'train.casino': 'Casino of Inventions',
+  'train.futur': 'Memory from the future',
+  'train.reel': 'Real achievement',
+  'cible.porte-musee': 'Open the museum car door',
+  'cible.porte-casino': 'Enter the casino',
+  'cible.lire': ({ nom }) => `Read the label: ${nom}`,
+  'cible.cartels': 'Read the museum car labels',
+  'perso.cartel': 'Label',
   'wagon.tunnelAide': 'In the tunnel, the lights dim. The crossing goes on.',
   'wagon.touches':
     'W A S D or arrows: walk · mouse or ← →: look · F: act · Esc: what can I do here?',
   'wagon.seLever': 'Stand up',
   'cible.siege': 'Sit back down',
-  'cible.porte-casino': 'Open the casino door',
   'cible.ecran': 'Information screen: dashboard',
   'cible.chariot': 'Snack trolley: a riddle',
   'cible.enfant-train': 'Talk to the child',

@@ -155,8 +155,9 @@ export const PERSONNAGES = [
     rehausseur: 0.5,
     guide: true, // elle peut emmener le visiteur (Hotesse.jsx) : pas dessinée par Decor.jsx
   },
-  { id: 'marc', nom: 'Marc, croupier', x: 455, y: 1005, modele: 'male-c' },
-  // Croupiers des tables fermées : au bout de leur table (pas dans le couloir du mur nord).
+  // Croupiers : petite estrade pour dépasser de leur table de jeu. Ceux des tables fermées
+  // se tiennent au bout de leur table (pas dans le couloir du mur nord).
+  { id: 'marc', nom: 'Marc, croupier', x: 455, y: 1030, modele: 'male-c', rehausseur: 0.25 },
   {
     id: 'thomas',
     nom: 'Thomas, croupier',
@@ -164,12 +165,30 @@ export const PERSONNAGES = [
     y: 907,
     modele: 'male-e',
     rotation: Math.PI / 2,
+    rehausseur: 0.25,
   },
-  { id: 'lucas', nom: 'Lucas, croupier', x: 512, y: 907, modele: 'male-a', rotation: Math.PI / 2 },
-  { id: 'sofia', nom: 'Sofia, croupière', x: 1675, y: 985, modele: 'female-d' },
-  { id: 'hugo', nom: 'Hugo, croupier', x: 1452, y: 900, modele: 'male-b', rotation: Math.PI / 2 },
-  { id: 'julian', nom: 'Julian, barman', x: 1100, y: 805, modele: 'male-f' },
-  { id: 'garde', nom: 'Le garde du salon VIP', x: 950, y: 535, modele: 'male-g' },
+  {
+    id: 'lucas',
+    nom: 'Lucas, croupier',
+    x: 512,
+    y: 907,
+    modele: 'male-a',
+    rotation: Math.PI / 2,
+    rehausseur: 0.25,
+  },
+  { id: 'sofia', nom: 'Sofia, croupière', x: 1675, y: 985, modele: 'female-d', rehausseur: 0.25 },
+  {
+    id: 'hugo',
+    nom: 'Hugo, croupier',
+    x: 1452,
+    y: 900,
+    modele: 'male-b',
+    rotation: Math.PI / 2,
+    rehausseur: 0.25,
+  },
+  // rehausseur : comme Claire, pour qu'il dépasse du comptoir du bar
+  { id: 'julian', nom: 'Julian, barman', x: 1100, y: 805, modele: 'male-f', rehausseur: 0.5 },
+  { id: 'garde', nom: 'Le garde du salon VIP', x: 950, y: 575, modele: 'male-g' },
   { id: 'directrice', nom: 'La directrice du casino', x: 1240, y: 170, modele: 'female-e' },
 ].map(({ x, y, ...p }) => ({ ...p, x: X(x), z: Z(y), rotation: p.rotation ?? 0 }))
 export const RAYON_PERSONNAGE = 0.5
@@ -227,3 +246,5 @@ export const CERCLES = [
 
 // Départ : à la porte d'entrée, face au nord.
 export const DEPART_PLAN = { x: X(1100), z: Z(1580), cap: Math.PI }
+// Porte dorée du mur sud, derrière le départ : elle ramène dans le wagon-musée de la navette.
+export const PORTE_MUSEE = { id: 'porte-musee', x: X(1100), z: Z(1710), largeur: 1.8 }

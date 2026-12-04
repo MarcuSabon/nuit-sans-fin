@@ -1,17 +1,18 @@
-// Conversation avec un personnage : une réplique à la fois (F ou « Suite »), lue par les
-// lecteurs d'écran. La dernière réplique du douanier tamponne le passeport (Tampon.jsx).
+// Conversation avec un personnage (ou lecture d'un cartel du wagon-musée) : une page à la
+// fois (F ou « Suite »), lue par les lecteurs d'écran. La dernière réplique du douanier
+// tamponne le passeport (Tampon.jsx).
 import { useTraduction } from '../../../i18n/useTraduction'
-import { REPLIQUES, TEXTES_ARRIVEE } from '../textes'
-import { NOMS } from './useConversation'
+import { TEXTES_ARRIVEE } from '../textes'
+import { nomDe, repliquesDe } from './useConversation'
 
 export default function Conversation({ conversation, onSuivante }) {
   const { t, langue } = useTraduction(TEXTES_ARRIVEE)
-  const repliques = conversation ? REPLIQUES[conversation.id] : null
+  const repliques = conversation ? repliquesDe(conversation.id) : null
   return (
     <div className="arrivee-conversation" aria-live="polite">
       {conversation && (
         <>
-          <p className="arrivee-nom">{t(NOMS[conversation.id])}</p>
+          <p className="arrivee-nom">{nomDe(conversation.id, t, langue)}</p>
           <p key={`${conversation.id}-${conversation.i}`}>
             {repliques[conversation.i][langue === 'en' ? 1 : 0]}
           </p>

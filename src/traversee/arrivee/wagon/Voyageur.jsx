@@ -2,7 +2,7 @@
 //  - assis à sa place : il regarde autour de lui (souris, doigt, flèches) ; à la montée à
 //    bord, son regard se tourne tout seul vers la fenêtre une fois la porte fermée ;
 //  - debout : il marche dans l'allée et le vestibule (ZQSD, collisions) et vise ce qui est
-//    devant lui (F) ;
+//    devant lui (F) ; porte du vestibule ouverte, il passe dans le soufflet et le wagon-musée ;
 //  - remous de la traversée : petite secousse de la caméra (sauf mouvement réduit).
 // La hauteur des yeux glisse en douceur entre assis et debout.
 import { useFrame, useThree } from '@react-three/fiber'
@@ -16,23 +16,37 @@ import {
   ASSIS,
   CAP_AVANT,
   CAP_FENETRE,
+  CIBLES_MUSEE,
   CIBLES_WAGON,
   DEBOUT_PLACE,
   DEBOUT_VESTIBULE,
+  DEPART_MUSEE,
+  estAuMusee,
   FERMETURE,
+  OBSTACLES_MUSEE,
   OBSTACLES_WAGON,
+  ZONES_MUSEE,
   ZONES_WAGON,
 } from '../plan'
 
 const AUCUNE = []
+// Porte du vestibule ouverte : le wagon, le soufflet et le musée forment un seul parcours.
+const ZONES_TRAIN = [...ZONES_WAGON, ...ZONES_MUSEE]
+const OBSTACLES_TRAIN = [...OBSTACLES_WAGON, ...OBSTACLES_MUSEE]
+const CIBLES_TRAIN = [...CIBLES_WAGON.filter((c) => c.id !== 'porte-musee'), ...CIBLES_MUSEE]
+const DEPARTS = { vestibule: DEBOUT_VESTIBULE, musee: DEPART_MUSEE }
 
 /**
- * posture : 'assis' | 'debout'. debutWagon : heure de la montée à bord (0 si on revient du
- * casino : on part debout dans le vestibule). depart : heure où le train démarre (petite
- * secousse). remous : heure du dernier remous.
+ * posture : 'assis' | 'debout'. entree : 'place' (assis, à la montée à bord), 'vestibule' ou
+ * 'musee' (debout, retours du casino). porteOuverte : la porte du wagon-musée est ouverte.
+ * depart : heure où le train démarre (petite secousse). remous : heure du dernier remous.
+ * onMusee(vrai | faux) : le visiteur entre dans le soufflet / le musée, ou en ressort.
  */
 export default function Voyageur({
   posture,
+  entree = 'place',
+  porteOuverte,
+  onMusee,
   debutWagon,
   depart,
   remous,
@@ -43,12 +57,12 @@ export default function Voyageur({
 }) {
   const camera = useThree((s) => s.camera)
   const etat = useRef(
-    debutWagon
-      ? { x: ASSIS.x, z: ASSIS.z, cap: CAP_AVANT, inclinaison: 0 }
-      : { ...DEBOUT_VESTIBULE },
+    DEPARTS[entree]
+      ? { ...DEPARTS[entree] }
+      : { x: ASSIS.x, z: ASSIS.z, cap: CAP_AVANT, inclinaison: 0 },
   )
   const hauteur = useRef(posture === 'assis' ? ASSIS.y : HAUTEUR_YEUX)
-  const aPrisLaMain = useRef(!debutWagon) // le visiteur a bougé : plus de rotation auto
+  const aPrisLaMain = useRef(entree !== 'place') // le visiteur a bougé : plus de rotation auto
   const prendreLaMain = () => (aPrisLaMain.current = true)
 
   // Se lever : on passe dans l'allée à côté de sa place. Se rasseoir : retour au siège.
@@ -66,11 +80,19 @@ export default function Voyageur({
   useDeplacement(etat, {
     mode: posture === 'assis' ? 'assis' : 'marche',
     bloque,
-    zones: ZONES_WAGON,
-    obstacles: OBSTACLES_WAGON,
+    zones: porteOuverte ? ZONES_TRAIN : ZONES_WAGON,
+    obstacles: porteOuverte ? OBSTACLES_TRAIN : OBSTACLES_WAGON,
     onTouche: prendreLaMain,
   })
-  useCibleVisee(etat, posture === 'debout' && !bloque ? CIBLES_WAGON : AUCUNE, onCible)
+  const cibles = porteOuverte ? CIBLES_TRAIN : CIBLES_WAGON
+  useCibleVisee(etat, posture === 'debout' && !bloque ? cibles : AUCUNE, onCible)
+
+  // Dans le soufflet ou le musée ? (l'en-tête et « Que faire ici ? » en dépendent)
+  const auMusee = useRef(entree === 'musee')
+  const signalerMusee = useRef(onMusee)
+  useEffect(() => {
+    signalerMusee.current = onMusee
+  })
 
   useFrame((_, delta) => {
     const e = etat.current
@@ -89,6 +111,12 @@ export default function Voyageur({
     if (!reduit && remous && s < 1) secousse = Math.sin(s * 60) * 0.03 * (1 - s)
     const d = (Date.now() - depart) / 600
     if (!reduit && depart && d < 1) secousse += Math.sin(d * 40) * 0.025 * (1 - d)
+
+    const dedans = estAuMusee(e.x)
+    if (dedans !== auMusee.current) {
+      auMusee.current = dedans
+      signalerMusee.current?.(dedans)
+    }
 
     camera.position.set(e.x, hauteur.current + secousse, e.z)
     camera.rotation.set(e.inclinaison, e.cap + Math.PI, secousse * 0.6, 'YXZ')

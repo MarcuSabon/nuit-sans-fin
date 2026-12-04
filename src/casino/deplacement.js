@@ -2,7 +2,7 @@
 // Fonctions pures (sans React ni three.js) : faciles à tester et à relire.
 // Le « cap » est l'angle du regard autour de l'axe vertical : on regarde vers (sin cap, cos cap).
 import { MACHINES } from './machines/registre'
-import { BOITES, CERCLES, DEPART_PLAN, PERSONNAGES, RAYON_PERSONNAGE } from './plan'
+import { BOITES, CERCLES, DEPART_PLAN, PERSONNAGES, PORTE_MUSEE, RAYON_PERSONNAGE } from './plan'
 import { positionPersonnage } from './personnagesMobiles'
 
 const PERSONNAGES_MOBILES = PERSONNAGES.filter((p) => p.guide)
@@ -154,6 +154,15 @@ export function personnageRegarde(x, z, cap) {
     }
   }
   return meilleur
+}
+
+/** 'porte-musee' si le visiteur est devant la porte du wagon-musée et la regarde, sinon null. */
+export function porteRegardee(x, z, cap) {
+  const vx = PORTE_MUSEE.x - x
+  const vz = PORTE_MUSEE.z - z
+  const distance = Math.hypot(vx, vz)
+  const devant = distance && (vx * Math.sin(cap) + vz * Math.cos(cap)) / distance
+  return distance < PORTEE && devant > CHAMP_INTERACTION ? PORTE_MUSEE.id : null
 }
 
 /** Place devant la façade d'une machine, le regard tourné vers elle. */

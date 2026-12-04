@@ -1,16 +1,17 @@
 // Vestibule à l'avant du wagon : cloison vitrée côté sièges, porte d'embarquement sur le côté
-// (elle se ferme au départ), et au fond LA PORTE DU CASINO : dorée, sous une plaque bilingue,
-// dans un halo. Quand on l'ouvre, ses deux battants s'écartent sur la lumière du casino.
+// (elle se ferme au départ), et au fond LA PORTE DU WAGON-MUSÉE : dorée, sous une plaque
+// bilingue, dans un halo. Quand on l'ouvre, ses deux battants s'écartent sur le soufflet et le
+// musée (musee/WagonMusee.jsx), dont la porte dorée mène au casino.
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { AdditiveBlending, MeshBasicMaterial } from 'three'
 import { useLiberer } from '../atelier'
 import Lot from '../Lot'
-import { FERMETURE, PORTE_EMBARQUEMENT, VESTIBULE, WAGON } from '../plan'
-import { melange, texturePlaque } from '../textures'
+import { DEMI_PORTE_VESTIBULE, FERMETURE, PORTE_EMBARQUEMENT, VESTIBULE, WAGON } from '../plan'
+import { texturePlaque } from '../textures'
 
 const { avant: AVANT, demiLargeur: L, hauteur: H } = WAGON
-const DEMI_PORTE = 0.5
+const DEMI_PORTE = DEMI_PORTE_VESTIBULE
 const HAUT_PORTE = 2.1
 const OUVERTURE = 700 // ms
 
@@ -19,7 +20,7 @@ const entre = (v) => Math.min(1, Math.max(0, v))
 
 function construire() {
   const zp = (z1, z2) => ({ z: (z1 + z2) / 2, l: z2 - z1 })
-  // Fond du wagon autour de la porte du casino, et son linteau.
+  // Fond du wagon autour de la porte du musée, et son linteau.
   const fond = [zp(-L, -DEMI_PORTE), zp(DEMI_PORTE, L)].map(({ z, l }) => ({
     p: [AVANT - 0.04, H / 2, z],
     s: [0.08, H, l],
@@ -38,7 +39,7 @@ function construire() {
     p: [VESTIBULE, (H - 0.3) / 2, z],
     s: [0.02, H - 0.3, l],
   }))
-  // Encadrement doré de la porte du casino.
+  // Encadrement doré de la porte du musée.
   const cadre = [
     { p: [AVANT + 0.02, HAUT_PORTE + 0.04, 0], s: [0.06, 0.08, 2 * DEMI_PORTE + 0.16] },
     { p: [AVANT + 0.02, HAUT_PORTE / 2, -DEMI_PORTE - 0.04], s: [0.06, HAUT_PORTE, 0.08] },
@@ -58,8 +59,6 @@ export default function Vestibule({ c, atelier, debutWagon, ouverture, plaque })
     const texture = texturePlaque(c, plaque)
     return {
       plaque: new MeshBasicMaterial({ map: texture, toneMapped: false }),
-      // Derrière la porte : la lumière dorée du casino.
-      lumiere: new MeshBasicMaterial({ color: melange(c.or, c.creme, 0.4), toneMapped: false }),
       quai: new MeshBasicMaterial({ color: c.quai }),
       halo: new MeshBasicMaterial({
         map: atelier.textures[0],
@@ -84,7 +83,7 @@ export default function Vestibule({ c, atelier, debutWagon, ouverture, plaque })
       embarquement.current.position.x =
         PORTE_EMBARQUEMENT.x + PORTE_EMBARQUEMENT.largeur * (1 - lisse(p))
     }
-    // Porte du casino : les deux battants s'écartent.
+    // Porte du musée : les deux battants s'écartent (et restent ouverts).
     const o = ouverture ? lisse(entre((Date.now() - ouverture) / OUVERTURE)) : 0
     if (battantG.current) battantG.current.position.z = -DEMI_PORTE / 2 - o * DEMI_PORTE
     if (battantD.current) battantD.current.position.z = DEMI_PORTE / 2 + o * DEMI_PORTE
@@ -96,7 +95,7 @@ export default function Vestibule({ c, atelier, debutWagon, ouverture, plaque })
       <Lot geometrie={geo.cube} materiau={mat.verriere} elements={e.vitres} />
       <Lot geometrie={geo.cube} materiau={mat.or} elements={e.cadre} />
 
-      {/* Porte du casino : deux battants dorés, la lumière derrière, la plaque, le halo */}
+      {/* Porte du musée : deux battants dorés, la plaque, le halo */}
       <mesh
         ref={battantG}
         geometry={geo.cube}
@@ -110,13 +109,6 @@ export default function Vestibule({ c, atelier, debutWagon, ouverture, plaque })
         material={mat.or}
         position={[AVANT + 0.03, HAUT_PORTE / 2, DEMI_PORTE / 2]}
         scale={[0.04, HAUT_PORTE, DEMI_PORTE]}
-      />
-      <mesh
-        geometry={geo.plan}
-        material={materiaux.lumiere}
-        position={[AVANT - 0.1, HAUT_PORTE / 2, 0]}
-        rotation-y={Math.PI / 2}
-        scale={[2 * DEMI_PORTE, HAUT_PORTE, 1]}
       />
       <mesh
         geometry={geo.plan}

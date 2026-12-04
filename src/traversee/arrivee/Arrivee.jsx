@@ -9,7 +9,10 @@
 //  3. Wagon (wagon/) : on y reste autant qu'on veut. Assis ou debout (F / Espace), on parle
 //     à l'enfant et au passager, l'écran d'information ouvre le tableau de bord, le chariot
 //     pose une devinette, la table familiale lance la pause en famille (famille/) ;
-//  4. La porte dorée au bout du wagon mène au casino : la traversée continue.
+//  4. La porte dorée au bout du wagon s'ouvre sur le soufflet et le wagon-musée (musee/,
+//     idée et décor de mpsabon) : une vitrine par invention, dont on lit le cartel avec F ;
+//  5. Tout au bout du musée, la porte dorée du casino : la traversée continue. Dans le casino,
+//     la porte dorée du hall ramène devant elle (lieu = 'musee').
 // Phases : parcours.js. Regard, déplacement, interaction : premiere-personne/.
 // « Passer l'arrivée » / « Aller au casino » à tout moment ; « Que faire ici ? » liste toutes
 // les actions en boutons. L'ensemble est un <dialog> modal : la page dessous est inerte ;
@@ -37,7 +40,7 @@ import EnteteArrivee from './interface/EnteteArrivee'
 import QueFaire from './interface/QueFaire'
 import SousTitre from './interface/SousTitre'
 import Tampon from './interface/Tampon'
-import { NOMS, useConversation } from './interface/useConversation'
+import { NOMS, nomDe, useConversation } from './interface/useConversation'
 import { useFileAnnonces } from './interface/useFileAnnonces'
 import { RappelSouris, Viseur } from './interface/Visee'
 import { useParcours } from './parcours'
@@ -52,7 +55,7 @@ import { useTrajet } from './useTrajet'
 import Interieur from './wagon/Interieur'
 
 const ACTIONS_QUAI = ['agent', 'douanier', 'enfant', 'porte']
-const ACTIONS_WAGON = ['porte-casino', 'ecran', 'famille', 'chariot', 'enfant-train', 'passager']
+const ACTIONS_WAGON = ['ecran', 'famille', 'chariot', 'enfant-train', 'passager']
 
 const libererSouris = () => document.pointerLockElement && document.exitPointerLock()
 
@@ -64,7 +67,8 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
   const reduit = usePrefereMoinsDeMouvement()
   const [cible, setCible] = useState(null) // personnage, porte ou objet visé
   const [sourisVerrouillee, setSourisVerrouillee] = useState(false)
-  const [posture, setPosture] = useState(lieu === 'wagon' ? 'debout' : 'assis')
+  const [posture, setPosture] = useState(lieu === 'quai' ? 'assis' : 'debout')
+  const [auMusee, setAuMusee] = useState(lieu === 'musee') // dans le soufflet ou le musée
   const [queFaire, setQueFaire] = useState(false)
   const discussion = useConversation()
   const { conversation } = discussion
@@ -145,6 +149,10 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
       case 'siege':
         setPosture('assis')
         break
+      case 'porte-musee':
+        discussion.fermer()
+        parcours.ouvrirMusee()
+        break
       case 'porte-casino':
         discussion.fermer()
         parcours.versLeCasino()
@@ -192,20 +200,29 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
     return () => window.removeEventListener('keydown', touche)
   }, [dansLeWagon, posture, occupe])
 
-  const libelle = (id) =>
-    id === 'se-lever'
-      ? t('wagon.seLever')
-      : surLeQuai && id !== 'porte'
-        ? t('arrivee.parler', { nom: t(NOMS[id]) })
-        : t(`cible.${id}`)
+  const libelle = (id) => {
+    if (id === 'se-lever') return t('wagon.seLever')
+    if (surLeQuai && id !== 'porte') return t('arrivee.parler', { nom: t(NOMS[id]) })
+    if (id.startsWith('expo-')) return t('cible.lire', { nom: nomDe(id, t, langue) })
+    return t(`cible.${id}`)
+  }
   let libelleBulle = null
   if (!occupe && (!conversation || conversation.id !== cible)) {
     if (dansLeWagon && posture === 'assis') libelleBulle = libelle('se-lever')
     else if ((surLeQuai || dansLeWagon) && cible) libelleBulle = libelle(cible)
   }
-  const actions = (
-    surLeQuai ? ACTIONS_QUAI : [posture === 'assis' ? 'se-lever' : 'siege', ...ACTIONS_WAGON]
-  ).map((id) => ({ id, libelle: libelle(id) }))
+  // Toutes les actions, sans viser ni marcher : le musée et le casino sont joignables d'ici.
+  const actionsTrain = [
+    posture === 'assis' ? 'se-lever' : 'siege',
+    ...(parcours.ouverture ? [] : ['porte-musee']),
+    'cartels',
+    'porte-casino',
+    ...ACTIONS_WAGON,
+  ]
+  const actions = (surLeQuai ? ACTIONS_QUAI : actionsTrain).map((id) => ({
+    id,
+    libelle: libelle(id),
+  }))
 
   // Écran d'information : carte du trajet (textes déjà traduits).
   const gare = (g) => tt(`gare.${g}`)
@@ -232,11 +249,15 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
   const touches = t(surLeQuai ? 'arrivee.touches' : 'wagon.touches')
   const aide = surLeQuai
     ? 'arrivee.quaiAide'
-    : trajet.tunnel
-      ? 'wagon.tunnelAide'
-      : posture === 'assis'
-        ? 'wagon.assisAide'
-        : 'wagon.deboutAide'
+    : auMusee
+      ? lieu === 'musee'
+        ? 'musee.retourAide'
+        : 'musee.aide'
+      : trajet.tunnel
+        ? 'wagon.tunnelAide'
+        : posture === 'assis'
+          ? 'wagon.assisAide'
+          : 'wagon.deboutAide'
 
   return (
     <dialog
@@ -269,6 +290,7 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
                 remous={trajet.remous}
                 reduit={reduit}
                 posture={posture}
+                entree={lieu === 'musee' ? 'musee' : lieu === 'wagon' ? 'vestibule' : 'place'}
                 bloque={fondu || occupe}
                 ouverture={parcours.ouverture}
                 carte={carte}
@@ -276,13 +298,14 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
                 plaque={PLAQUE}
                 onCible={setCible}
                 onVerrou={setSourisVerrouillee}
+                onMusee={setAuMusee}
               />
             )}
           </Canvas>
         </div>
 
         <EnteteArrivee
-          lieu={scene === 'quai' ? 'quai' : trajet.tunnel ? 'tunnel' : 'wagon'}
+          lieu={scene === 'quai' ? 'quai' : auMusee ? 'musee' : trajet.tunnel ? 'tunnel' : 'wagon'}
           aide={aide}
           onEmbarquer={surLeQuai ? () => activer('porte') : null}
           onQueFaire={() => {
