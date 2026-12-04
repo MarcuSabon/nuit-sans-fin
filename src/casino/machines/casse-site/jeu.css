@@ -80,9 +80,11 @@
   background: var(--casino-or);
 }
 
+/* Rouge sur fond sombre = 2,9:1 seulement : la bordure crème (≥ 5,5:1) découpe la plaque. */
 .casse-site-plaque--explosive {
   display: grid;
   place-items: center;
+  border: 2px solid var(--casino-creme);
   background: var(--casino-rouge);
 }
 
@@ -123,9 +125,36 @@
   color: var(--color-text-muted);
 }
 
+/* Anneau sombre : la balle reste visible sur les bandes crème et or du souvenir révélé. */
 .casse-site-balle {
   border-radius: 50%;
   background: var(--casino-creme);
+  box-shadow: 0 0 0 2px var(--casino-fond);
+}
+
+/* Capsules : bonus en pilule crème, malus rectangle rouge à bord pointillé ; le symbole dit l'effet. */
+.casse-site-capsule {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.casse-site-capsule--bonus {
+  border: 2px solid var(--casino-fond);
+  border-radius: 999px;
+  background: var(--casino-creme);
+  color: var(--casino-fond);
+}
+
+.casse-site-capsule--malus {
+  border: 2px dashed var(--casino-creme);
+  border-radius: 2px;
+  background: var(--casino-rouge);
+  color: var(--casino-creme);
 }
 
 .casse-site-raquette {

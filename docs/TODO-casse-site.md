@@ -31,12 +31,14 @@ Jugé sur : originalité, qualité de réalisation, mécaniques, plaisir de jeu 
 
 ## 3. Mécaniques « fun » (originalité et plaisir de jeu : critères du jury)
 
-- [x] Briques spéciales : rangée du haut renforcée (2 coups, fissure visible), 2 plaques explosives (✸) qui fissurent leurs voisines
-- [ ] Bonus et malus (raquette large, multi-balles, balle lente…)
+- [x] Briques spéciales : plaques renforcées (2 coups, fissure visible), plaques explosives (✸) qui fissurent leurs voisines, avec réaction en chaîne
+- [x] Capsules qui tombent de certaines plaques : bonus ↔ raquette large, ●● deux balles de plus,
+      ≈ balle ralentie ; malus >< raquette réduite (annoncés, forme et symbole distincts)
 - [x] Effets de casse : éclat animé à chaque plaque brisée (coupé si `prefers-reduced-motion`)
-- [x] Vitesse croissante (×1 → ×1,5 selon les plaques cassées, affichée) et « Nouveau mur » après une victoire
-- [ ] Plusieurs niveaux avec des dispositions de plaques différentes
-- [ ] (Optionnel) Sons, avec un bouton pour les couper
+- [x] Vitesse croissante (×1 → ×1,5 selon les plaques cassées, affichée) et « Mur suivant » après une victoire
+- [x] Trois murs aux dispositions différentes (la façade, la pyramide, le damier), enchaînés
+      et sauvegardés
+- [x] Sons synthétisés (Web Audio, aucun fichier), coupés par défaut, bouton visible, choix gardé
 
 ## 4. Contrôles et accessibilité
 
@@ -46,7 +48,8 @@ Jugé sur : originalité, qualité de réalisation, mécaniques, plaisir de jeu 
 - [x] Score et vies annoncés aux lecteurs d'écran (`role="status"`)
 - [x] Mode tour par tour (choisir une plaque dans une liste), activé d'office si
       `prefers-reduced-motion`
-- [ ] Vérifier les contrastes (plaques, balle, raquette sur le fond)
+- [x] Contrastes vérifiés (WCAG 1.4.11, 3:1) : plaque explosive bordée de crème (rouge sur fond
+      = 2,9:1 seulement), balle cerclée de sombre (invisible sur les bandes crème/or du souvenir)
 
 ## 5. Intégration au casino
 
@@ -62,8 +65,9 @@ Jugé sur : originalité, qualité de réalisation, mécaniques, plaisir de jeu 
 ## 6. Qualité et rendu
 
 - [x] `npm run check` passe après la fusion de `dev`
-- [ ] Testé : vue 3D, clavier seul, 375 px de large, aucune erreur en console
+- [x] Testé dans Chrome (lien /?machine=casse-site) : clavier, souris, mode tour par tour jusqu'à
+      la victoire, mur suivant, 1280 et 375 px sans débordement, aucune erreur en console
 - [ ] PR `dev-cgemini` → `dev` vers 7 h 00, test sur le lien d'aperçu Firebase
 - [ ] Vérifier la version en ligne
-- [ ] Rédiger le texte de restitution (lien + comment accéder au jeu) pour le défi national
-- [ ] Préparer la démo de 5 min
+- [x] Texte de restitution (lien + accès) : [RESTITUTION-casse-site.md](RESTITUTION-casse-site.md)
+- [x] Démo de 5 min : même fichier
