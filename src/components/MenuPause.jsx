@@ -41,11 +41,11 @@ export default function MenuPause({ premiereFois, onEntrer, onQuai }) {
       <section className="casino-menu-panneau" role="dialog" aria-labelledby="menu-titre">
         <h2 id="menu-titre">{premiereFois ? t('menu.bienvenue') : t('menu.pause')}</h2>
         <div className="row">
-          <button ref={bouton} className="btn" onClick={onEntrer}>
+          <button ref={bouton} className="btn btn-casino" onClick={onEntrer}>
             {premiereFois ? t('menu.entrer') : t('menu.reprendre')}
           </button>
           {onQuai && (
-            <button className="btn btn-secondary" onClick={onQuai}>
+            <button className="btn btn-quai" onClick={onQuai}>
               {t('menu.quai')}
             </button>
           )}
