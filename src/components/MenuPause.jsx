@@ -18,8 +18,15 @@ const TOUCHES = [
 /**
  * onArriver : à la première ouverture, propose l'arrivée en navette à côté de « Entrer ».
  * onRevoirArrivee : ensuite, propose de revoir l'arrivée.
+ * onRetourTrain : pendant la traversée, ramène dans le wagon de la navette.
  */
-export default function MenuPause({ premiereFois, onEntrer, onRevoirArrivee, onArriver }) {
+export default function MenuPause({
+  premiereFois,
+  onEntrer,
+  onRevoirArrivee,
+  onArriver,
+  onRetourTrain,
+}) {
   const bouton = useRef(null)
   const { t, langue } = useTraduction()
   // Une lettre seule s'affiche telle quelle ; un nom de touche est traduit.
@@ -62,6 +69,11 @@ export default function MenuPause({ premiereFois, onEntrer, onRevoirArrivee, onA
         )}
         <h3>{t('menu.traversee')}</h3>
         <div className="row">
+          {onRetourTrain && (
+            <button className="btn btn-secondary btn-small" onClick={onRetourTrain}>
+              <span aria-hidden="true">🚆</span> {t('menu.retourTrain')}
+            </button>
+          )}
           <button className="btn btn-secondary btn-small" onClick={ouvrirRegie}>
             <span aria-hidden="true">🚆</span> {t('menu.tableau')}
           </button>

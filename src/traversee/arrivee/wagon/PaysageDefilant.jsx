@@ -64,7 +64,7 @@ function Eolienne({ x, z, echelle, c, geometries }) {
   )
 }
 
-export function PaysageDefilant({ avance, c, geometries }) {
+export function PaysageDefilant({ avance, c, geometries, avecEoliennes = true }) {
   const proche = useRef(null)
   const milieu = useRef(null)
   const loin = useRef(null)
@@ -153,9 +153,10 @@ export function PaysageDefilant({ avance, c, geometries }) {
       </group>
       <group ref={loin} position-y={-0.6}>
         <Rangee geometrie={geometries.colline} couleur={c.colline} positions={couches.collines} />
-        {couches.eoliennes.map((e, i) => (
-          <Eolienne key={i} {...e} c={c} geometries={geometries} />
-        ))}
+        {avecEoliennes &&
+          couches.eoliennes.map((e, i) => (
+            <Eolienne key={i} {...e} c={c} geometries={geometries} />
+          ))}
       </group>
     </group>
   )

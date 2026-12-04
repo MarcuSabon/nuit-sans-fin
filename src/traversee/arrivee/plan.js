@@ -126,22 +126,104 @@ export const LIGNE = [
   { x: 0, z: 0.7 },
 ]
 
-// --- Wagon (vue assise pendant le trajet) ---
-export const VITESSE_MAX = 30 // unités par seconde, couche proche du paysage
-export const MISE_EN_VITESSE = 3000 // ms pour atteindre la vitesse
-export const ASSIS = { x: 2.3, y: 1.15, z: -0.75 }
-export const CAP_DEPART = -Math.PI / 2 // vers l'avant du wagon : on voit la porte se fermer
-export const CAP_FENETRE = -Math.PI * 0.85 // puis le regard se tourne vers la fenêtre
-export const FERMETURE = { debut: 400, duree: 1200 } // porte du wagon (ms après l'embarquement)
-// Sièges : deux rangées face à l'avant du wagon.
-export const SIEGES = [-5, -3.2, -1.4, 0.4, 2.2, 4].flatMap((x) =>
-  [-0.95, 0.95].map((z) => ({ x, z })),
+// --- Wagon ---
+// Repère : l'avant du wagon est côté x négatif (le paysage défile vers +x). Au bout, le
+// vestibule (x < VESTIBULE) : porte d'embarquement sur le côté, porte du casino au fond.
+// Fenêtres des deux côtés (z = ±DEMI_LARGEUR) ; l'allée au milieu (|z| < ALLEE).
+export const WAGON = { avant: -9, arriere: 8, demiLargeur: 1.5, hauteur: 2.4 }
+export const VESTIBULE = -7 // cloison vitrée entre le vestibule et les sièges
+export const ALLEE = 0.45
+// Baies : deux rangées de sièges face à face autour de deux tables (une de chaque côté).
+export const BAIES = [-5.4, -3.2, -1, 1.2, 3.4, 5.6]
+export const DEMI_BAIE = 0.72 // de la table au centre d'un siège
+export const PLACES_Z = [-1.2, -0.7, 0.7, 1.2] // fenêtre, allée | allée, fenêtre
+// sens : +1 si le siège regarde vers +x (il est du côté avant de sa table), -1 sinon.
+export const SIEGES = BAIES.flatMap((b) =>
+  [-1, 1].flatMap((sens) => PLACES_Z.map((z) => ({ x: b + sens * DEMI_BAIE, z, sens: -sens }))),
 )
-// Fenêtres : 4 ouvertures dans le mur côté -z, entre ces piliers [x1, x2].
-export const FENETRES_PILIERS = [
-  [-6, -5.6],
-  [-3.4, -2.6],
-  [-0.4, 0.4],
-  [2.6, 3.4],
-  [5.6, 6],
+export const TABLES = BAIES.flatMap((b) => [-0.95, 0.95].map((z) => ({ x: b, z })))
+
+// Le siège du visiteur : côté fenêtre, face à l'avant du wagon (vers le vestibule).
+export const ASSIS = { x: 1.2 + DEMI_BAIE, y: 1.15, z: -1.2 }
+export const CAP_AVANT = -Math.PI / 2 // vers le vestibule : on voit la porte se fermer
+export const CAP_FENETRE = -Math.PI * 0.85 // puis le regard se tourne vers la fenêtre
+export const FERMETURE = { debut: 400, duree: 1200 } // porte d'embarquement (ms)
+// Debout : dans l'allée à côté de sa place, ou dans le vestibule (retour du casino).
+export const DEBOUT_PLACE = { x: ASSIS.x, z: 0, cap: CAP_AVANT, inclinaison: 0 }
+export const DEBOUT_VESTIBULE = { x: -8.25, z: 0, cap: Math.PI / 2, inclinaison: 0 }
+export const PORTE_EMBARQUEMENT = { x: -8, largeur: 1.1 } // côté +z du vestibule
+
+// Zones où le centre du visiteur peut aller (le rayon de 0,4 m y est déjà retiré).
+export const ZONES_WAGON = [
+  { x1: -8.3, x2: -7.1, z1: -1.05, z2: 1.05 }, // vestibule
+  { x1: -7.4, x2: 6.9, z1: -0.08, z2: 0.08 }, // allée
+  { x1: 6.75, x2: 7.55, z1: -1.05, z2: 1.05 }, // coin du chariot, au fond
+]
+
+// Ce qu'on peut viser debout (F). portee : distance au-delà de laquelle on ne vise plus.
+export const ECRAN_INFO = { x: -6.85, y: 2.0, largeur: 1.3, hauteur: 0.42 }
+export const CHARIOT = { x: 7.35, z: 0.55 }
+export const TABLE_FAMILLE = { x: -3.2, z: 0.95 }
+export const CIBLES_WAGON = [
+  { id: 'porte-casino', x: -8.95, z: 0, portee: 2.2 },
+  { id: 'ecran', x: ECRAN_INFO.x, z: 0, portee: 2.4 },
+  { id: 'passager', x: -7.6, z: -1.0, portee: 2 },
+  { id: 'famille', x: TABLE_FAMILLE.x, z: TABLE_FAMILLE.z, portee: 1.8 },
+  { id: 'enfant-train', x: -3.2 - DEMI_BAIE, z: 0.7, portee: 1.6 },
+  { id: 'chariot', ...CHARIOT, portee: 2 },
+  { id: 'siege', x: ASSIS.x, z: ASSIS.z, portee: 1.5 },
+]
+// Obstacles ronds : le passager debout et le chariot.
+export const OBSTACLES_WAGON = [
+  { x: -7.6, z: -1.0, r: 0.35 },
+  { ...CHARIOT, r: 0.45 },
+]
+
+// Le train : vitesse de croisière de la couche proche du paysage, et mise en vitesse.
+export const VITESSE_MAX = 30 // unités par seconde
+export const MISE_EN_VITESSE = 3000 // ms
+
+// Passagers (modèles Kenney). assis : posé sur un siège (sens = vers où il regarde en x).
+// Rotation des modèles : 0 = vers +z.
+const VERS_PLUS_X = Math.PI / 2
+export const PASSAGERS = [
+  {
+    id: 'lectrice',
+    modele: 'personnage-female-b',
+    x: -1 + DEMI_BAIE,
+    z: 0.7,
+    sens: -1,
+    assis: true,
+  },
+  { id: 'dormeur', modele: 'personnage-male-c', x: 3.4 - DEMI_BAIE, z: 1.2, sens: 1, assis: true },
+  {
+    id: 'touriste',
+    modele: 'personnage-male-e',
+    x: 5.6 + DEMI_BAIE,
+    z: -0.7,
+    sens: -1,
+    assis: true,
+  },
+  {
+    id: 'voisine',
+    modele: 'personnage-female-e',
+    x: -5.4 - DEMI_BAIE,
+    z: -1.2,
+    sens: 1,
+    assis: true,
+  },
+  // La famille, à la table de jeu : l'enfant (à qui l'on parle) et sa mère.
+  {
+    id: 'enfant-train',
+    modele: 'personnage-male-f',
+    x: -3.2 - DEMI_BAIE,
+    z: 0.7,
+    sens: 1,
+    assis: true,
+    echelle: 0.6,
+  },
+  { id: 'mere', modele: 'personnage-female-d', x: -3.2 + DEMI_BAIE, z: 1.2, sens: -1, assis: true },
+  // Debout : le passager du vestibule (à qui l'on parle) et le vendeur du chariot.
+  { id: 'passager', modele: 'personnage-male-a', x: -7.6, z: -1.0, rotation: VERS_PLUS_X },
+  { id: 'vendeur', modele: 'personnage-male-g', x: 7.75, z: 1.0, rotation: -VERS_PLUS_X },
 ]

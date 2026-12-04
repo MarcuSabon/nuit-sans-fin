@@ -13,6 +13,7 @@ import MenuPause from '../components/MenuPause'
 import MiniCarte from '../components/MiniCarte'
 import MiniNavette from '../traversee/MiniNavette'
 import { finirArrivee } from '../traversee/arrivee/souvenir'
+import { useTraversee } from '../traversee/moteur'
 import PanneauMachine from '../components/PanneauMachine'
 import PanneauPersonnage from '../components/PanneauPersonnage'
 import { PERSONNAGES } from '../casino/plan'
@@ -31,8 +32,8 @@ const charger3D = () => lazy(() => import('../casino/Casino'))
 const Arrivee = lazy(() => import('../traversee/arrivee/Arrivee'))
 
 const mouvementReduit = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-// L'arrivée en 3D se joue seulement avec WebGL et sans mouvement réduit ; sinon on passe
-// directement au tableau à palettes (version fondu), puis au casino.
+// L'arrivée en 3D (et le wagon) se joue seulement avec WebGL et sans mouvement réduit ;
+// sinon on va directement au casino : la traversée démarre, la langue change à la frontière.
 const arrivee3DPossible = () => webglDisponible() && !mouvementReduit()
 
 export default function Casino() {
@@ -41,11 +42,12 @@ export default function Casino() {
   // « Entrer dans le casino ». Lien direct pour le jury Eurotunnel : /?arrivee.
   const [parametres, setParametres] = useSearchParams()
   const arriveeDemandee = parametres.has('arrivee')
-  const [arrivee, setArrivee] = useState(() => arriveeDemandee && arrivee3DPossible())
+  // Arrivée en cours : false, 'quai' (arrivée complète) ou 'wagon' (retour dans le train).
+  const [arrivee, setArrivee] = useState(() => arriveeDemandee && arrivee3DPossible() && 'quai')
   const [arriveeFaite, setArriveeFaite] = useState(arriveeDemandee)
   useEffect(() => {
     if (!arriveeDemandee) return
-    if (!arrivee3DPossible()) finirArrivee({ sans3D: true })
+    if (!arrivee3DPossible()) finirArrivee()
     setParametres(
       (p) => {
         p.delete('arrivee')
@@ -64,8 +66,15 @@ export default function Casino() {
   function revoirArrivee() {
     setMenuOuvert(false)
     setArriveeFaite(true)
-    if (arrivee3DPossible()) setArrivee(true)
-    else finirArrivee({ sans3D: true })
+    if (arrivee3DPossible()) setArrivee('quai')
+    else finirArrivee()
+  }
+  // Pendant la traversée, on peut retourner dans le wagon (debout dans le vestibule).
+  const { active: traverseeActive } = useTraversee()
+  function retournerDansLeTrain() {
+    setMenuOuvert(false)
+    setDejaEntre(true)
+    setArrivee('wagon')
   }
   const [erreur3D, setErreur3D] = useState(false)
   const [Casino3D, setCasino3D] = useState(charger3D)
@@ -294,6 +303,9 @@ export default function Casino() {
                 onEntrer={entrerDansLaSalle}
                 onRevoirArrivee={revoirArrivee}
                 onArriver={!dejaEntre && !arriveeFaite ? revoirArrivee : undefined}
+                onRetourTrain={
+                  traverseeActive && arrivee3DPossible() ? retournerDansLeTrain : undefined
+                }
               />
             )}
           </>
@@ -304,7 +316,7 @@ export default function Casino() {
         // Hors ligne sans le code de l'arrivée : on passe directement au casino.
         <ErreurBoundary repli={null} onErreur={finDeLArrivee}>
           <Suspense fallback={null}>
-            <Arrivee onFin={finDeLArrivee} />
+            <Arrivee key={arrivee} lieu={arrivee} onFin={finDeLArrivee} />
           </Suspense>
         </ErreurBoundary>
       )}

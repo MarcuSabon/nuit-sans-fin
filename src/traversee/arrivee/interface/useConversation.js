@@ -2,7 +2,13 @@
 import { useState } from 'react'
 import { REPLIQUES } from '../textes'
 
-export const NOMS = { agent: 'perso.agent', douanier: 'perso.douanier', enfant: 'perso.enfant' }
+export const NOMS = {
+  agent: 'perso.agent',
+  douanier: 'perso.douanier',
+  enfant: 'perso.enfant',
+  'enfant-train': 'perso.enfant-train',
+  passager: 'perso.passager',
+}
 
 /** État d'une conversation : { conversation, tampon, parler(id), suivante(), fermer() }. */
 export function useConversation() {

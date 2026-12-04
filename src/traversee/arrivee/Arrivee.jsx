@@ -1,59 +1,88 @@
 // Arrivée en navette : scène 3D jouée AVANT le casino, au choix du visiteur (« Arriver en
 // navette » dans le menu de bienvenue, « Revoir l'arrivée en navette » dans le menu Échap,
-// lien direct /?arrivee). Chargée avec lazy() : rien n'est téléchargé si on ne la voit pas.
-//  1. Quai de Coquelles (quai/) : on marche (mêmes touches que le casino), on parle à trois
-//     personnages avec F, on suit la ligne dorée jusqu'à la porte du wagon ;
-//  2. Embarquement : fondu, vue assise, la porte se ferme, annonce du conducteur, secousse ;
-//  3. Trajet (wagon/) : le paysage défile derrière les fenêtres, puis le tunnel (mode sombre) ;
-//  4. Frontière : le tableau à palettes (TableauPalettes.jsx) prend le relais, la
-//     traversée démarre et l'interface passe en anglais.
-// Phases et horaires : parcours.js. Regard, déplacement, interaction : premiere-personne/.
-// « Passer l'arrivée » et Échap à tout moment. L'ensemble est un <dialog> modal : la page
-// dessous est inerte ; la 3D est aria-hidden, tout ce qui compte est doublé en HTML.
+// lien direct /?arrivee), et lieu où l'on peut revenir pendant la traversée (« Retourner
+// dans le train » : lieu = 'wagon'). Chargée avec lazy() : rien n'est téléchargé avant.
+//  1. Quai de Coquelles (quai/) : on marche, on parle à trois personnages avec F, on suit la
+//     ligne dorée jusqu'à la porte du wagon ;
+//  2. Embarquement : fondu, on est assis, la porte se ferme, annonce, le train démarre et la
+//     traversée commence (remous, tunnel, frontière, surprises) ;
+//  3. Wagon (wagon/) : on y reste autant qu'on veut. Assis ou debout (F / Espace), on parle
+//     à l'enfant et au passager, l'écran d'information ouvre le tableau de bord, le chariot
+//     pose une devinette, la table familiale lance la pause en famille (famille/) ;
+//  4. La porte dorée au bout du wagon mène au casino : la traversée continue.
+// Phases : parcours.js. Regard, déplacement, interaction : premiere-personne/.
+// « Passer l'arrivée » / « Aller au casino » à tout moment ; « Que faire ici ? » liste toutes
+// les actions en boutons. L'ensemble est un <dialog> modal : la page dessous est inerte ;
+// la 3D est aria-hidden, tout ce qui compte est doublé en HTML.
 //
-// Rendu : à la demande sur le quai (une image quand on bouge, comme le casino) ; continu
-// seulement dans le wagon, pendant que le train roule (le paysage bouge à chaque image).
+// Rendu : à la demande sur le quai ; continu dans le wagon (le paysage défile).
 import { Canvas } from '@react-three/fiber'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { usePrefereMoinsDeMouvement } from '../../hooks/usePrefereMoinsDeMouvement'
 import { useTraduction } from '../../i18n/useTraduction'
-import { declencher } from '../moteur'
+import { declencherAleatoire } from '../aleatoires'
+import { EVENEMENTS, texteEvenement } from '../evenements'
+import PanneauFamille from '../famille/PanneauFamille'
+import { ouvrirRegie, useRegieOuverte } from '../ouvertureRegie'
+import { FRONTIERE } from '../scenario'
+import { TEXTES_TRAVERSEE } from '../textes'
+import AnnonceFrontiere from './interface/AnnonceFrontiere'
 import BulleInteraction from './interface/BulleInteraction'
 import Conversation from './interface/Conversation'
-import { NOMS, useConversation } from './interface/useConversation'
 import EnteteArrivee from './interface/EnteteArrivee'
+import QueFaire from './interface/QueFaire'
 import SousTitre from './interface/SousTitre'
 import Tampon from './interface/Tampon'
+import { NOMS, useConversation } from './interface/useConversation'
 import Visee from './interface/Visee'
-import { useToucheInteraction } from './premiere-personne/interaction'
 import { useParcours } from './parcours'
+import { useToucheInteraction } from './premiere-personne/interaction'
 import { DEPART_QUAI } from './plan'
 import Quai from './quai/Quai'
-import { preparerPendantLArrivee } from './souvenir'
-import { TEXTES_ARRIVEE } from './textes'
+import { demarrerTraversee, preparerPendantLArrivee } from './souvenir'
+import { PLAQUE, TEXTES_ARRIVEE } from './textes'
+import { ouvrirFamille, signalerDansLeTrain, useTrain } from './train'
+import { useFrontiereDuTrain } from './useFrontiereDuTrain'
+import { useTrajet } from './useTrajet'
 import Interieur from './wagon/Interieur'
 
-export default function Arrivee({ onFin }) {
+const ACTIONS_QUAI = ['agent', 'douanier', 'enfant', 'porte']
+const ACTIONS_WAGON = ['porte-casino', 'ecran', 'famille', 'chariot', 'enfant-train', 'passager']
+
+const libererSouris = () => document.pointerLockElement && document.exitPointerLock()
+
+export default function Arrivee({ lieu = 'quai', onFin }) {
   const dialogue = useRef(null)
   const conteneur = useRef(null)
-  const { t } = useTraduction(TEXTES_ARRIVEE)
-  const [cible, setCible] = useState(null) // personnage ou porte visé
+  const { t, langue } = useTraduction(TEXTES_ARRIVEE)
+  const { t: tt } = useTraduction(TEXTES_TRAVERSEE)
+  const reduit = usePrefereMoinsDeMouvement()
+  const [cible, setCible] = useState(null) // personnage, porte ou objet visé
   const [sourisVerrouillee, setSourisVerrouillee] = useState(false)
+  const [posture, setPosture] = useState(lieu === 'wagon' ? 'debout' : 'assis')
+  const [queFaire, setQueFaire] = useState(false)
   const discussion = useConversation()
   const { conversation } = discussion
+  const { famille } = useTrain()
+  const regieOuverte = useRegieOuverte()
 
   const parcours = useParcours({
+    lieu,
     texteAnnonce: t('arrivee.annonce'),
-    onTunnel: () => declencher('entree-tunnel'), // l'interface passe en mode sombre
+    onDepart: demarrerTraversee, // le train démarre : la traversée commence
     onFin: () => {
-      if (document.pointerLockElement) document.exitPointerLock()
+      libererSouris()
       dialogue.current?.close()
       onFin()
     },
   })
   const { phase, scene, fondu } = parcours
   const surLeQuai = phase === 'quai'
+  const dansLeWagon = phase === 'wagon'
+  const trajet = useTrajet()
+  const frontiere = useFrontiereDuTrain(dansLeWagon)
 
-  // Ouverture en modal ; le focus va sur la scène (pas sur un bouton : Espace sert à sauter).
+  // Ouverture en modal ; le focus va sur la scène (pas sur un bouton : Espace a un rôle).
   useEffect(() => {
     const d = dialogue.current
     if (!d.open) d.showModal()
@@ -61,32 +90,128 @@ export default function Arrivee({ onFin }) {
     preparerPendantLArrivee()
   }, [])
 
-  function embarquer() {
-    discussion.fermer()
-    parcours.embarquer()
-  }
+  // Le tableau à palettes et les annonces savent qu'on est dans le train.
+  useEffect(() => {
+    signalerDansLeTrain(scene === 'wagon')
+  }, [scene])
+  useEffect(() => () => signalerDansLeTrain(false), [])
+
+  const revenirALaScene = () => conteneur.current?.focus()
+
+  // Un Échap qui vient de fermer un autre panneau (tableau de bord, liste…) ne compte pas
+  // pour le wagon : Chrome peut annuler plusieurs <dialog> d'un coup.
+  const autreAnnuleLe = useRef(0)
+  useEffect(() => {
+    const noter = (e) => {
+      if (e.target !== dialogue.current) autreAnnuleLe.current = Date.now()
+    }
+    document.addEventListener('cancel', noter, true)
+    return () => document.removeEventListener('cancel', noter, true)
+  }, [])
 
   function activer(id) {
-    if (id === 'porte') embarquer()
-    else discussion.parler(id)
+    switch (id) {
+      case 'porte':
+        discussion.fermer()
+        parcours.embarquer()
+        break
+      case 'se-lever':
+        setPosture('debout')
+        break
+      case 'siege':
+        setPosture('assis')
+        break
+      case 'porte-casino':
+        discussion.fermer()
+        parcours.versLeCasino()
+        break
+      case 'ecran':
+        libererSouris()
+        ouvrirRegie()
+        break
+      case 'chariot':
+        libererSouris()
+        declencherAleatoire('friandises')
+        break
+      case 'famille':
+        libererSouris()
+        discussion.fermer()
+        ouvrirFamille()
+        break
+      default:
+        discussion.parler(id)
+    }
   }
 
-  // F (ou Entrée sur la scène) : parler, passer à la suite, monter à bord.
+  const occupe = queFaire || famille || regieOuverte
+  // F (ou Entrée sur la scène) : parler, passer à la suite, se lever, agir sur la cible.
   useToucheInteraction(
-    surLeQuai,
+    (surLeQuai || dansLeWagon) && !occupe,
     () => {
       if (conversation && (!cible || cible === conversation.id)) discussion.suivante()
+      else if (dansLeWagon && posture === 'assis') setPosture('debout')
       else if (cible) activer(cible)
     },
     conteneur,
   )
 
-  const libelleBulle =
-    surLeQuai && cible && conversation?.id !== cible
-      ? cible === 'porte'
-        ? t('arrivee.monter')
-        : t('arrivee.parler', { nom: t(NOMS[cible]) })
-      : null
+  // Assis, Espace aussi fait se lever (un bouton qui a le focus garde son rôle).
+  useEffect(() => {
+    if (!dansLeWagon || posture !== 'assis' || occupe) return undefined
+    const touche = (e) => {
+      if (e.code !== 'Space' || e.repeat) return
+      if (e.target instanceof Element && e.target.closest('button, a, input, dialog dialog')) return
+      e.preventDefault()
+      setPosture('debout')
+    }
+    window.addEventListener('keydown', touche)
+    return () => window.removeEventListener('keydown', touche)
+  }, [dansLeWagon, posture, occupe])
+
+  const libelle = (id) =>
+    id === 'se-lever'
+      ? t('wagon.seLever')
+      : surLeQuai && id !== 'porte'
+        ? t('arrivee.parler', { nom: t(NOMS[id]) })
+        : t(`cible.${id}`)
+  let libelleBulle = null
+  if (!occupe && (!conversation || conversation.id !== cible)) {
+    if (dansLeWagon && posture === 'assis') libelleBulle = libelle('se-lever')
+    else if ((surLeQuai || dansLeWagon) && cible) libelleBulle = libelle(cible)
+  }
+  const actions = (
+    surLeQuai ? ACTIONS_QUAI : [posture === 'assis' ? 'se-lever' : 'siege', ...ACTIONS_WAGON]
+  ).map((id) => ({ id, libelle: libelle(id) }))
+
+  // Écran d'information : carte du trajet (textes déjà traduits).
+  const gare = (g) => tt(`gare.${g}`)
+  const heure = !trajet.active
+    ? t('ecran.enGare')
+    : trajet.enEscale
+      ? t('ecran.escale')
+      : t('ecran.arrivee', { min: trajet.min })
+  const message = trajet.dernier
+    ? `${EVENEMENTS[trajet.dernier].symbole} ${texteEvenement(trajet.dernier, langue).titre}`
+    : t('ecran.bienvenue')
+  const depart = gare(trajet.depart)
+  const arrivee = gare(trajet.arrivee)
+  const carte = useMemo(
+    () => ({ depart, arrivee, fraction: trajet.fraction, frontiere: FRONTIERE, heure, message }),
+    [depart, arrivee, trajet.fraction, heure, message],
+  )
+  const palettes = useMemo(
+    () => frontiere.palettes && { ...frontiere.palettes, titre: t('ecran.frontiere') },
+    [frontiere.palettes, t],
+  )
+  const roule = Boolean(parcours.depart) && trajet.active && !trajet.enEscale && trajet.fraction < 1
+
+  const aide = surLeQuai
+    ? 'arrivee.quaiAide'
+    : trajet.tunnel
+      ? 'wagon.tunnelAide'
+      : posture === 'assis'
+        ? 'wagon.assisAide'
+        : 'wagon.deboutAide'
 
   return (
     <dialog
@@ -94,8 +219,11 @@ export default function Arrivee({ onFin }) {
       className="arrivee"
       aria-labelledby="arrivee-titre"
       onCancel={(e) => {
-        e.preventDefault() // Échap : on passe l'arrivée
-        parcours.terminer()
+        e.preventDefault()
+        if (Date.now() - autreAnnuleLe.current < 400) return
+        // Échap : sur le quai, on passe l'arrivée ; dans le wagon, la liste des actions.
+        if (surLeQuai) parcours.terminer()
+        else if (dansLeWagon) setQueFaire(true)
       }}
     >
       <div ref={conteneur} className="arrivee-scene" tabIndex={-1}>
@@ -106,12 +234,22 @@ export default function Arrivee({ onFin }) {
             camera={{ position: [DEPART_QUAI.x, 1.6, DEPART_QUAI.z], fov: 70 }}
           >
             {scene === 'quai' ? (
-              <Quai onCible={setCible} onVerrou={setSourisVerrouillee} bloque={fondu} />
+              <Quai onCible={setCible} onVerrou={setSourisVerrouillee} bloque={fondu || occupe} />
             ) : (
               <Interieur
-                debut={parcours.debutWagon}
+                roule={roule}
+                tunnel={trajet.tunnel}
+                debutWagon={parcours.debutWagon}
                 depart={parcours.depart}
-                tunnel={phase === 'tunnel'}
+                remous={trajet.remous}
+                reduit={reduit}
+                posture={posture}
+                bloque={fondu || occupe}
+                ouverture={parcours.ouverture}
+                carte={carte}
+                palettes={palettes}
+                plaque={PLAQUE}
+                onCible={setCible}
                 onVerrou={setSourisVerrouillee}
               />
             )}
@@ -119,30 +257,56 @@ export default function Arrivee({ onFin }) {
         </div>
 
         <EnteteArrivee
-          lieu={scene === 'quai' ? 'quai' : phase === 'tunnel' ? 'tunnel' : 'wagon'}
-          onEmbarquer={scene === 'quai' ? embarquer : null}
+          lieu={scene === 'quai' ? 'quai' : trajet.tunnel ? 'tunnel' : 'wagon'}
+          aide={aide}
+          onEmbarquer={surLeQuai ? () => activer('porte') : null}
+          onQueFaire={() => {
+            libererSouris()
+            setQueFaire(true)
+          }}
         />
 
-        <button type="button" className="btn btn-small arrivee-passer" onClick={parcours.terminer}>
-          {t('arrivee.passer')} <span aria-hidden="true">⏭</span>
+        <button
+          type="button"
+          className="btn btn-small arrivee-passer"
+          onClick={scene === 'quai' ? parcours.terminer : parcours.versLeCasino}
+        >
+          {scene === 'quai' ? t('arrivee.passer') : t('arrivee.allerCasino')}{' '}
+          <span aria-hidden="true">⏭</span>
         </button>
 
-        <Visee verrouillee={sourisVerrouillee} viseur={scene === 'quai'} />
-        <BulleInteraction libelle={libelleBulle} onActiver={() => activer(cible)} />
+        <Visee
+          verrouillee={sourisVerrouillee}
+          viseur={surLeQuai || (dansLeWagon && posture === 'debout')}
+        />
+        <BulleInteraction
+          libelle={libelleBulle}
+          onActiver={() => activer(posture === 'assis' && dansLeWagon ? 'se-lever' : cible)}
+        />
         <Conversation conversation={conversation} onSuivante={discussion.suivante} />
         <Tampon key={discussion.tampon} numero={discussion.tampon} />
         <SousTitre texte={parcours.annonce} />
+        <AnnonceFrontiere annonce={frontiere.annonce} />
 
-        {scene === 'quai' && (
-          <p className="arrivee-touches">
-            {t('arrivee.touches')}
-            <br />
-            <span className="hint">{t('arrivee.cliquer')}</span>
-          </p>
-        )}
+        <p className="arrivee-touches">
+          {t(surLeQuai ? 'arrivee.touches' : 'wagon.touches')}
+          <br />
+          <span className="hint">{t('arrivee.cliquer')}</span>
+        </p>
 
         <div className={`arrivee-fondu${fondu ? ' actif' : ''}`} aria-hidden="true" />
       </div>
+
+      <QueFaire
+        ouvert={queFaire}
+        actions={actions}
+        onChoisir={activer}
+        onFermer={() => {
+          setQueFaire(false)
+          revenirALaScene()
+        }}
+      />
+      <PanneauFamille onRetour={revenirALaScene} />
     </dialog>
   )
 }

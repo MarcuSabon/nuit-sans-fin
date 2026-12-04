@@ -1345,6 +1345,139 @@ a.btn {
   }
 }
 
+/* Dans le wagon : les annonces passent au-dessus de l'aide des touches. */
+.arrivee-sous-titre:not(:empty) {
+  bottom: 6.5rem;
+}
+
+.arrivee-frontiere:not(:empty) {
+  bottom: 11rem;
+}
+
+.arrivee-entete .row {
+  gap: var(--space-2);
+}
+
+/* « Que faire ici ? » : toutes les actions du lieu, en boutons */
+.arrivee-que-faire {
+  width: min(26rem, calc(100vw - 2 * var(--space-3)));
+  padding: var(--space-4);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 2px solid var(--casino-or);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.arrivee-que-faire::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.arrivee-que-faire h2 {
+  margin: 0 0 var(--space-1);
+  font-size: 1.2rem;
+}
+
+.arrivee-que-faire ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arrivee-que-faire ul .btn {
+  width: 100%;
+  min-height: 2.75rem;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+/* Pause en famille : La Jonction, jeu coopératif bilingue (table de jeu du wagon) */
+.jonction {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.jonction p {
+  margin: 0;
+}
+
+.jonction-illustration {
+  margin: 0;
+  font-size: 4rem;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.jonction-reglages {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.jonction-reglages fieldset {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.jonction .champ {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+.jonction .champ input {
+  min-height: 2.75rem;
+  max-width: 24rem;
+}
+
+.jonction-coupe {
+  margin: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.coupe-tunnel {
+  width: 100%;
+  max-width: 32rem;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.coupe-tunnel-texte {
+  font-size: 14px;
+}
+
+.jonction-tour {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.jonction-indice,
+.jonction .savais {
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border-left: 4px solid var(--casino-or);
+  border-radius: calc(var(--radius) / 2);
+}
+
+.jonction-indice ul {
+  margin: var(--space-1) 0 0;
+}
+
+.jonction .savais {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.jonction-resultat {
+  font-weight: 700;
+}
+
 /* ---------- Tableau à palettes (passage de la frontière) ---------- */
 .palettes {
   position: fixed;

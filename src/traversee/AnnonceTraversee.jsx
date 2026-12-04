@@ -4,6 +4,7 @@
 //  - jamais pendant qu'un jeu (ou une conversation) est ouvert : elle attend sa fermeture.
 //  - si un autre <dialog> modal est ouvert (tableau de bord), elle va dedans (sinon son fond
 //    la cacherait et elle serait inerte). Détection : MutationObserver sur l'attribut open ;
+//  - « Pause en famille » ne s'affiche que dans le train (la table de jeu y est) ;
 //  - ne vole jamais le focus. Se ferme seule après 6 s, sauf si elle propose une action, et
 //    pas pendant le survol ou quand le focus est dedans. Échap la ferme quand le focus y est ;
 //  - lue par les lecteurs d'écran via une zone aria-live séparée (fixe dans body, doublée
@@ -13,6 +14,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useProgression } from '../hooks/useProgression'
 import { useTraduction } from '../i18n/useTraduction'
+import { ouvrirFamille, useTrain } from './arrivee/train'
 import {
   ANNONCES_CONDUCTEUR,
   DEVINETTES,
@@ -67,10 +69,17 @@ export default function AnnonceTraversee() {
   const { annonce } = useTraversee()
   const { courant } = useAleatoires()
   const { langue } = useTraduction()
+  const { dansLeTrain } = useTrain()
   const ecran = useEcran()
 
+  // Une annonce réservée au train, hors du train : on la retire sans l'afficher.
+  const horsDuTrain = Boolean(annonce && EVENEMENTS[annonce.id]?.dansLeTrain && !dansLeTrain)
+  useEffect(() => {
+    if (horsDuTrain) fermerAnnonce()
+  }, [horsDuTrain])
+
   const contenu =
-    annonce && EVENEMENTS[annonce.id]
+    annonce && EVENEMENTS[annonce.id] && !horsDuTrain
       ? contenuScenario(annonce)
       : courant
         ? contenuSurprise(courant)
@@ -135,8 +144,8 @@ function CarteAnnonce({ contenu }) {
   const secondaire = contenu.bilingue ? contenu.texte(autre) : null
   const devinette = contenu.surprise?.id === 'friandises' ? contenu.surprise : null
   const repondu = devinette && devinette.reponse !== null
-  // Une devinette sans réponse garde la carte ouverte.
-  const attendUneAction = Boolean(devinette && !repondu)
+  // Une devinette sans réponse, ou une invitation, garde la carte ouverte.
+  const attendUneAction = Boolean((devinette && !repondu) || contenu.action === 'famille')
 
   useEffect(() => {
     if (attendUneAction || survol || focusDedans) return undefined
@@ -175,6 +184,22 @@ function CarteAnnonce({ contenu }) {
           </p>
         )}
         {devinette && <Devinette devinette={devinette} />}
+        {contenu.action === 'famille' && (
+          <div className="row">
+            <button
+              className="btn btn-small"
+              onClick={() => {
+                contenu.fermer()
+                ouvrirFamille()
+              }}
+            >
+              <span aria-hidden="true">🎲</span> {t('annonce.famille')}
+            </button>
+            <button className="btn btn-secondary btn-small" onClick={contenu.fermer}>
+              {t('annonce.plusTard')}
+            </button>
+          </div>
+        )}
       </div>
       <button
         className="annonce-fermer"

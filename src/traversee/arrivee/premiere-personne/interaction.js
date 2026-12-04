@@ -54,6 +54,9 @@ export function useToucheInteraction(actif, onInteragir, sceneRef) {
     const touche = (e) => {
       if (e.repeat || e.defaultPrevented) return
       if (e.target instanceof Element && e.target.closest('input, textarea')) return
+      // Pas depuis un autre panneau ouvert par-dessus (tableau de bord, pause en famille…).
+      const panneau = e.target instanceof Element ? e.target.closest('dialog') : null
+      if (panneau && sceneRef.current && !panneau.contains(sceneRef.current)) return
       const surScene = e.target === sceneRef.current || e.target === document.body
       if (!(e.code === 'KeyF' || (e.key === 'Enter' && surScene))) return
       e.preventDefault()

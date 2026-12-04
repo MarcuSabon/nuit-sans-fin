@@ -1,58 +1,24 @@
-// Intérieur du wagon : sièges, fenêtres, porte qui se ferme ; dehors, le paysage défile
-// (PaysageDefilant.jsx), puis le tunnel et ses lampes qui filent. Positions : ../plan.js.
-// Ce composant ne sert qu'avec le rendu continu (frameloop « always », voir Arrivee.jsx).
-import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
-import { BackSide, BoxGeometry, ConeGeometry, CylinderGeometry, SphereGeometry } from 'three'
+// Intérieur du wagon de la navette, cohérent avec la gare (mêmes couleurs, même bois, même
+// or) : Caisse (parois, fenêtres, porte-bagages), Mobilier (sièges, tables, lampes),
+// Vestibule (porte du casino), Objets (écran d'information, chariot, table familiale),
+// Passagers. Dehors, le paysage défile des deux côtés (PaysageDefilant.jsx), puis le tunnel
+// et ses lampes qui filent : lumières tamisées. Rendu continu (frameloop « always »).
+import { useFrame } from '@react-three/fiber'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { BoxGeometry, ConeGeometry, CylinderGeometry, SphereGeometry } from 'three'
+import { useAtelier } from '../atelier'
 import { useCouleursArrivee } from '../couleurs'
-import { useDeplacement } from '../premiere-personne/useDeplacement'
-import { useRegard } from '../premiere-personne/useRegard'
-import {
-  ASSIS,
-  CAP_DEPART,
-  CAP_FENETRE,
-  FENETRES_PILIERS,
-  FERMETURE,
-  MISE_EN_VITESSE,
-  SIEGES,
-  VITESSE_MAX,
-} from '../plan'
-import { PaysageDefilant, Rangee, TunnelDefilant } from './PaysageDefilant'
+import { MISE_EN_VITESSE, VITESSE_MAX } from '../plan'
+import { melange } from '../textures'
+import Caisse from './Caisse'
+import Mobilier from './Mobilier'
+import Objets from './Objets'
+import Passagers from './Passagers'
+import { PaysageDefilant, TunnelDefilant } from './PaysageDefilant'
+import Vestibule from './Vestibule'
+import Voyageur from './Voyageur'
 
-/** Regard du voyageur assis : souris verrouillée, flèches, doigt ; secousse au démarrage. */
-function Regard({ debut, depart, onVerrou }) {
-  const camera = useThree((s) => s.camera)
-  const regard = useRef({ x: ASSIS.x, z: ASSIS.z, cap: CAP_DEPART, inclinaison: 0 })
-  const aPrisLaMain = useRef(false) // le visiteur a bougé le regard : plus de rotation auto
-  const prendreLaMain = () => (aPrisLaMain.current = true)
-  useRegard(regard, { onVerrou, onTourne: prendreLaMain })
-  useDeplacement(regard, { mode: 'assis', onTouche: prendreLaMain })
-
-  useFrame((_, delta) => {
-    const r = regard.current
-    const dt = Math.min(delta, 0.05)
-    // Après la fermeture de la porte, le regard se tourne doucement vers la fenêtre.
-    const apresPorte = Date.now() - debut - FERMETURE.debut - FERMETURE.duree
-    if (!aPrisLaMain.current && apresPorte > 0)
-      r.cap += (CAP_FENETRE - r.cap) * Math.min(1, dt * 1.5)
-
-    // Petite secousse au démarrage (0,6 s).
-    let secousse = 0
-    if (depart) {
-      const s = (Date.now() - depart) / 600
-      if (s < 1) secousse = Math.sin(s * 40) * 0.025 * (1 - s)
-    }
-    camera.position.set(ASSIS.x, ASSIS.y + secousse, ASSIS.z)
-    camera.rotation.set(r.inclinaison, r.cap + Math.PI, secousse * 0.5, 'YXZ')
-  })
-  return null
-}
-
-export default function Interieur({ debut, depart, tunnel, onVerrou }) {
-  const c = useCouleursArrivee()
-  const avance = useRef(0)
-  const porte = useRef(null)
-
+function useGeometriesPaysage() {
   const geometries = useMemo(
     () => ({
       poteau: new CylinderGeometry(0.08, 0.1, 4.5, 6),
@@ -65,110 +31,99 @@ export default function Interieur({ debut, depart, tunnel, onVerrou }) {
       mat: new CylinderGeometry(0.15, 0.25, 12, 8),
       pale: new BoxGeometry(0.3, 4.5, 0.08).translate(0, 2.25, 0),
       lampe: new BoxGeometry(1.4, 0.18, 0.1),
-      assise: new BoxGeometry(0.7, 0.14, 0.75),
-      dossier: new BoxGeometry(0.12, 0.8, 0.75),
     }),
     [],
   )
   useEffect(() => () => Object.values(geometries).forEach((g) => g.dispose()), [geometries])
+  return geometries
+}
 
-  const sieges = SIEGES
+/**
+ * roule : le train avance (il prend de la vitesse en douceur, ou freine). tunnel : dans le
+ * tunnel. Le reste est passé au visiteur (Voyageur), au vestibule et aux objets.
+ */
+export default function Interieur({
+  roule,
+  tunnel,
+  debutWagon,
+  depart,
+  remous,
+  reduit,
+  posture,
+  bloque,
+  ouverture,
+  carte,
+  palettes,
+  plaque,
+  onCible,
+  onVerrou,
+}) {
+  const c = useCouleursArrivee()
+  const atelier = useAtelier(c)
+  const geometries = useGeometriesPaysage()
+  const avance = useRef(0)
+  const vitesse = useRef(roule && !debutWagon ? VITESSE_MAX : 0)
 
   useFrame((_, delta) => {
-    // Le train prend de la vitesse en douceur, puis roule à vitesse constante.
-    if (depart) {
-      const k = Math.min(1, (Date.now() - depart) / MISE_EN_VITESSE)
-      avance.current += VITESSE_MAX * k * k * Math.min(delta, 0.05)
-    }
-    // La porte coulisse et se ferme.
-    if (porte.current) {
-      const p = Math.min(1, Math.max(0, (Date.now() - debut - FERMETURE.debut) / FERMETURE.duree))
-      porte.current.position.x = -2.5 + 1.3 * (1 - p * p * (3 - 2 * p))
-    }
+    const dt = Math.min(delta, 0.05)
+    const cible = roule ? VITESSE_MAX : 0
+    vitesse.current += (cible - vitesse.current) * Math.min(1, (dt * 3000) / MISE_EN_VITESSE)
+    avance.current += vitesse.current * dt
   })
 
-  const piliers = FENETRES_PILIERS
-
+  const chaud = melange(c.or, c.creme, 0.55)
   return (
     <>
       <color attach="background" args={[tunnel ? c.fond : c.couchant]} />
       <fog attach="fog" args={[tunnel ? c.fond : c.couchant, tunnel ? 6 : 40, tunnel ? 40 : 160]} />
-      <hemisphereLight args={[c.creme, c.terre, tunnel ? 0.35 : 0.8]} />
-      <directionalLight position={[-20, 10, -30]} intensity={tunnel ? 0 : 1} color={c.couchant} />
-      <pointLight position={[0, 2.2, 0]} intensity={tunnel ? 6 : 4} distance={9} color={c.creme} />
+      {/* Le « sol » de la lumière est chaud : plafond et bandeaux restent crème. */}
+      <hemisphereLight args={[c.creme, chaud, tunnel ? 0.45 : 0.9]} />
+      <directionalLight position={[-20, 10, -30]} intensity={tunnel ? 0 : 0.8} color={c.couchant} />
+      {/* Lumière chaude du plafond, plus douce dans le tunnel ; l'or du vestibule */}
+      <pointLight position={[-3, 2.2, 0]} intensity={tunnel ? 2.5 : 4} distance={9} color={chaud} />
+      <pointLight
+        position={[3.5, 2.2, 0]}
+        intensity={tunnel ? 2.5 : 4}
+        distance={9}
+        color={chaud}
+      />
+      <pointLight position={[-8.2, 2.1, 0]} intensity={3} distance={4} color={c.or} />
 
-      {/* Wagon */}
-      <mesh position={[0, -0.05, 0]}>
-        <boxGeometry args={[12, 0.1, 3]} />
-        <meshStandardMaterial color={c.tapis} />
-      </mesh>
-      <mesh position={[0, 2.45, 0]}>
-        <boxGeometry args={[12, 0.1, 3]} />
-        <meshStandardMaterial color={c.creme} />
-      </mesh>
-      <mesh position={[0, 2.38, 0]}>
-        <boxGeometry args={[11, 0.04, 0.3]} />
-        <meshStandardMaterial color={c.creme} emissive={c.creme} emissiveIntensity={0.8} />
-      </mesh>
-      <mesh position={[0, 0.45, -1.5]}>
-        <boxGeometry args={[12, 0.9, 0.1]} />
-        <meshStandardMaterial color={c.creme} />
-      </mesh>
-      <mesh position={[0, 2.1, -1.5]}>
-        <boxGeometry args={[12, 0.6, 0.1]} />
-        <meshStandardMaterial color={c.creme} />
-      </mesh>
-      {piliers.map(([a, b]) => (
-        <mesh key={a} position={[(a + b) / 2, 1.35, -1.5]}>
-          <boxGeometry args={[b - a, 0.9, 0.1]} />
-          <meshStandardMaterial color={c.creme} />
-        </mesh>
-      ))}
-      <mesh position={[0, 0.3, -1.44]}>
-        <boxGeometry args={[12, 0.08, 0.02]} />
-        <meshStandardMaterial color={c.rouge} />
-      </mesh>
-      {/* Mur côté couloir, avec la porte */}
-      <mesh position={[2.075, 1.2, 1.5]}>
-        <boxGeometry args={[7.85, 2.4, 0.1]} />
-        <meshStandardMaterial color={c.creme} />
-      </mesh>
-      <mesh position={[-4.575, 1.2, 1.5]}>
-        <boxGeometry args={[2.85, 2.4, 0.1]} />
-        <meshStandardMaterial color={c.creme} />
-      </mesh>
-      <mesh position={[-2.5, 1.05, 1.62]}>
-        <planeGeometry args={[1.3, 2.1]} />
-        <meshBasicMaterial color={c.quai} side={BackSide} />
-      </mesh>
-      <mesh ref={porte} position={[-1.2, 1.05, 1.4]}>
-        <boxGeometry args={[1.3, 2.1, 0.06]} />
-        <meshStandardMaterial color={c.metal} metalness={0.4} roughness={0.4} />
-      </mesh>
-      {/* Bouts du wagon */}
-      {[-6, 6].map((x) => (
-        <mesh key={x} position={[x, 1.2, 0]}>
-          <boxGeometry args={[0.1, 2.4, 3]} />
-          <meshStandardMaterial color={c.bois} />
-        </mesh>
-      ))}
-      <Rangee
-        geometrie={geometries.assise}
-        couleur={c.rouge}
-        positions={sieges.map((s) => ({ ...s, y: 0.5 }))}
+      <Caisse c={c} atelier={atelier} />
+      <Mobilier c={c} atelier={atelier} />
+      <Vestibule
+        c={c}
+        atelier={atelier}
+        debutWagon={debutWagon}
+        ouverture={ouverture}
+        plaque={plaque}
       />
-      <Rangee
-        geometrie={geometries.dossier}
-        couleur={c.rouge}
-        positions={sieges.map((s) => ({ ...s, x: s.x + 0.35, y: 0.95 }))}
-      />
+      <Objets c={c} atelier={atelier} carte={carte} palettes={palettes} />
+      <Suspense fallback={null}>
+        <Passagers />
+      </Suspense>
 
       {tunnel ? (
         <TunnelDefilant avance={avance} c={c} geometries={geometries} />
       ) : (
-        <PaysageDefilant avance={avance} c={c} geometries={geometries} />
+        <>
+          <PaysageDefilant avance={avance} c={c} geometries={geometries} />
+          {/* L'autre côté : le même paysage en miroir, sans les éoliennes. */}
+          <group scale-z={-1}>
+            <PaysageDefilant avance={avance} c={c} geometries={geometries} avecEoliennes={false} />
+          </group>
+        </>
       )}
-      <Regard debut={debut} depart={depart} onVerrou={onVerrou} />
+      <Voyageur
+        posture={posture}
+        debutWagon={debutWagon}
+        depart={depart}
+        remous={remous}
+        reduit={reduit}
+        bloque={bloque}
+        onCible={onCible}
+        onVerrou={onVerrou}
+      />
     </>
   )
 }
