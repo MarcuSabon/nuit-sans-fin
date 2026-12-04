@@ -14,21 +14,27 @@ export const MACHINES_EN = {
   },
   roulette: {
     nom: 'The Roulette of Time',
-    accroche: 'Bet on a century: the ball lands on an invention from that era, or not.',
+    accroche:
+      'The ball stops on an invention: bet on its era. Luck picks the invention, your knowledge places the chip.',
     mecanique: 'Roulette',
-    probabilites: 'shown before each bet (share of inventions from each century).',
+    probabilites:
+      'guessing, 1 chance in 4 to find the right era (+3 tokens for 1 bet); each era holds as many inventions. No real money.',
   },
   cartes: {
     nom: 'Earlier or later?',
-    accroche: 'An invention card is turned over: is the next one older or more recent?',
+    accroche:
+      'An invention card is turned over: is the next one older or more recent? Put the deal back in time order.',
     mecanique: 'Card game',
-    probabilites: 'shown before each bet (based on the remaining cards).',
+    probabilites:
+      'guessing, about 1 chance in 2 per card; the exact count of older and more recent cards left in the deck is shown before each choice. No real money: tokens are earned by learning.',
   },
   roue: {
     nom: 'The Wheel of Fortune',
-    accroche: 'The wheel picks a museum theme for you, adapted to what you already like.',
+    accroche:
+      'The wheel picks a museum theme for you, adapted to what you already like, and opens a guided tour of 3 memories.',
     mecanique: 'Wheel of fortune',
-    probabilites: 'to be shown: the size of each slice depends on your interests.',
+    probabilites:
+      'the share of each theme, as a percentage, is shown next to the wheel; it grows with your successes. Spinning is free.',
   },
 }
 

@@ -1,0 +1,145 @@
+/* « La Roue de la fortune » : la roue et sa légende (les parts en %), puis la visite. */
+.roue-plateau {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  background: var(--casino-fond);
+  border: 3px solid var(--casino-or);
+  border-radius: var(--radius);
+}
+
+.roue-svg {
+  width: 100%;
+  height: auto;
+}
+
+.roue-bord {
+  fill: var(--casino-bois);
+  stroke: var(--casino-or);
+  stroke-width: 3;
+}
+
+/* Six teintes de la charte, alternées ; le symbole de chaque thème les double. */
+.roue-teinte-0 {
+  fill: var(--casino-rouge);
+  background: var(--casino-rouge);
+}
+.roue-teinte-1 {
+  fill: var(--casino-tapis);
+  background: var(--casino-tapis);
+}
+.roue-teinte-2 {
+  fill: var(--casino-violet);
+  background: var(--casino-violet);
+}
+.roue-teinte-3 {
+  fill: var(--casino-bois);
+  background: var(--casino-bois);
+}
+.roue-teinte-4 {
+  fill: var(--casino-sol-bar);
+  background: var(--casino-sol-bar);
+}
+.roue-teinte-5 {
+  fill: var(--casino-sol-vip);
+  background: var(--casino-sol-vip);
+}
+
+.roue-symbole {
+  font-size: 16px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.roue-moyeu,
+.roue-repere {
+  fill: var(--casino-or);
+}
+
+.roue-legende {
+  color: var(--casino-creme);
+}
+
+.roue-legende h3 {
+  margin: 0 0 var(--space-1);
+  font-size: 1rem;
+}
+
+.roue-legende ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roue-legende .hint {
+  margin: var(--space-2) 0 0;
+  color: var(--casino-creme);
+  font-size: 0.85rem;
+}
+
+.roue-pastille {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--casino-or);
+  border-radius: 50%;
+}
+
+/* Thème tiré : souligné ET suivi d'une flèche (pas que la couleur). */
+.roue-tiree {
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: var(--casino-or);
+  text-underline-offset: 0.2em;
+}
+
+.roue-souvenir {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  color: var(--casino-fond);
+  background: var(--casino-creme);
+  border: 2px solid var(--casino-or);
+  border-radius: var(--radius);
+}
+
+.roue-souvenir h3 {
+  margin: 0 0 var(--space-1);
+}
+
+.roue-souvenir p {
+  margin: 0 0 var(--space-2);
+}
+
+.roue-souvenir a {
+  color: var(--casino-fond);
+}
+
+.roue-etape {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.roue-meta {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 40rem) {
+  .roue-plateau {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: var(--space-2);
+  }
+
+  .roue-svg {
+    max-width: 12rem;
+  }
+}

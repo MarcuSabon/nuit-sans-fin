@@ -76,13 +76,13 @@ centre. Une machine est « à portée » quand elle est proche et devant soi.
 
 ## 5. Les machines
 
-| Machine        | Mécanique casino détournée                                        | Ce qu'on apprend     |
-| -------------- | ----------------------------------------------------------------- | -------------------- |
-| Jackpot        | 3 rouleaux : invention, année, inventeur ; dire si ça colle       | associer les faits   |
-| Roulette       | miser sur une décennie ou une catégorie                           | situer dans le temps |
-| Cartes         | « blackjack chronologique » : remettre des cartes dans l'ordre    | la chronologie       |
-| Roue           | la roue tire un thème → visite guidée de 3 souvenirs              | découvrir un thème   |
-| Salle éphémère | exposition temporaire qui change à chaque visite (mode aléatoire) | la surprise          |
+| Machine        | Mécanique casino détournée                                            | Ce qu'on apprend     |
+| -------------- | --------------------------------------------------------------------- | -------------------- |
+| Jackpot        | 3 rouleaux : invention, année, inventeur ; dire si ça colle           | associer les faits   |
+| Roulette       | la bille tombe sur une invention, on mise sur son époque (1 sur 4)    | situer dans le temps |
+| Cartes         | « plus tôt ou plus tard ? » : placer chaque carte, compte affiché     | la chronologie       |
+| Roue           | la roue (parts selon tes goûts) tire un thème → visite de 3 souvenirs | découvrir un thème   |
+| Salle éphémère | exposition temporaire qui change à chaque visite (mode aléatoire)     | la surprise          |
 
 Chaque jeu affiche ses vraies probabilités avant de jouer et n'a aucune limite de temps.
 

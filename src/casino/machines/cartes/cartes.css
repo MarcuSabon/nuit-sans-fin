@@ -1,0 +1,99 @@
+/* « Plus tôt ou plus tard ? » : deux cartes sur le tapis vert de la table. */
+.cartes-table {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  background: var(--casino-tapis);
+  border: 3px solid var(--casino-or);
+  border-radius: var(--radius);
+}
+
+.carte {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  min-height: 11rem;
+  padding: var(--space-3) var(--space-2);
+  text-align: center;
+  color: var(--casino-fond);
+  background: var(--casino-creme);
+  border: 2px solid var(--casino-or);
+  border-radius: calc(var(--radius) * 1.5);
+}
+
+/* Carte encore à placer : liseré pointillé (la différence ne tient pas qu'à la couleur). */
+.carte-cachee {
+  border-style: dashed;
+  border-color: var(--casino-rouge);
+}
+
+.carte p {
+  margin: 0;
+}
+
+.carte-titre {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.carte-symbole {
+  font-size: 2.2rem;
+  line-height: 1.2;
+}
+
+.carte-nom {
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.carte-annee {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.carte-cachee .carte-annee {
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-style: italic;
+}
+
+.carte-futur,
+.cartes-futur {
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.cartes-choix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.cartes-choix .btn {
+  min-height: 44px;
+  text-align: center;
+}
+
+.cartes-titre-ordre {
+  font-size: 1rem;
+  margin: var(--space-3) 0 var(--space-1);
+}
+
+@media (max-width: 40rem) {
+  .cartes-table {
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .carte {
+    min-height: 9rem;
+    padding: var(--space-2) var(--space-1);
+  }
+}

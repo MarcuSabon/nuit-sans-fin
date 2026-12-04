@@ -1,0 +1,142 @@
+/* « La Roulette du temps » : la roue à gauche, la case de la bille à droite, le tapis dessous. */
+.roulette-plateau {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  background: var(--casino-tapis);
+  border: 3px solid var(--casino-or);
+  border-radius: var(--radius);
+}
+
+.roulette-roue {
+  width: 100%;
+  height: auto;
+}
+
+.roulette-bord {
+  fill: var(--casino-bois);
+  stroke: var(--casino-or);
+  stroke-width: 3;
+}
+
+.roulette-poche-a {
+  fill: var(--casino-rouge);
+}
+
+.roulette-poche-b {
+  fill: var(--casino-fond);
+}
+
+.roulette-poche-symbole {
+  font-size: 9px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.roulette-centre {
+  fill: var(--casino-bois);
+  stroke: var(--casino-or);
+  stroke-width: 2;
+}
+
+.roulette-moyeu {
+  fill: var(--casino-or);
+}
+
+.roulette-bille {
+  fill: var(--casino-creme);
+  stroke: var(--casino-fond);
+  stroke-width: 1;
+}
+
+.roulette-repere {
+  fill: var(--casino-or);
+}
+
+.roulette-case {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-height: 9rem;
+  align-content: center;
+  padding: var(--space-3) var(--space-2);
+  text-align: center;
+  color: var(--casino-fond);
+  background: var(--casino-creme);
+  border-radius: calc(var(--radius) * 1.5);
+}
+
+.roulette-case p {
+  margin: 0;
+}
+
+.roulette-symbole {
+  font-size: 2.2rem;
+  line-height: 1.2;
+}
+
+.roulette-nom {
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.roulette-annee {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.roulette-futur {
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.roulette-tapis {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.roulette-tapis legend,
+.roulette-tapis .hint {
+  grid-column: 1 / -1;
+}
+
+.roulette-tapis .hint {
+  margin: 0;
+}
+
+.roulette-tapis .btn {
+  min-height: 44px;
+  text-align: center;
+}
+
+/* Le jeton misé et la bonne époque : un symbole ET un contour (pas que la couleur). */
+.roulette-tapis .roulette-misee {
+  outline: 3px solid var(--casino-or);
+  outline-offset: 2px;
+}
+
+.roulette-tapis .roulette-bonne {
+  border-width: 3px;
+  border-style: double;
+}
+
+.roulette-tapis:disabled .btn {
+  opacity: 1;
+  cursor: default;
+}
+
+@media (max-width: 40rem) {
+  .roulette-plateau {
+    grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .roulette-tapis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
