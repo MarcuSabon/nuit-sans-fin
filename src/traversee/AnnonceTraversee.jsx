@@ -2,6 +2,8 @@
 // change ET ce qui continue de marcher. Discrète et non modale :
 //  - une seule à la fois : l'annonce du scénario passe avant les surprises (aleatoires.js) ;
 //  - jamais pendant qu'un jeu (ou une conversation) est ouvert : elle attend sa fermeture.
+//    Dans l'arrivée en navette, elle attend aussi la fin des annonces du conducteur et de la
+//    frontière (train.js : message) ; déjà affichée, elle reste, et ces annonces attendent ;
 //  - si un autre <dialog> modal est ouvert (tableau de bord), elle va dedans (sinon son fond
 //    la cacherait et elle serait inerte). Détection : MutationObserver sur l'attribut open ;
 //  - « Pause en famille » ne s'affiche que dans le train (la table de jeu y est) ;
@@ -14,7 +16,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useProgression } from '../hooks/useProgression'
 import { useTraduction } from '../i18n/useTraduction'
-import { ouvrirFamille, useTrain } from './arrivee/train'
+import { ouvrirFamille, signalerCarte, useTrain } from './arrivee/train'
 import {
   ANNONCES_CONDUCTEUR,
   DEVINETTES,
@@ -69,7 +71,7 @@ export default function AnnonceTraversee() {
   const { annonce } = useTraversee()
   const { courant } = useAleatoires()
   const { langue } = useTraduction()
-  const { dansLeTrain } = useTrain()
+  const { dansLeTrain, message } = useTrain()
   const ecran = useEcran()
 
   // Une annonce réservée au train, hors du train : on la retire sans l'afficher.
@@ -84,9 +86,19 @@ export default function AnnonceTraversee() {
       : courant
         ? contenuSurprise(courant)
         : null
-  // Pendant un jeu, l'annonce attend sa fermeture.
-  const enAttente = contenu && ecran.jeu
+  // Pendant un jeu ou une conversation, l'annonce attend leur fin ; pendant une annonce de
+  // l'arrivée aussi, sauf si la carte était déjà affichée (une seule chose à la fois).
+  const [affichee, setAffichee] = useState(null)
+  const enAttente =
+    contenu &&
+    (ecran.jeu || message === 'conversation' || (message === 'annonce' && affichee !== contenu.cle))
   const visible = contenu && !enAttente ? contenu : null
+  const cleVisible = visible?.cle ?? null
+  if (affichee !== cleVisible) setAffichee(cleVisible)
+  useEffect(() => {
+    signalerCarte(Boolean(cleVisible))
+  }, [cleVisible])
+  useEffect(() => () => signalerCarte(false), [])
   // Un dialog fermé ou retiré entre-temps ne compte plus.
   const cible = ecran.modal?.isConnected && ecran.modal.open ? ecran.modal : document.body
 

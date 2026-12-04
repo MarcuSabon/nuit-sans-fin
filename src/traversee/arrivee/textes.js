@@ -103,6 +103,9 @@ const fr = {
   'arrivee.queFaire': 'Que faire ici ?',
   'arrivee.queFaireAide': 'Tout ce qu’on peut faire ici, sans viser ni marcher.',
   'arrivee.fermerListe': 'Fermer',
+  'arrivee.aideAfficher': 'Afficher l’aide',
+  'arrivee.aideReplier': 'Replier l’aide',
+  'arrivee.touchesTitre': 'Les touches',
   'wagon.assisAide':
     'Te voilà à ta place, côté fenêtre. F ou Espace : te lever et explorer le wagon.',
   'wagon.deboutAide':
@@ -171,6 +174,9 @@ const en = {
   'arrivee.queFaire': 'What can I do here?',
   'arrivee.queFaireAide': 'Everything you can do here, without aiming or walking.',
   'arrivee.fermerListe': 'Close',
+  'arrivee.aideAfficher': 'Show help',
+  'arrivee.aideReplier': 'Fold help',
+  'arrivee.touchesTitre': 'Keys',
   'wagon.assisAide':
     'Here’s your seat, by the window. F or Space: stand up and explore the carriage.',
   'wagon.deboutAide':

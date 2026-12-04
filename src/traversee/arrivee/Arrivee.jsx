@@ -14,6 +14,9 @@
 // « Passer l'arrivée » / « Aller au casino » à tout moment ; « Que faire ici ? » liste toutes
 // les actions en boutons. L'ensemble est un <dialog> modal : la page dessous est inerte ;
 // la 3D est aria-hidden, tout ce qui compte est doublé en HTML.
+// Écran dégagé : l'en-tête se replie en une ligne, et le bas de l'écran ne montre qu'une
+// chose à la fois (conversation, annonce du conducteur ou de la frontière en file d'attente,
+// carte d'événement, ou l'aide des touches au début de chaque phase).
 //
 // Rendu : à la demande sur le quai ; continu dans le wagon (le paysage défile).
 import { Canvas } from '@react-three/fiber'
@@ -26,6 +29,7 @@ import PanneauFamille from '../famille/PanneauFamille'
 import { ouvrirRegie, useRegieOuverte } from '../ouvertureRegie'
 import { FRONTIERE } from '../scenario'
 import { TEXTES_TRAVERSEE } from '../textes'
+import AideTouches from './interface/AideTouches'
 import AnnonceFrontiere from './interface/AnnonceFrontiere'
 import BulleInteraction from './interface/BulleInteraction'
 import Conversation from './interface/Conversation'
@@ -34,14 +38,15 @@ import QueFaire from './interface/QueFaire'
 import SousTitre from './interface/SousTitre'
 import Tampon from './interface/Tampon'
 import { NOMS, useConversation } from './interface/useConversation'
-import Visee from './interface/Visee'
+import { useFileAnnonces } from './interface/useFileAnnonces'
+import { RappelSouris, Viseur } from './interface/Visee'
 import { useParcours } from './parcours'
 import { useToucheInteraction } from './premiere-personne/interaction'
 import { DEPART_QUAI } from './plan'
 import Quai from './quai/Quai'
 import { demarrerTraversee, preparerPendantLArrivee } from './souvenir'
 import { PLAQUE, TEXTES_ARRIVEE } from './textes'
-import { ouvrirFamille, signalerDansLeTrain, useTrain } from './train'
+import { ouvrirFamille, signalerDansLeTrain, signalerMessageArrivee, useTrain } from './train'
 import { useFrontiereDuTrain } from './useFrontiereDuTrain'
 import { useTrajet } from './useTrajet'
 import Interieur from './wagon/Interieur'
@@ -63,7 +68,7 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
   const [queFaire, setQueFaire] = useState(false)
   const discussion = useConversation()
   const { conversation } = discussion
-  const { famille } = useTrain()
+  const { famille, carte: carteAffichee } = useTrain()
   const regieOuverte = useRegieOuverte()
 
   const parcours = useParcours({
@@ -81,6 +86,25 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
   const dansLeWagon = phase === 'wagon'
   const trajet = useTrajet()
   const frontiere = useFrontiereDuTrain(dansLeWagon)
+
+  // Annonces du conducteur et de la frontière : l'une après l'autre, jamais avec une carte
+  // d'événement ni pendant une conversation.
+  const file = useFileAnnonces(Boolean(conversation) || carteAffichee)
+  const { ajouter } = file
+  useEffect(() => {
+    if (parcours.annonce) ajouter({ cle: `conducteur-${parcours.debutWagon}`, duree: 8000 })
+  }, [parcours.annonce, parcours.debutWagon, ajouter])
+  const annonceFrontiere = frontiere.annonce
+  useEffect(() => {
+    if (annonceFrontiere)
+      ajouter({ cle: `frontiere-${annonceFrontiere.n}`, duree: 7000, ...annonceFrontiere })
+  }, [annonceFrontiere, ajouter])
+  const enCours = file.courant
+  const messageBas = conversation ? 'conversation' : file.enAttente ? 'annonce' : null
+  useEffect(() => {
+    signalerMessageArrivee(messageBas)
+  }, [messageBas])
+  useEffect(() => () => signalerMessageArrivee(null), [])
 
   // Ouverture en modal ; le focus va sur la scène (pas sur un bouton : Espace a un rôle).
   useEffect(() => {
@@ -205,6 +229,7 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
   )
   const roule = Boolean(parcours.depart) && trajet.active && !trajet.enEscale && trajet.fraction < 1
 
+  const touches = t(surLeQuai ? 'arrivee.touches' : 'wagon.touches')
   const aide = surLeQuai
     ? 'arrivee.quaiAide'
     : trajet.tunnel
@@ -275,7 +300,7 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
           <span aria-hidden="true">⏭</span>
         </button>
 
-        <Visee
+        <Viseur
           verrouillee={sourisVerrouillee}
           viseur={surLeQuai || (dansLeWagon && posture === 'debout')}
         />
@@ -283,16 +308,22 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
           libelle={libelleBulle}
           onActiver={() => activer(posture === 'assis' && dansLeWagon ? 'se-lever' : cible)}
         />
-        <Conversation conversation={conversation} onSuivante={discussion.suivante} />
         <Tampon key={discussion.tampon} numero={discussion.tampon} />
-        <SousTitre texte={parcours.annonce} />
-        <AnnonceFrontiere annonce={frontiere.annonce} />
 
-        <p className="arrivee-touches">
-          {t(surLeQuai ? 'arrivee.touches' : 'wagon.touches')}
-          <br />
-          <span className="hint">{t('arrivee.cliquer')}</span>
-        </p>
+        {/* Bas de l'écran : le rappel de la souris, puis une seule chose à la fois. */}
+        <div className="arrivee-bas">
+          <RappelSouris verrouillee={sourisVerrouillee} />
+          <Conversation conversation={conversation} onSuivante={discussion.suivante} />
+          <SousTitre texte={enCours?.cle.startsWith('conducteur') ? t('arrivee.annonce') : ''} />
+          <AnnonceFrontiere annonce={enCours?.cle.startsWith('frontiere') ? enCours : null} />
+          {!fondu && (surLeQuai || dansLeWagon) && (
+            <AideTouches
+              phase={phase}
+              texte={touches}
+              masquee={Boolean(conversation || enCours || carteAffichee)}
+            />
+          )}
+        </div>
 
         <div className={`arrivee-fondu${fondu ? ' actif' : ''}`} aria-hidden="true" />
       </div>
@@ -300,6 +331,7 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
       <QueFaire
         ouvert={queFaire}
         actions={actions}
+        touches={touches}
         onChoisir={activer}
         onFermer={() => {
           setQueFaire(false)

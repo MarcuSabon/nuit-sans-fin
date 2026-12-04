@@ -1156,12 +1156,12 @@ a.btn {
   touch-action: none;
 }
 
-/* Panneaux posés sur la 3D : fond plein, contraste assuré */
+/* Panneaux posés sur la 3D : fond plein, contraste assuré. Jamais plus de deux à la fois :
+   l'en-tête (replié en une ligne après quelques secondes) et une chose en bas (.arrivee-bas). */
 .arrivee-entete,
 .arrivee-conversation:not(:empty),
 .arrivee-touches,
 .arrivee-sous-titre:not(:empty) {
-  position: absolute;
   margin: 0;
   padding: var(--space-2) var(--space-3);
   color: var(--color-text);
@@ -1172,6 +1172,7 @@ a.btn {
 }
 
 .arrivee-entete {
+  position: absolute;
   top: var(--space-3);
   left: var(--space-3);
   display: grid;
@@ -1180,9 +1181,30 @@ a.btn {
   max-width: min(24rem, calc(100vw - 2 * var(--space-3)));
 }
 
+.arrivee-entete.replie {
+  padding-block: var(--space-1);
+}
+
+.arrivee-entete-ligne {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .arrivee-entete h2 {
   margin: 0;
   font-size: 1.1rem;
+}
+
+.arrivee-aide-bouton {
+  min-width: 2.75rem;
+  padding: 0;
+}
+
+.arrivee-entete-aide:not([hidden]) {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
 }
 
 .arrivee-entete p {
@@ -1196,19 +1218,33 @@ a.btn {
   right: var(--space-3);
 }
 
-.arrivee-cliquer {
+/* Bas de l'écran : le rappel de la souris (petit), puis une seule chose à la fois. Le clic
+   traverse la zone jusqu'à la scène, sauf sur un bouton. */
+.arrivee-bas {
   position: absolute;
-  top: 50%;
+  bottom: var(--space-3);
   left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(36rem, calc(100vw - 2 * var(--space-3)));
+  pointer-events: none;
+}
+
+.arrivee-bas button {
+  pointer-events: auto;
+}
+
+/* Rappel « Clique pour regarder » : petit, en bas, jamais devant le viseur. */
+.arrivee-cliquer {
   margin: 0;
-  padding: var(--space-1) var(--space-3);
+  padding: 0.1rem var(--space-2);
+  font-size: 0.8rem;
   color: var(--color-text);
   background: var(--color-bg);
-  border: 2px solid var(--casino-or);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
+  border-radius: 999px;
   white-space: nowrap;
 }
 
@@ -1221,7 +1257,7 @@ a.btn {
 
 .arrivee-bulle {
   position: absolute;
-  top: calc(50% + 2.5rem);
+  top: calc(50% + 4.5rem);
   left: 50%;
   transform: translateX(-50%);
 }
@@ -1236,12 +1272,9 @@ a.btn {
 }
 
 .arrivee-conversation:not(:empty) {
-  bottom: 5.5rem;
-  left: 50%;
-  transform: translateX(-50%);
   display: grid;
   gap: var(--space-2);
-  width: min(32rem, calc(100vw - 2 * var(--space-3)));
+  width: min(32rem, 100%);
 }
 
 .arrivee-conversation p {
@@ -1254,20 +1287,13 @@ a.btn {
 }
 
 .arrivee-touches {
-  bottom: var(--space-3);
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100vw - 2 * var(--space-3));
+  max-width: 100%;
   font-size: 0.85rem;
   text-align: center;
 }
 
 .arrivee-sous-titre:not(:empty) {
-  bottom: var(--space-4);
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(36rem, calc(100vw - 2 * var(--space-3)));
+  width: 100%;
   font-weight: 600;
   text-align: center;
 }
@@ -1345,15 +1371,6 @@ a.btn {
   }
 }
 
-/* Dans le wagon : les annonces passent au-dessus de l'aide des touches. */
-.arrivee-sous-titre:not(:empty) {
-  bottom: 6.5rem;
-}
-
-.arrivee-frontiere:not(:empty) {
-  bottom: 11rem;
-}
-
 .arrivee-entete .row {
   gap: var(--space-2);
 }
@@ -1384,6 +1401,11 @@ a.btn {
   margin: var(--space-3) 0;
   padding: 0;
   list-style: none;
+}
+
+.arrivee-que-faire-touches {
+  margin: 0 0 var(--space-1);
+  font-size: 1rem;
 }
 
 .arrivee-que-faire ul .btn {

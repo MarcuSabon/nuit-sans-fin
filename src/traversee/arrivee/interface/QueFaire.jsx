@@ -1,12 +1,13 @@
 // « Que faire ici ? » : tout ce qu'on peut faire sur le quai ou dans le wagon, en boutons.
 // Sans viser ni marcher : au clavier seul ou avec un lecteur d'écran, chaque personnage,
-// porte ou objet reste accessible. Un <dialog> modal (Échap le ferme, le focus revient).
+// porte ou objet reste accessible, ainsi que le rappel des touches. Un <dialog> modal
+// (Échap le ferme, le focus revient).
 import { useEffect, useRef } from 'react'
 import { useTraduction } from '../../../i18n/useTraduction'
 import { TEXTES_ARRIVEE } from '../textes'
 
-/** actions : [{ id, libelle }] ; onChoisir(id) ; onFermer(). */
-export default function QueFaire({ ouvert, actions, onChoisir, onFermer }) {
+/** actions : [{ id, libelle }] ; touches : rappel des touches ; onChoisir(id) ; onFermer(). */
+export default function QueFaire({ ouvert, actions, touches, onChoisir, onFermer }) {
   const dialogue = useRef(null)
   const { t } = useTraduction(TEXTES_ARRIVEE)
   useEffect(() => {
@@ -40,6 +41,8 @@ export default function QueFaire({ ouvert, actions, onChoisir, onFermer }) {
           </li>
         ))}
       </ul>
+      <h3 className="arrivee-que-faire-touches">{t('arrivee.touchesTitre')}</h3>
+      <p className="hint">{touches}</p>
       <button type="button" className="btn btn-small" onClick={() => dialogue.current?.close()}>
         {t('arrivee.fermerListe')}
       </button>
