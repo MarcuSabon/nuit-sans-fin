@@ -279,7 +279,9 @@ function VisiteCasino() {
   useEffect(() => {
     if (arrivee || dialogueOuvert || menuOuvert || sans3D) return
     function surToucheFee(e) {
-      if (e.repeat || e.code !== 'KeyM' || toucheHorsVisite(e)) return
+      // La lettre M tapée (e.key), pas sa position QWERTY : en AZERTY, M est la touche
+      // « Semicolon » et KeyM est la virgule.
+      if (e.repeat || e.key?.toLowerCase() !== 'm' || toucheHorsVisite(e)) return
       e.preventDefault()
       appelerOuParlerFee()
     }
