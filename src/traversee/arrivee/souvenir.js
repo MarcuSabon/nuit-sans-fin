@@ -28,6 +28,16 @@ export function oublierTraverseePrecedente() {
 }
 
 /**
+ * Retour au quai depuis le hall (mouvement réduit : l'arrivée avait été sautée, le visiteur
+ * la demande quand même). La traversée lancée à l'entrée du casino s'arrête : le train est
+ * de nouveau en gare, et la vraie traversée partira avec la navette.
+ */
+export function revenirAuQuai() {
+  lanceeIci = false
+  if (lireTraversee().active) terminer()
+}
+
+/**
  * Le train démarre : une NOUVELLE traversée commence au départ de Coquelles (aller-retour,
  * démo accélérée). Remous, tunnel, frontière et surprises se vivent alors dans le train,
  * ou dans le casino si l'on y est allé.

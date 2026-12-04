@@ -26,7 +26,7 @@ import ListeMachines from '../components/ListeMachines'
 import MenuPause from '../components/MenuPause'
 import MiniCarte from '../components/MiniCarte'
 import MiniNavette from '../traversee/MiniNavette'
-import { finirArrivee } from '../traversee/arrivee/souvenir'
+import { finirArrivee, revenirAuQuai } from '../traversee/arrivee/souvenir'
 import PanneauMachine from '../components/PanneauMachine'
 import PanneauPersonnage from '../components/PanneauPersonnage'
 import { PERSONNAGES, PORTE_MUSEE } from '../casino/plan'
@@ -45,9 +45,13 @@ const charger3D = () => lazy(() => import('../casino/Casino'))
 const Arrivee = lazy(() => import('../traversee/arrivee/Arrivee'))
 
 const mouvementReduit = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-// L'arrivée en 3D se joue seulement avec WebGL et sans mouvement réduit ; sinon on passe
-// directement au tableau à palettes (version fondu), puis au casino.
-const arrivee3DPossible = () => webglDisponible() && !mouvementReduit()
+// « ?quai=1 » dans l'adresse : l'arrivée se joue même en mouvement réduit (lien à partager).
+const quaiDemande = () => new URLSearchParams(window.location.search).get('quai') === '1'
+// L'arrivée en 3D se joue avec WebGL, sauf en mouvement réduit (à moins de la demander) ;
+// sinon on passe directement au tableau à palettes (version fondu), puis au casino.
+const arrivee3DPossible = () => webglDisponible() && (!mouvementReduit() || quaiDemande())
+// Arrivée sautée seulement à cause du mouvement réduit : le hall propose de la jouer quand même.
+const quaiSaute = () => webglDisponible() && !arrivee3DPossible()
 
 export default function Casino() {
   return (
@@ -70,6 +74,7 @@ function VisiteCasino() {
   const [parametres, setParametres] = useSearchParams()
   const [arrivee, setArrivee] = useState(arrivee3DPossible)
   const [retourMusee, setRetourMusee] = useState(false) // revenu au wagon-musée par la porte
+  const [quaiPropose, setQuaiPropose] = useState(quaiSaute) // bouton « Commencer sur le quai »
   useEffect(() => {
     if (!arrivee3DPossible()) finirArrivee()
   }, [])
@@ -86,6 +91,12 @@ function VisiteCasino() {
     // Retour depuis le wagon-musée : la traversée continue, rien à relancer.
     if (retourMusee) setRetourMusee(false)
     else finirArrivee()
+  }
+  // Mouvement réduit : le visiteur demande quand même l'arrivée depuis le menu du hall.
+  function commencerSurLeQuai() {
+    setQuaiPropose(false)
+    revenirAuQuai()
+    setArrivee(true)
   }
   // La porte dorée du hall ramène dans le wagon-musée (la navette roule toujours).
   function versLeMusee() {
@@ -454,7 +465,11 @@ function VisiteCasino() {
               </p>
             )}
             {!arrivee && !dialogueOuvert && menuOuvert && (
-              <MenuPause premiereFois={!dejaEntre} onEntrer={entrerDansLaSalle} />
+              <MenuPause
+                premiereFois={!dejaEntre}
+                onEntrer={entrerDansLaSalle}
+                onQuai={quaiPropose && !dejaEntre ? commencerSurLeQuai : null}
+              />
             )}
           </>
         )}

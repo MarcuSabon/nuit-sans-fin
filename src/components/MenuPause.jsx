@@ -1,4 +1,6 @@
 // Menu affiché à l'arrivée et à chaque Échap : rappelle les touches et relance la visite.
+// onQuai (facultatif) : l'arrivée en navette a été sautée (mouvement réduit) ; le menu propose
+// de la jouer quand même.
 import { useEffect, useRef } from 'react'
 import { useTraduction } from '../i18n/useTraduction'
 import Mascotte from './mascotte/Mascotte.jsx'
@@ -16,7 +18,7 @@ const TOUCHES = [
   { touches: ['touche.echap'], action: 'menu.ouvrir' },
 ]
 
-export default function MenuPause({ premiereFois, onEntrer }) {
+export default function MenuPause({ premiereFois, onEntrer, onQuai }) {
   const bouton = useRef(null)
   const { t, langue } = useTraduction()
   // Une lettre seule s'affiche telle quelle ; un nom de touche est traduit.
@@ -42,7 +44,13 @@ export default function MenuPause({ premiereFois, onEntrer }) {
           <button ref={bouton} className="btn" onClick={onEntrer}>
             {premiereFois ? t('menu.entrer') : t('menu.reprendre')}
           </button>
+          {onQuai && (
+            <button className="btn btn-secondary" onClick={onQuai}>
+              {t('menu.quai')}
+            </button>
+          )}
         </div>
+        {onQuai && <p className="hint">{t('menu.quaiAide')}</p>}
         <Mascotte />
         <h3>{t('menu.touches')}</h3>
         <dl className="casino-menu-touches">
