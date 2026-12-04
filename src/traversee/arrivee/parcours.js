@@ -14,6 +14,7 @@ import { useCallback, useEffect, useReducer, useRef } from 'react'
 export const FONDU = 600 // ms
 const ANNONCE_CONDUCTEUR = 600 // ms après l'arrivée dans le wagon
 const DEPART_TRAIN = 2800 // le train démarre
+const DUREE_ANNONCE = 8000 // puis l'annonce s'efface
 const SORTIE = 900 // la porte du casino s'ouvre, puis le fondu
 
 const TRANSITIONS = {
@@ -64,6 +65,7 @@ export function useParcours({ lieu = 'quai', texteAnnonce, onDepart, onFin }) {
       plus(ANNONCE_CONDUCTEUR, () =>
         envoyer({ type: 'annonce', texte: rappels.current.texteAnnonce }),
       )
+      plus(ANNONCE_CONDUCTEUR + DUREE_ANNONCE, () => envoyer({ type: 'annonce', texte: '' }))
       plus(DEPART_TRAIN, () => {
         envoyer({ type: 'demarrer', le: Date.now() })
         rappels.current.onDepart?.()
