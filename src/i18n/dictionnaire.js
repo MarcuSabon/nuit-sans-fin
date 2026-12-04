@@ -44,6 +44,9 @@ const fr = {
   'menu.pause': 'Pause',
   'menu.entrer': 'Entrer dans le casino',
   'menu.reprendre': 'Reprendre la visite',
+  'menu.quai': 'Commencer sur le quai',
+  'menu.quaiAide':
+    "Ton appareil demande de réduire les animations : l'arrivée en navette (quai de Coquelles, puis wagon) a été sautée. Tu peux la faire quand même ; le paysage défile derrière les fenêtres du wagon.",
   'menu.touches': 'Les touches',
   'menu.deplacer': 'Se déplacer (ou flèches ↑ ↓)',
   'menu.regarder': 'Regarder autour de soi (ou flèches ← →)',
@@ -141,6 +144,9 @@ const en = {
   'menu.pause': 'Paused',
   'menu.entrer': 'Enter the casino',
   'menu.reprendre': 'Resume the visit',
+  'menu.quai': 'Start on the platform',
+  'menu.quaiAide':
+    'Your device asks for reduced motion, so the shuttle arrival (Coquelles platform, then the carriage) was skipped. You can still play it; the landscape scrolls past the carriage windows.',
   'menu.touches': 'Keys',
   'menu.deplacer': 'Move (or arrows ↑ ↓)',
   'menu.regarder': 'Look around (or arrows ← →)',

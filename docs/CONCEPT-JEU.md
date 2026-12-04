@@ -97,7 +97,8 @@ Chaque jeu affiche ses vraies probabilités avant de jouer et n'a aucune limite 
 ## 7. Accessibilité (thème du défi)
 
 - `prefers-reduced-motion` : aucun mouvement de caméra automatique ; on ne bouge que si on
-  appuie sur une touche, sans inertie.
+  appuie sur une touche, sans inertie. L'arrivée en navette (quai puis wagon) est sautée, mais
+  le menu du hall propose « Commencer sur le quai » (ou `?quai=1` dans l'adresse).
 - La bulle « Jouer » est aussi annoncée en `aria-live` (« Machine Jackpot à portée »).
 - Vitesse de marche réglable ; aucune action en temps limité.
 
