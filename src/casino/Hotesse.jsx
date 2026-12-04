@@ -12,6 +12,7 @@ import { longueur, pointA, trouverChemin } from './chemin'
 import { placeDevant } from './deplacement'
 import Etiquette from './Etiquette'
 import { MACHINES } from './machines/registre'
+import { placerPersonnage } from './personnagesMobiles'
 import { useAnimationsModele, useModele } from './modeles'
 import { PERSONNAGES } from './plan'
 import { useCouleursCasino } from './useCouleursCasino'
@@ -104,19 +105,25 @@ export default function Hotesse({ guide, positionRef, onArrivee }) {
   const etat = useRef({ d: 0, sens: 'repos', guide: null })
   useEffect(() => invalidate(), [guide, invalidate])
 
+  // Où elle se trouve en ce moment (sur son estrade au repos, sinon sur son trajet).
+  const ici = (e) => (e.sens === 'repos' || !e.chemin ? MAISON : pointA(e.chemin, e.d))
+
   function commencer(e) {
     e.guide = guide
+    const depart = ici(e) // un nouveau guidage repart d'où elle est : pas de téléportation
     const machine = MACHINES.find((m) => m.id === guide)
     if (!machine) {
-      // Fin du guidage : elle repart vers l'accueil (si elle était partie).
-      if (e.sens !== 'repos') e.sens = 'retour'
+      // Fin du guidage : elle rentre à l'accueil par un vrai chemin (si elle était partie).
+      if (e.sens !== 'repos') {
+        Object.assign(e, { d: 0, sens: 'retour', chemin: trouverChemin(depart, MAISON) })
+      }
       setTrajet(null)
       return
     }
     const devant = placeDevant(machine)
     // Elle se place à côté de l'emplacement du visiteur, pour ne pas lui barrer la route.
     const cote = { x: devant.x + Math.cos(machine.rotation ?? 0) * 1.1, z: devant.z }
-    const nouveau = { machine, devant, sien: trouverChemin(MAISON, cote, [MAISON]) }
+    const nouveau = { machine, devant, sien: trouverChemin(depart, cote) }
     Object.assign(e, { d: 0, sens: 'aller', arrive: false, chemin: nouveau.sien, trajet: nouveau })
     setTrajet(nouveau)
   }
@@ -132,6 +139,7 @@ export default function Hotesse({ guide, positionRef, onArrivee }) {
     if (e.sens === 'repos' || !chemin) {
       g.position.set(MAISON.x, ESTRADE, MAISON.z)
       g.rotation.y = HOTESSE.rotation
+      placerPersonnage(HOTESSE.id, MAISON.x, MAISON.z)
       return
     }
 
@@ -141,8 +149,8 @@ export default function Hotesse({ guide, positionRef, onArrivee }) {
 
     if (e.sens === 'aller') {
       // Elle attend le visiteur s'il est trop loin derrière elle.
-      const ici = pointA(chemin, e.d)
-      const ecart = visiteur ? Math.hypot(visiteur.x - ici.x, visiteur.z - ici.z) : 0
+      const lui = pointA(chemin, e.d)
+      const ecart = visiteur ? Math.hypot(visiteur.x - lui.x, visiteur.z - lui.z) : 0
       if (e.d < total && ecart < AVANCE_MAX) {
         e.d = Math.min(total, e.d + VITESSE * dt)
         enMarche = true
@@ -154,8 +162,9 @@ export default function Hotesse({ guide, positionRef, onArrivee }) {
         onArrivee(t.machine.id)
       }
     } else if (e.sens === 'retour') {
-      e.d = Math.max(0, e.d - VITESSE * dt)
-      enMarche = e.d > 0
+      // Retour : le trajet va d'où elle était jusqu'à l'accueil.
+      e.d = Math.min(total, e.d + VITESSE * dt)
+      enMarche = e.d < total
       if (!enMarche) {
         // De retour sur l'estrade : pose de repos immédiate (la scène va s'arrêter de calculer).
         e.sens = 'repos'
@@ -168,8 +177,10 @@ export default function Hotesse({ guide, positionRef, onArrivee }) {
     }
 
     const p = pointA(chemin, e.d)
-    g.position.set(p.x, e.d === 0 ? ESTRADE : 0, p.z)
-    if (enMarche) g.rotation.y = e.sens === 'retour' ? p.cap + Math.PI : p.cap
+    const surEstrade = e.sens === 'repos'
+    g.position.set(p.x, surEstrade ? ESTRADE : 0, p.z)
+    placerPersonnage(HOTESSE.id, p.x, p.z)
+    if (enMarche) g.rotation.y = p.cap
     else if (visiteur && e.sens === 'aller') {
       g.rotation.y = Math.atan2(visiteur.x - p.x, visiteur.z - p.z) // elle se tourne vers lui
     }

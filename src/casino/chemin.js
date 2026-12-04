@@ -15,12 +15,21 @@ const versZ = (j) => ENCEINTE.z1 + (j + 0.5) * PAS
 const colonne = (x) => Math.min(colonnes - 1, Math.max(0, Math.floor((x - ENCEINTE.x1) / PAS)))
 const ligne = (z) => Math.min(lignes - 1, Math.max(0, Math.floor((z - ENCEINTE.z1) / PAS)))
 
-/** Grille des cases bloquées (recalculée à chaque chemin : quelques ms). `ignorer` : cercles exclus. */
-function grille(ignorer) {
+/**
+ * Grille des cases bloquées. Murs, meubles, personnages fixes et machines ne bougent pas :
+ * elle est calculée une seule fois, au premier chemin demandé.
+ */
+let grilleCalculee = null
+function grille() {
+  if (grilleCalculee) return grilleCalculee
   const bloquee = new Uint8Array(colonnes * lignes)
   const cercles = [
-    ...CERCLES.filter((c) => !ignorer.some((p) => Math.hypot(p.x - c.x, p.z - c.z) < 0.01)),
-    ...MACHINES.map(({ position }) => ({ x: position[0], z: position[2], rayon: RAYON_MACHINE })),
+    ...CERCLES,
+    ...MACHINES.map(({ position, emprise = RAYON_MACHINE }) => ({
+      x: position[0],
+      z: position[2],
+      rayon: emprise,
+    })),
   ]
   for (let j = 0; j < lignes; j++) {
     for (let i = 0; i < colonnes; i++) {
@@ -33,7 +42,53 @@ function grille(ignorer) {
       if (dansBoite || dansCercle) bloquee[j * colonnes + i] = 1
     }
   }
+  grilleCalculee = bloquee
   return bloquee
+}
+
+/** File de priorité (tas binaire) : la case la moins chère sort en premier, en O(log n). */
+function creerTas() {
+  const cles = []
+  const priorites = []
+  const echanger = (a, b) => {
+    ;[cles[a], cles[b]] = [cles[b], cles[a]]
+    ;[priorites[a], priorites[b]] = [priorites[b], priorites[a]]
+  }
+  return {
+    get taille() {
+      return cles.length
+    },
+    ajouter(cle, priorite) {
+      cles.push(cle)
+      priorites.push(priorite)
+      let i = cles.length - 1
+      while (i > 0) {
+        const parent = (i - 1) >> 1
+        if (priorites[parent] <= priorites[i]) break
+        echanger(i, parent)
+        i = parent
+      }
+    },
+    retirer() {
+      const premiere = cles[0]
+      const derniere = cles.length - 1
+      echanger(0, derniere)
+      cles.pop()
+      priorites.pop()
+      let i = 0
+      for (;;) {
+        const g = 2 * i + 1
+        const d = g + 1
+        let min = i
+        if (g < cles.length && priorites[g] < priorites[min]) min = g
+        if (d < cles.length && priorites[d] < priorites[min]) min = d
+        if (min === i) break
+        echanger(i, min)
+        i = min
+      }
+      return premiere
+    },
+  }
 }
 
 /** Case libre la plus proche (le départ ou l'arrivée peuvent tomber contre un obstacle). */
@@ -65,34 +120,29 @@ function aVue(bloquee, a, b) {
 
 /**
  * Chemin de `depart` à `arrivee` ({ x, z }) : liste de points, lissée (lignes droites tant que
- * possible). `ignorer` : obstacles ronds à ne pas compter (le personnage qui marche lui-même).
+ * possible). Quelques millisecondes : la grille est en cache et la file est un tas.
  */
-export function trouverChemin(depart, arrivee, ignorer = []) {
-  const bloquee = grille(ignorer)
+export function trouverChemin(depart, arrivee) {
+  const bloquee = grille()
   const [i0, j0] = caseLibre(bloquee, colonne(depart.x), ligne(depart.z))
   const [i1, j1] = caseLibre(bloquee, colonne(arrivee.x), ligne(arrivee.z))
   const debut = j0 * colonnes + i0
   const fin = j1 * colonnes + i1
 
-  // A* sur 8 voisins, heuristique = distance à vol d'oiseau.
+  // A* sur 8 voisins, heuristique = distance à vol d'oiseau, file de priorité en tas.
   const cout = new Float32Array(colonnes * lignes).fill(Infinity)
   const parent = new Int32Array(colonnes * lignes).fill(-1)
-  const ouverts = new Set([debut])
-  cout[debut] = 0
+  const ferme = new Uint8Array(colonnes * lignes)
+  const ouverts = creerTas()
   const estimation = (k) => Math.hypot((k % colonnes) - i1, Math.floor(k / colonnes) - j1)
+  cout[debut] = 0
+  ouverts.ajouter(debut, estimation(debut))
 
-  while (ouverts.size) {
-    let k = -1
-    let meilleur = Infinity
-    for (const o of ouverts) {
-      const f = cout[o] + estimation(o)
-      if (f < meilleur) {
-        meilleur = f
-        k = o
-      }
-    }
+  while (ouverts.taille) {
+    const k = ouverts.retirer()
     if (k === fin) break
-    ouverts.delete(k)
+    if (ferme[k]) continue // déjà traitée (entrée périmée du tas)
+    ferme[k] = 1
     const i = k % colonnes
     const j = Math.floor(k / colonnes)
     for (let dj = -1; dj <= 1; dj++) {
@@ -102,14 +152,14 @@ export function trouverChemin(depart, arrivee, ignorer = []) {
         const b = j + dj
         if (a < 0 || b < 0 || a >= colonnes || b >= lignes) continue
         const v = b * colonnes + a
-        if (bloquee[v]) continue
+        if (bloquee[v] || ferme[v]) continue
         // Pas de coin coupé en diagonale contre un obstacle.
         if (di && dj && (bloquee[j * colonnes + a] || bloquee[b * colonnes + i])) continue
         const c = cout[k] + (di && dj ? Math.SQRT2 : 1)
         if (c < cout[v]) {
           cout[v] = c
           parent[v] = k
-          ouverts.add(v)
+          ouverts.ajouter(v, c + estimation(v))
         }
       }
     }

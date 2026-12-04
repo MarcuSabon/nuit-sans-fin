@@ -3,7 +3,7 @@
 //
 // effets : { langue: 'fr'|'en', tunnel: bool, reseau: 'normal'|'faible'|'coupe', remous: true }
 // bilingue : la carte affiche les deux langues (changement de langue).
-// action : 'famille' → la carte propose « Jouer en famille » / « Plus tard ».
+// tableau : la langue change par le tableau à palettes (TableauPalettes.jsx), sans carte.
 
 export const EVENEMENTS = {
   embarquement: {
@@ -36,17 +36,16 @@ export const EVENEMENTS = {
   },
   'controle-uk': {
     symbole: '🛂',
-    effets: { langue: 'en' },
-    bilingue: true,
+    effets: {},
     fr: {
       titre: 'Contrôle britannique',
       texte:
-        'Les douaniers britanniques vérifient les passeports ici, à Coquelles, avant le départ. L’écran passe en anglais ; le bouton « Français » en haut le remet en français.',
+        'Les douaniers britanniques vérifient les passeports ici, à Coquelles, avant le départ. L’écran passera en anglais au milieu du tunnel, à la frontière.',
     },
     en: {
       titre: 'UK border control',
       texte:
-        'British officers check passports here in Coquelles, before departure. The screen switches to English; the “Français” button at the top switches it back.',
+        'British officers check passports here in Coquelles, before departure. The screen will switch to English in the middle of the tunnel, at the border.',
     },
   },
   'controle-fr': {
@@ -83,12 +82,12 @@ export const EVENEMENTS = {
     fr: {
       titre: 'Plus de réseau',
       texte:
-        'Sous la mer, internet est coupé. Pas de panique : le casino, tes jetons et les jeux en famille marchent sans réseau. Tes cartes postales attendront la sortie.',
+        'Sous la mer, internet est coupé. Pas de panique : le casino, tes jetons et les jeux marchent sans réseau.',
     },
     en: {
       titre: 'No more network',
       texte:
-        'Under the sea, the internet is cut off. Don’t worry: the casino, your tokens and the family games work offline. Your postcards will wait until we come out.',
+        'Under the sea, the internet is cut off. Don’t worry: the casino, your tokens and the games work offline.',
     },
   },
   'reseau-faible': {
@@ -96,13 +95,11 @@ export const EVENEMENTS = {
     effets: { reseau: 'faible' },
     fr: {
       titre: 'Réseau faible',
-      texte:
-        'Internet est très lent. Le casino marche quand même : seules les cartes postales mettent plus de temps à partir.',
+      texte: 'Internet est très lent. Le casino marche quand même, sans attendre le réseau.',
     },
     en: {
       titre: 'Weak network',
-      texte:
-        'The internet is very slow. The casino still works: only postcards take longer to send.',
+      texte: 'The internet is very slow. The casino still works without waiting for the network.',
     },
   },
   remous: {
@@ -117,38 +114,26 @@ export const EVENEMENTS = {
       texte: 'The train shakes a little, and so does the screen. Nothing is lost: keep playing.',
     },
   },
-  'pause-famille': {
-    symbole: '🎲',
-    effets: {},
-    action: 'famille',
-    fr: {
-      titre: 'Pause en famille',
-      texte:
-        'C’est le moment de jouer ensemble : un jeu à deux équipes, une chasse au trésor dans la navette ou une carte postale. Tout marche sans réseau.',
-    },
-    en: {
-      titre: 'Family break',
-      texte:
-        'Time to play together: a two-team game, a treasure hunt in the shuttle or a postcard. Everything works offline.',
-    },
-  },
   'frontiere-uk': {
     symbole: '🇬🇧',
-    effets: {},
+    effets: { langue: 'en' },
+    tableau: true, // le tableau à palettes change la langue et fait l'annonce
+    bilingue: true,
     fr: {
       titre: 'Frontière sous la mer',
       texte:
-        'Tu passes sous la frontière, au milieu de la Manche. Au Royaume-Uni, il est une heure de moins : recule ta montre d’une heure !',
+        'Tu passes la frontière, au milieu de la Manche : l’écran passe en anglais. Le bouton « Français » en haut le remet en français. Au Royaume-Uni, il est une heure de moins !',
     },
     en: {
       titre: 'Border under the sea',
       texte:
-        'You are passing under the border, in the middle of the Channel. In the UK it is one hour earlier: put your watch back one hour!',
+        'You are crossing the border in the middle of the Channel: the screen switches to English. The “Français” button at the top switches it back. In the UK it is one hour earlier!',
     },
   },
   'retour-fr': {
     symbole: '🇫🇷',
     effets: { langue: 'fr' },
+    tableau: true,
     bilingue: true,
     fr: {
       titre: 'Retour côté français',
@@ -180,11 +165,11 @@ export const EVENEMENTS = {
     effets: { reseau: 'normal' },
     fr: {
       titre: 'Réseau retrouvé',
-      texte: 'Internet est revenu : les cartes postales en attente partent toutes seules.',
+      texte: 'Internet est revenu : tout le casino est de nouveau en ligne.',
     },
     en: {
       titre: 'Network is back',
-      texte: 'The internet is back: postcards waiting to be sent go off on their own.',
+      texte: 'The internet is back: the whole casino is online again.',
     },
   },
   'arrivee-uk': {
@@ -222,9 +207,8 @@ export const EVENEMENTS_MANUELS = [
   'remous',
   'entree-tunnel',
   'sortie-tunnel',
-  'controle-uk',
+  'frontiere-uk',
   'retour-fr',
-  'pause-famille',
   'coupure',
   'reseau-faible',
   'reseau-retrouve',

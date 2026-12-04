@@ -1,29 +1,28 @@
-// Composant invisible (monté dans Layout) : fait avancer l'horloge de la traversée et
+// Composant invisible (monté dans Layout) : fait avancer l'horloge de la traversée (et ses
+// surprises, aleatoires.js) et
 // applique ses effets visuels sur <html> :
 //  - data-theme="sombre" dans le tunnel ;
 //  - data-remous pendant 1,8 s à chaque remous (secousse CSS, coupée si
 //    prefers-reduced-motion).
 import { useEffect } from 'react'
+import { ticAleatoire } from './aleatoires'
 import { avancer, DUREE_REMOUS, useTraversee } from './moteur'
-import { envoyerEnAttente } from './boiteEnvoi'
-import { arreterSonde, demarrerSonde, useReseau } from './reseau'
+import { arreterSonde, demarrerSonde } from './reseau'
 
 const INTERVALLE = 500
 
 export default function MoteurTraversee() {
   const { active, pauseDepuis, tunnel, remous } = useTraversee()
-  const { etat: reseau } = useReseau()
-
-  // Les cartes postales en attente partent d'elles-mêmes au retour du réseau.
-  useEffect(() => {
-    if (reseau === 'en-ligne') envoyerEnAttente()
-  }, [reseau])
 
   // Horloge : un pas toutes les 500 ms pendant une traversée (rien sinon).
   useEffect(() => {
     if (!active || pauseDepuis) return undefined
-    avancer()
-    const minuterie = setInterval(avancer, INTERVALLE)
+    const tic = () => {
+      avancer()
+      ticAleatoire() // surprises entre les événements du scénario
+    }
+    tic()
+    const minuterie = setInterval(tic, INTERVALLE)
     return () => clearInterval(minuterie)
   }, [active, pauseDepuis])
 

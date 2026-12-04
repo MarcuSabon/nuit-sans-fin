@@ -91,6 +91,9 @@ export async function preparerVoyage() {
   )
 }
 
+/** État de la préparation, hors composant. */
+export const lirePreparation = () => etat
+
 /**
  * État de la préparation du voyage.
  * const { statut, fait, total, erreur } = usePreparation()

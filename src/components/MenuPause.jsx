@@ -1,9 +1,9 @@
-// Menu affiché à l'arrivée et à chaque Échap : rappelle les touches, relance la visite et
-// donne la liste des machines (on peut tout faire au clavier, sans viser dans la 3D).
+// Menu affiché à l'arrivée et à chaque Échap : rappelle les touches et relance la visite.
 import { useEffect, useRef } from 'react'
 import { useTraduction } from '../i18n/useTraduction'
 import Mascotte from './mascotte/Mascotte.jsx'
 import ListeMachines from './ListeMachines'
+import { ouvrirRegie } from '../traversee/ouvertureRegie'
 
 // Clés du dictionnaire (src/i18n/dictionnaire.js). Les lettres restent telles quelles :
 // ZQSD est la position des touches sur un clavier AZERTY (WASD en QWERTY).
@@ -19,9 +19,8 @@ const TOUCHES = [
 ]
 
 /**
- * onChoisir(id) : machine choisie dans la liste.
- * versListe : ouvert par le lien d'évitement ; le focus va alors sur la liste (focusListe
- * augmente à chaque nouvelle demande) au lieu du bouton « Entrer ».
+ * onArriver : à la première ouverture, propose l'arrivée en navette à côté de « Entrer ».
+ * onRevoirArrivee : ensuite, propose de revoir l'arrivée.
  */
 export default function MenuPause({
   premiereFois,
@@ -30,6 +29,8 @@ export default function MenuPause({
   versListe,
   focusListe,
   retourMachineId,
+  onRevoirArrivee,
+  onArriver,
 }) {
   const bouton = useRef(null)
   const { t, langue } = useTraduction()
@@ -52,16 +53,45 @@ export default function MenuPause({
     >
       <section className="casino-menu-panneau" aria-labelledby="menu-titre">
         <h2 id="menu-titre">{premiereFois ? t('menu.bienvenue') : t('menu.pause')}</h2>
-        <button ref={bouton} className="btn" onClick={onEntrer}>
-          {premiereFois ? t('menu.entrer') : t('menu.reprendre')}
-        </button>
-        <ListeMachines
-          Titre="h3"
-          onChoisir={onChoisir}
-          focusDemande={versListe ? focusListe : 0}
-          retourMachineId={retourMachineId}
-        />
+        <div className="row">
+          <button ref={bouton} className="btn" onClick={onEntrer}>
+            {premiereFois ? t('menu.entrer') : t('menu.reprendre')}
+          </button>
+          {onArriver && (
+            <button
+              className="btn btn-secondary"
+              onClick={onArriver}
+              aria-describedby="menu-arriver-aide"
+            >
+              <span aria-hidden="true">🚆</span> {t('menu.arriverNavette')}
+            </button>
+          )}
+        </div>
+        {onArriver && (
+          <p id="menu-arriver-aide" className="hint">
+            {t('menu.arriverAide')}
+          </p>
+        )}
+        {onChoisir && (
+          <ListeMachines
+            Titre="h3"
+            onChoisir={onChoisir}
+            focusDemande={versListe ? focusListe : 0}
+            retourMachineId={retourMachineId}
+          />
+        )}
         <Mascotte />
+        <h3>{t('menu.traversee')}</h3>
+        <div className="row">
+          <button className="btn btn-secondary btn-small" onClick={ouvrirRegie}>
+            <span aria-hidden="true">🚆</span> {t('menu.tableau')}
+          </button>
+          {onRevoirArrivee && !onArriver && (
+            <button className="btn btn-secondary btn-small" onClick={onRevoirArrivee}>
+              <span aria-hidden="true">🚉</span> {t('menu.revoirArrivee')}
+            </button>
+          )}
+        </div>
         <h3>{t('menu.touches')}</h3>
         <dl className="casino-menu-touches">
           {TOUCHES.map(({ touches, action }) => (

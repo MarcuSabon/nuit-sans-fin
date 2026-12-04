@@ -1,4 +1,3 @@
-import { creerGenerateur } from '../src/casino/machines/navette/questions.js'
 import { CATEGORIES, INVENTIONS, formaterAnnee, getInvention } from '../src/data/inventions.js'
 import { tirerInventions } from '../src/ia/index.js'
 
@@ -92,35 +91,10 @@ const JEUX = {
       )
     },
   },
-  navette: {
-    regle: 'La Jonction. Alternez les équipes et creusez 12 segments en répondant aux questions.',
-    question(partie) {
-      partie.generateur ??= creerGenerateur('petits')
-      let question = partie.generateur.suivante()
-      if (!question) {
-        partie.generateur = creerGenerateur('petits')
-        question = partie.generateur.suivante()
-      }
-      const langue = partie.tour % 2 === 0 ? 'en' : 'fr'
-      partie.tour++
-      return quiz(
-        [
-          langue === 'en' ? 'Équipe France · English challenge' : 'Team UK · Défi en français',
-          question.question[langue],
-        ],
-        question.choix.map((item) => item[langue]),
-        question.bonne,
-        question.savais[langue],
-        question.inventions ?? [],
-      )
-    },
-  },
 }
 
 export function creerJeux(souvenirs) {
-  const parties = Object.fromEntries(
-    Object.keys(JEUX).map((id) => [id, { manche: 0, segments: 0, tour: 0 }]),
-  )
+  const parties = Object.fromEntries(Object.keys(JEUX).map((id) => [id, { manche: 0 }]))
   return function consulter(id, formulaire) {
     const jeu = Object.hasOwn(JEUX, id) ? JEUX[id] : null
     if (!jeu) return null
@@ -130,7 +104,6 @@ export function creerJeux(souvenirs) {
       const action = formulaire.get('action')
       if (formulaire.get('manche') !== String(partie.manche)) statut = 409
       else if (action === 'jouer' && !partie.question) {
-        if (partie.segments === 12) partie.segments = 0
         partie.question = jeu.question(partie)
         partie.resultat = null
         partie.manche++
@@ -139,15 +112,12 @@ export function creerJeux(souvenirs) {
         const selection = q.tirage?.[Number(action) - 1]
         const juste = q.reponseJuste ? q.reponseJuste.includes(selection) : q.bonne === action
         if (juste) {
-          if (id === 'navette') partie.segments++
           for (const souvenir of selection ? [selection] : q.souvenirs) souvenirs.add(souvenir)
         }
         partie.resultat = [
           `Résultat · ${juste ? 'Bonne réponse !' : 'Raté cette fois.'}`,
           q.explication,
         ]
-        if (partie.segments === 12)
-          partie.resultat.push('Jonction réussie ! Les deux équipes se rejoignent.')
         partie.question = null
         partie.manche++
       } else statut = 400
@@ -161,9 +131,6 @@ export function creerJeux(souvenirs) {
       lignes: [
         jeu.regle,
         '',
-        ...(id === 'navette'
-          ? [`France [${'='.repeat(partie.segments)}${'.'.repeat(12 - partie.segments)}] UK`, '']
-          : []),
         ...(statut === 409 ? ['La manche a changé. Relisez cet écran avant de jouer.', ''] : []),
         ...(statut === 400 ? ['Action indisponible.', ''] : []),
         ...(partie.question?.lignes ?? partie.resultat ?? []),

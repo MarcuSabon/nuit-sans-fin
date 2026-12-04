@@ -69,6 +69,19 @@
   --traversee-faible: #8a5a00;
   --traversee-coupe: #b3202a;
   --traversee-duree-couleurs: 0.8s;
+  /* Arrivée en navette (3D) : ciel du soir, quai, paysage */
+  --traversee-ciel: #2b2550;
+  --traversee-couchant: #c9845a;
+  --traversee-quai: #6b6670;
+  --traversee-colline: #3f5a3a;
+  --traversee-arbre: #2f5d34;
+  --traversee-maison: #d8cdb5;
+  /* Tableau à palettes (frontière) : un tableau de gare, sombre dans tous les modes */
+  --palettes-fond: #101014;
+  --palettes-case: #23232b;
+  --palettes-lettre: #f3e9d2;
+  --palettes-entete: #d4af37;
+  --font-palettes: ui-monospace, 'DejaVu Sans Mono', 'Courier New', monospace;
 }
 
 /* Mode sombre automatique */
