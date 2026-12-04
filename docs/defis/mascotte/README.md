@@ -5,9 +5,8 @@ action au bon moment, propose un raccourci utile et respecte les réglages du vi
 dessin et ses expressions sont originaux. Sujet :
 [le défi sur le site de la Nuit de l'Info](https://www.nuitdelinfo.com/defis/01a21535-bf5f-7f01-a633-6e0c4f96e38a).
 
-**État** : développé sur la branche `dev-mascotte`, pas encore fusionné dans `dev`
-(pull request #32 ouverte). Aperçu en ligne de l'intégration :
-<https://nuit-sans-fin--pr33-fix-integration-masc-p818bzib.web.app>.
+**Essayer** : <https://nuit-sans-fin.web.app>, dans le menu du casino et dans les jeux (Jackpot,
+Roue). Mémo est intégré au casino (`dev`, puis `main`, pull request #32).
 
 ## Ce que fait Mémo
 
@@ -35,8 +34,8 @@ L'« Aide de Mémo » se demande aussi à tout moment.
 3. Ouvrir les réglages : réduire, faire taire, changer la fréquence, puis recharger la page pour
    montrer que c'est retenu.
 
-## Pour aller plus loin (sur la branche `dev-mascotte`)
+## Pour aller plus loin
 
-Le dossier `docs/mascotte/` de la branche contient la présentation complète, le cadrage, la
+Le dossier `docs/mascotte/` contient la présentation complète, le cadrage, la
 recette (tests Playwright et audit axe, clavier, 375 px, zoom 200 %) et les sources :
-[docs/mascotte sur GitHub](https://github.com/MarcuSabon/nuit-sans-fin/tree/dev-mascotte/docs/mascotte).
+[docs/mascotte](../../mascotte/README.md).
