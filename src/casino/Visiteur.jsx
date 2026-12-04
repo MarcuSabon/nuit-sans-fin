@@ -18,6 +18,7 @@ import {
   LONGUEUR_PAS,
   machineRegardee,
   personnageRegarde,
+  porteRegardee,
   placeDevant,
   SENSIBILITE_DOIGT,
   SENSIBILITE_SOURIS,
@@ -239,7 +240,8 @@ export default function Visiteur({
       regardee.current = id
       onRegardee(id)
     }
-    const pnj = id ? null : personnageRegarde(e.x, e.z, e.cap) // une machine passe avant
+    // Une machine passe avant un personnage, qui passe avant la porte du wagon-musée.
+    const pnj = id ? null : (personnageRegarde(e.x, e.z, e.cap) ?? porteRegardee(e.x, e.z, e.cap))
     if (pnj !== personnage.current) {
       personnage.current = pnj
       onPersonnage?.(pnj)

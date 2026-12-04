@@ -188,6 +188,7 @@ export const LIEUX_EN = {
   'Salle de la Roulette →': 'Roulette room →',
   '▲ Bar & Salon VIP ▲': '▲ Bar & VIP lounge ▲',
   Accueil: 'Reception',
+  'Wagon-musée de la navette': 'Shuttle museum car',
   'Bar Lounge': 'Lounge bar',
   'Claire, hôtesse': 'Claire, host',
   'Marc, croupier': 'Marc, dealer',

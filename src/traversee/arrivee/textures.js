@@ -274,3 +274,53 @@ export function textureDistributeur({ fond, or, rouge, creme, violet }) {
   }
   return texture(canvas)
 }
+
+/** Découpe un texte en lignes d'au plus `largeur` pixels (police déjà choisie). */
+function couper(ctx, texte, largeur) {
+  const lignes = []
+  let ligne = ''
+  for (const mot of texte.split(' ')) {
+    const essai = ligne ? `${ligne} ${mot}` : mot
+    if (ctx.measureText(essai).width > largeur && ligne) {
+      lignes.push(ligne)
+      ligne = mot
+    } else ligne = essai
+  }
+  lignes.push(ligne)
+  return lignes
+}
+
+/** Cartel d'une vitrine du wagon-musée : symbole, année, nom, résumé, mention. */
+export function textureCartel(
+  { fond, or, creme },
+  { symbole, annee, nom, resume, mention, fiction },
+) {
+  const { canvas, ctx } = toile(320, 420)
+  ctx.fillStyle = fond
+  ctx.fillRect(0, 0, 320, 420)
+  ctx.strokeStyle = or
+  ctx.lineWidth = 5
+  ctx.strokeRect(8, 8, 304, 404)
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.font = police(400, 60)
+  ctx.fillText(symbole, 160, 62)
+  ctx.fillStyle = or
+  ctx.font = police(800, 34)
+  ctx.fillText(annee, 160, 126)
+  ctx.fillStyle = creme
+  ctx.font = police(700, 24)
+  const titre = couper(ctx, nom, 280).slice(0, 3)
+  titre.forEach((l, i) => ctx.fillText(l, 160, 170 + i * 28, 290))
+  ctx.font = police(400, 17)
+  const y = 186 + titre.length * 28
+  couper(ctx, resume, 280)
+    .slice(0, 6)
+    .forEach((l, i) => ctx.fillText(l, 160, y + i * 22, 290))
+  if (mention) {
+    ctx.fillStyle = fiction ? or : creme
+    ctx.font = police('italic 700', 17)
+    ctx.fillText(mention, 160, 390, 290)
+  }
+  return texture(canvas)
+}

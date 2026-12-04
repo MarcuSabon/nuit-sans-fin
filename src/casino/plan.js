@@ -246,3 +246,5 @@ export const CERCLES = [
 
 // Départ : à la porte d'entrée, face au nord.
 export const DEPART_PLAN = { x: X(1100), z: Z(1580), cap: Math.PI }
+// Porte dorée du mur sud, derrière le départ : elle ramène dans le wagon-musée de la navette.
+export const PORTE_MUSEE = { id: 'porte-musee', x: X(1100), z: Z(1710), largeur: 1.8 }

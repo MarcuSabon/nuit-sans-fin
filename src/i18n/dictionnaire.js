@@ -33,6 +33,7 @@ const fr = {
   'casino.reessayer3D': 'Réessayer la 3D',
   'casino.jouer': 'Jouer',
   'casino.parler': 'Parler',
+  'casino.versMusee': 'Retourner au wagon-musée',
   'casino.toucheClic': 'clic',
   'casino.menuTouches': 'menu et touches',
 
@@ -40,9 +41,6 @@ const fr = {
   'menu.bienvenue': 'Bienvenue au Casino des Inventions',
   'menu.pause': 'Pause',
   'menu.entrer': 'Entrer dans le casino',
-  'menu.arriverNavette': 'Arriver en navette (2 min)',
-  'menu.arriverAide':
-    'Une courte balade en 3D : le quai de Coquelles, la navette, puis le tunnel sous la Manche. Le site passe ensuite en anglais.',
   'menu.reprendre': 'Reprendre la visite',
   'menu.touches': 'Les touches',
   'menu.deplacer': 'Se déplacer (ou flèches ↑ ↓)',
@@ -54,11 +52,8 @@ const fr = {
   'guide.depart': ({ nom }) => `Claire t'emmène : ${nom}. Suis-la, ou suis la ligne dorée au sol.`,
   'guide.arrivee': ({ nom }) => `Te voici devant ${nom}. Clic ou F pour jouer.`,
   'menu.ouvrir': 'Ouvrir ce menu',
-  'menu.traversee': 'Traversée sous la Manche',
-  'menu.tableau': 'Tableau de bord de la traversée',
-  'menu.revoirArrivee': 'Revoir l’arrivée en navette',
 
-  // Liste des machines (menu Échap, lien d'évitement, secours si la 3D est en panne)
+  // Liste des machines (écran de secours si la 3D est en panne)
   'liste.titre': 'Machines du musée',
   'liste.dejaJouee': 'Déjà jouée',
   'touche.souris': 'Souris',
@@ -129,15 +124,13 @@ const en = {
   'casino.reessayer3D': 'Retry 3D',
   'casino.jouer': 'Play',
   'casino.parler': 'Talk',
+  'casino.versMusee': 'Back to the museum car',
   'casino.toucheClic': 'click',
   'casino.menuTouches': 'menu and keys',
 
   'menu.bienvenue': 'Welcome to the Casino of Inventions',
   'menu.pause': 'Paused',
   'menu.entrer': 'Enter the casino',
-  'menu.arriverNavette': 'Arrive by shuttle (2 min)',
-  'menu.arriverAide':
-    'A short 3D walk: the Coquelles platform, the shuttle, then the Channel Tunnel. The site then switches to English.',
   'menu.reprendre': 'Resume the visit',
   'menu.touches': 'Keys',
   'menu.deplacer': 'Move (or arrows ↑ ↓)',
@@ -150,9 +143,6 @@ const en = {
     `Claire is taking you to: ${nom}. Follow her, or follow the golden line on the floor.`,
   'guide.arrivee': ({ nom }) => `Here you are at ${nom}. Click or press F to play.`,
   'menu.ouvrir': 'Open this menu',
-  'menu.traversee': 'Channel crossing',
-  'menu.tableau': 'Crossing dashboard',
-  'menu.revoirArrivee': 'Replay the shuttle arrival',
 
   'liste.titre': 'Museum machines',
   'liste.dejaJouee': 'Already played',

@@ -1,10 +1,11 @@
-// Plan du quai de Coquelles (arrivée en navette) : bords du quai, personnages, porte du
-// wagon, décor, obstacles et ligne dorée. Données pures, lues par Quai.jsx et ses voisins
-// (Gare.jsx, Navette.jsx, Paysage.jsx).
+// Plan de l'arrivée en navette : le quai de Coquelles (bords, personnages, porte du
+// wagon, décor, obstacles, ligne dorée), puis l'intérieur du train (wagon, wagon-musée, porte
+// du casino). Données pures, lues par Quai.jsx, Interieur.jsx et leurs voisins.
 //
 // Repère : le quai va de x = -16 à 16 ; la navette est côté z négatif, la façade du bâtiment
 // voyageurs côté z positif ; le visiteur part à l'ouest du quai et regarde vers l'est (+x),
 // où le tunnel s'ouvre au loin.
+import { INVENTIONS } from '../../data/inventions.js'
 
 // Le quai : on reste dessus (pas de chute sur les voies).
 export const QUAI = { x1: -16, x2: 16, z1: 0.5, z2: 5.6 }
@@ -124,4 +125,72 @@ export const LIGNE = [
   { x: -12.5, z: 3.2 },
   { x: 0, z: 3.2 },
   { x: 0, z: 0.7 },
+]
+
+// --- À bord : wagon des voyageurs, wagon-musée, porte du casino ---
+// L'avant du train est vers les x négatifs. Le visiteur monte par la porte du wagon (côté
+// +z), passe le soufflet, longe les vitrines du wagon-musée et entre dans le casino par la
+// porte dorée tout au bout.
+export const WAGON = { x1: -6, x2: 6, z1: -1.5, z2: 1.5, hauteur: 2.5 }
+export const MUSEE = { x1: -25, x2: -7, z1: -2, z2: 2, hauteur: 2.8 }
+export const SOUFFLET = { x1: MUSEE.x2, x2: WAGON.x1, demi: 0.7 } // passage entre les deux
+export const PORTE_WAGON = { x: -2.5, largeur: 1.3 } // dans la paroi z = WAGON.z2
+export const PORTE_CASINO = { x: MUSEE.x1, demi: 0.85 } // dans la paroi avant du musée
+// Debout dans l'allée, à côté de sa place (Interieur.jsx : on s'y lève après le départ).
+export const DEPART_WAGON = { x: 1.75, z: 0, cap: -Math.PI / 2, inclinaison: 0 }
+// Revenu du casino par sa porte dorée : juste devant elle, tourné vers les vitrines.
+export const DEPART_MUSEE = { x: MUSEE.x1 + 1.6, z: 0, cap: Math.PI / 2, inclinaison: 0 }
+
+// Sièges : deux rangées tournées vers l'avant, sauf devant la porte.
+export const SIEGES = [-4.9, -3.6, 0.2, 1.6, 3, 4.4].flatMap((x) =>
+  [-0.95, 0.95].map((z) => ({ x, z })),
+)
+
+// Vitrines du wagon-musée : quatre de chaque côté, une invention chacune (cartel au mur).
+export const VITRINES = [-9.5, -13.5, -17.5, -21.5].flatMap((x) =>
+  [-1, 1].map((cote) => ({ x, z: cote * (MUSEE.z2 - 0.5), cote })),
+)
+
+// Zones où l'on peut marcher, pour le centre du visiteur (rayon déjà retiré).
+const R = 0.3
+export const RAYON_TRAIN = R
+export const SOLS_TRAIN = [
+  { x1: WAGON.x1 + R, x2: WAGON.x2 - R, z1: WAGON.z1 + R, z2: WAGON.z2 - R },
+  { x1: SOUFFLET.x1 - 0.5, x2: SOUFFLET.x2 + 0.5, z1: -SOUFFLET.demi + R, z2: SOUFFLET.demi - R },
+  { x1: MUSEE.x1 + R, x2: MUSEE.x2 - R, z1: MUSEE.z1 + R, z2: MUSEE.z2 - R },
+  // Le seuil de la porte du casino : on y entre en avançant.
+  { x1: MUSEE.x1 - 0.6, x2: MUSEE.x1 + 0.5, z1: -PORTE_CASINO.demi + R, z2: PORTE_CASINO.demi - R },
+]
+// Obstacles rectangulaires (sièges, vitrines), élargis du rayon du visiteur.
+export const MEUBLES_TRAIN = [
+  ...SIEGES.map(({ x, z }) => ({
+    x1: x - 0.35 - R,
+    x2: x + 0.41 + R,
+    z1: z - 0.375 - R,
+    z2: z + 0.375 + R,
+  })),
+  ...VITRINES.map(({ x, z }) => ({
+    x1: x - 0.5 - R,
+    x2: x + 0.5 + R,
+    z1: z - 0.35 - R,
+    z2: z + 0.35 + R,
+  })),
+]
+// Au-delà de cette ligne, on est entré dans le casino.
+export const SEUIL_CASINO = MUSEE.x1 - 0.2
+
+// Le wagon-musée expose les inventions les plus récentes du catalogue, une par vitrine.
+export const EXPOSITION = [...INVENTIONS]
+  .sort((a, b) => b.annee - a.annee)
+  .slice(0, VITRINES.length)
+  .map((inv, i) => ({ inv, vitrine: VITRINES[i] }))
+
+// Ce qu'on vise avec F à bord : une vitrine (devant elle, côté allée) ou la porte du casino.
+export const CIBLES_TRAIN = [
+  ...EXPOSITION.map(({ inv, vitrine }) => ({
+    id: `expo-${inv.id}`,
+    x: vitrine.x,
+    z: vitrine.z * 0.8,
+  })),
+  { id: 'casino', x: MUSEE.x1 + 0.2, z: 0 },
 ]

@@ -15,7 +15,7 @@ import MiniNavette from '../traversee/MiniNavette'
 import { finirArrivee } from '../traversee/arrivee/souvenir'
 import PanneauMachine from '../components/PanneauMachine'
 import PanneauPersonnage from '../components/PanneauPersonnage'
-import { PERSONNAGES } from '../casino/plan'
+import { PERSONNAGES, PORTE_MUSEE } from '../casino/plan'
 import { MACHINES } from '../casino/machines/registre'
 import { toucheHorsVisite } from '../casino/clavier'
 import { useMachinesJouees } from '../hooks/useMachinesJouees'
@@ -37,35 +37,35 @@ const arrivee3DPossible = () => webglDisponible() && !mouvementReduit()
 
 export default function Casino() {
   const [webgl] = useState(webglDisponible)
-  // L'arrivée en navette n'est plus imposée : le menu de bienvenue la propose à côté de
-  // « Entrer dans le casino ». Lien direct pour le jury Eurotunnel : /?arrivee.
+  // La visite commence toujours sur le quai de Coquelles : on marche jusqu'à la navette, on
+  // traverse le wagon-musée, puis on entre dans le casino. Sans 3D (pas de WebGL, mouvement
+  // réduit), on passe directement au tableau à palettes, puis au casino.
   const [parametres, setParametres] = useSearchParams()
-  const arriveeDemandee = parametres.has('arrivee')
-  const [arrivee, setArrivee] = useState(() => arriveeDemandee && arrivee3DPossible())
-  const [arriveeFaite, setArriveeFaite] = useState(arriveeDemandee)
+  const [arrivee, setArrivee] = useState(arrivee3DPossible)
+  const [retourMusee, setRetourMusee] = useState(false) // revenu au wagon-musée par la porte
   useEffect(() => {
-    if (!arriveeDemandee) return
     if (!arrivee3DPossible()) finirArrivee({ sans3D: true })
-    setParametres(
-      (p) => {
-        p.delete('arrivee')
-        return p
-      },
-      { replace: true },
-    )
-  }, [arriveeDemandee, setParametres])
-  // Fin de l'arrivée : le menu s'ouvre (« Entrer dans le casino » ou « Reprendre »), car
-  // c'est un clic qui verrouille la souris pour regarder.
+  }, [])
+  // Fin de l'arrivée : le menu s'ouvre (« Entrer dans le casino »), car c'est un clic qui
+  // verrouille la souris pour regarder.
   function finDeLArrivee() {
     setArrivee(false)
     setMenuOuvert(true)
-    finirArrivee()
+    // Retour depuis le wagon-musée : la traversée continue, rien à relancer.
+    if (retourMusee) setRetourMusee(false)
+    else finirArrivee()
   }
-  function revoirArrivee() {
-    setMenuOuvert(false)
-    setArriveeFaite(true)
-    if (arrivee3DPossible()) setArrivee(true)
-    else finirArrivee({ sans3D: true })
+  // La porte dorée du hall ramène dans le wagon-musée (la navette roule toujours).
+  function versLeMusee() {
+    if (document.pointerLockElement) document.exitPointerLock()
+    setRegardee(null)
+    setPnjVise(null)
+    setRetourMusee(true)
+    setArrivee(true)
+  }
+  function parler(id) {
+    if (id === PORTE_MUSEE.id) versLeMusee()
+    else setPnjOuvert(id)
   }
   const [erreur3D, setErreur3D] = useState(false)
   const [Casino3D, setCasino3D] = useState(charger3D)
@@ -168,13 +168,16 @@ export default function Casino() {
     return () => window.removeEventListener('keydown', menu)
   }, [dialogueOuvert])
 
-  // F (ou Entrée hors d'un bouton) : jouer à la machine visée, ou parler au personnage visé.
+  // F (ou Entrée hors d'un bouton) : jouer à la machine visée, parler au personnage visé ou
+  // passer la porte du wagon-musée.
+  const porteVisee = pnjVise === PORTE_MUSEE.id
   const interagirAvecLaCible = useEffectEvent(() => {
     if (machineRegardee) choisir(machineRegardee.id)
+    else if (porteVisee) versLeMusee()
     else setPnjOuvert(personnageVise.id)
   })
   useEffect(() => {
-    if ((!machineRegardee && !personnageVise) || dialogueOuvert || menuOuvert) return
+    if ((!machineRegardee && !personnageVise && !porteVisee) || dialogueOuvert || menuOuvert) return
     function interagir(e) {
       const surLaPage = e.target === document.body
       if (e.repeat || !(e.code === 'KeyF' || (e.key === 'Enter' && surLaPage))) return
@@ -185,7 +188,7 @@ export default function Casino() {
     }
     window.addEventListener('keydown', interagir)
     return () => window.removeEventListener('keydown', interagir)
-  }, [machineRegardee, personnageVise, dialogueOuvert, menuOuvert])
+  }, [machineRegardee, personnageVise, porteVisee, dialogueOuvert, menuOuvert])
 
   // Bonus casino : « Faites vos jeux » envoie vers une machine au hasard.
   function auHasard() {
@@ -244,7 +247,7 @@ export default function Casino() {
                   onZone={setZone}
                   suiviRef={suivi}
                   onPersonnage={setPnjVise}
-                  onParler={setPnjOuvert}
+                  onParler={parler}
                   guide={guide}
                   onArriveeGuide={arriveeGuide}
                 />
@@ -274,6 +277,11 @@ export default function Casino() {
                   </button>
                 </>
               )}
+              {!dialogueOuvert && !menuOuvert && pnjVise === PORTE_MUSEE.id && (
+                <button className="btn btn-small" onClick={versLeMusee}>
+                  {t('casino.versMusee')} <kbd>{t('casino.toucheClic')}</kbd> <kbd>F</kbd>
+                </button>
+              )}
               {!dialogueOuvert && !menuOuvert && !machineRegardee && personnageVise && (
                 <>
                   <Traduit valeur={lieu(personnageVise.nom)} />
@@ -289,12 +297,7 @@ export default function Casino() {
               </p>
             )}
             {!dialogueOuvert && menuOuvert && (
-              <MenuPause
-                premiereFois={!dejaEntre}
-                onEntrer={entrerDansLaSalle}
-                onRevoirArrivee={revoirArrivee}
-                onArriver={!dejaEntre && !arriveeFaite ? revoirArrivee : undefined}
-              />
+              <MenuPause premiereFois={!dejaEntre} onEntrer={entrerDansLaSalle} />
             )}
           </>
         )}
@@ -304,7 +307,7 @@ export default function Casino() {
         // Hors ligne sans le code de l'arrivée : on passe directement au casino.
         <ErreurBoundary repli={null} onErreur={finDeLArrivee}>
           <Suspense fallback={null}>
-            <Arrivee onFin={finDeLArrivee} />
+            <Arrivee onFin={finDeLArrivee} depuis={retourMusee ? 'musee' : 'quai'} />
           </Suspense>
         </ErreurBoundary>
       )}
