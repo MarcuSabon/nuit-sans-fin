@@ -2,6 +2,7 @@
 import { Suspense, useEffect, useRef } from 'react'
 import { useContenus } from '../i18n/contenus'
 import ErreurBoundary from './ErreurBoundary'
+import Mascotte from './mascotte/Mascotte.jsx'
 import Traduit from '../i18n/Traduit'
 import { useTraduction } from '../i18n/useTraduction'
 
@@ -10,6 +11,8 @@ import { useTraduction } from '../i18n/useTraduction'
 export default function PanneauMachine({ machine, ouvert, onFermer, onRetour }) {
   const dialogue = useRef(null)
   const focusAvant = useRef(null)
+  const titre = useRef(null)
+  const fermetureTraitee = useRef(false)
   const { t } = useTraduction()
   const { machine: traduire } = useContenus()
 
@@ -19,13 +22,18 @@ export default function PanneauMachine({ machine, ouvert, onFermer, onRetour }) 
     if (ouvert && !d.open) {
       focusAvant.current = document.activeElement
       d.showModal()
+      titre.current?.focus()
     } else if (!ouvert && d.open) {
       d.close()
     }
   }, [ouvert, machine])
 
   function quandFerme() {
-    onFermer()
+    if (fermetureTraitee.current) {
+      fermetureTraitee.current = false
+      return
+    }
+    onFermer(false)
     // Rend le focus à l'élément qui a ouvert le panneau (bouton de la liste…).
     if (focusAvant.current?.isConnected) focusAvant.current.focus()
   }
@@ -35,7 +43,9 @@ export default function PanneauMachine({ machine, ouvert, onFermer, onRetour }) 
 
   // Ferme le panneau puis relance la visite (le canvas n'est plus inerte une fois fermé).
   function retour() {
+    fermetureTraitee.current = true
     dialogue.current?.close()
+    onFermer(true)
     onRetour?.()
   }
 
@@ -51,7 +61,7 @@ export default function PanneauMachine({ machine, ouvert, onFermer, onRetour }) 
           <header className="panneau-entete">
             <div>
               <Traduit as="p" valeur={tm.mecanique} className="panneau-mecanique" />
-              <Traduit as="h2" valeur={tm.nom} id="panneau-titre" />
+              <Traduit as="h2" ref={titre} tabIndex={-1} valeur={tm.nom} id="panneau-titre" />
             </div>
             <button className="btn btn-secondary btn-small" onClick={retour}>
               <span aria-hidden="true">←</span> {t('panneau.retour')}
@@ -66,6 +76,7 @@ export default function PanneauMachine({ machine, ouvert, onFermer, onRetour }) 
           <ErreurBoundary key={machine.id} repli={<RepliJeu />}>
             <Suspense fallback={<p>{t('panneau.chargement')}</p>}>
               <Jeu fermer={retour} />
+              <Mascotte />
             </Suspense>
           </ErreurBoundary>
         </>

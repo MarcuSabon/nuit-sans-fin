@@ -14,21 +14,27 @@ export const MACHINES_EN = {
   },
   roulette: {
     nom: 'The Roulette of Time',
-    accroche: 'Bet on a century: the ball lands on an invention from that era, or not.',
+    accroche:
+      'The ball stops on an invention: bet on its era. Luck picks the invention, your knowledge places the chip.',
     mecanique: 'Roulette',
-    probabilites: 'shown before each bet (share of inventions from each century).',
+    probabilites:
+      'guessing, 1 chance in the number of eras on the table (4 today, shown above the wheel) to find the right era (+3 tokens for 1 bet); each era holds roughly as many inventions. No real money.',
   },
   cartes: {
     nom: 'Earlier or later?',
-    accroche: 'An invention card is turned over: is the next one older or more recent?',
+    accroche:
+      'An invention card is turned over: is the next one older or more recent? Put the deal back in time order.',
     mecanique: 'Card game',
-    probabilites: 'shown before each bet (based on the remaining cards).',
+    probabilites:
+      'guessing, about 1 chance in 2 per card; the exact count of older and more recent cards left in the deck is shown before each choice. No real money: tokens are earned by learning.',
   },
   roue: {
     nom: 'The Wheel of Fortune',
-    accroche: 'The wheel picks a museum theme for you, adapted to what you already like.',
+    accroche:
+      'The wheel picks a museum theme for you, adapted to what you already like, and opens a guided tour of 3 memories.',
     mecanique: 'Wheel of fortune',
-    probabilites: 'to be shown: the size of each slice depends on your interests.',
+    probabilites:
+      'the share of each theme, as a percentage, is shown next to the wheel; it grows with your successes. Spinning is free.',
   },
 }
 
@@ -171,6 +177,115 @@ export const INVENTIONS_EN = {
     lieu: 'CERN (Geneva)',
     resume: 'Pages joined by links and readable anywhere: the Web opens the Internet to everyone.',
   },
+  'cellules-reprogrammees': {
+    nom: 'Reprogrammed stem cells',
+    inventeur: 'Shinya Yamanaka and his team',
+    lieu: 'Japan',
+    resume:
+      'Adult mouse cells return to a stem-cell state, opening a new way to study living organisms.',
+  },
+  crispr: {
+    nom: 'CRISPR-Cas9 genetic scissors',
+    inventeur: 'Emmanuelle Charpentier and Jennifer Doudna',
+    lieu: 'International collaboration',
+    resume:
+      'A programmable tool cuts DNA at a chosen spot and opens new frontiers in medical research.',
+  },
+  philae: {
+    nom: 'Philae lands on a comet',
+    inventeur: 'The Rosetta mission teams',
+    lieu: 'Comet 67P, European mission',
+    resume: 'A small lander reaches the surface of a comet to examine it up close.',
+  },
+  ligo: {
+    nom: 'First detection of gravitational waves',
+    inventeur: 'LIGO and Virgo collaborations',
+    lieu: 'United States and Europe',
+    resume: 'Detectors measure tiny ripples in spacetime caused by two colliding black holes.',
+  },
+  'image-trou-noir': {
+    nom: 'First image of a black hole shadow',
+    inventeur: 'The Event Horizon Telescope collaboration',
+    lieu: 'A global network of telescopes',
+    resume:
+      'Observatories combine their readings to reveal a glowing ring around the M87 black hole.',
+  },
+  'images-webb': {
+    nom: 'First scientific images from Webb',
+    inventeur: 'NASA, ESA and CSA teams',
+    lieu: 'James Webb Space Telescope',
+    resume:
+      'A first set of images and spectra unveils details of galaxies, nebulae and an exoplanet.',
+  },
+  webb: {
+    nom: 'First images from the James Webb telescope',
+    inventeur: 'NASA, ESA and CSA',
+    lieu: 'L2 point, 1.5 million km from Earth',
+    resume:
+      'An infrared space observatory reveals the first distant galaxies and exoplanet atmospheres.',
+  },
+  'bibliotheque-vivante': {
+    nom: 'The library of shared know-how',
+    inventeur: 'A collective of librarians and craftspeople imagined by the team',
+    lieu: 'Lille, in our story',
+    resume:
+      'In this imagined future, every neighbourhood preserves repair skills and passes them on accessibly.',
+  },
+  'balises-traduction': {
+    nom: 'Beacons that bridge languages',
+    inventeur: 'A linguists’ cooperative imagined by the team',
+    lieu: 'Dakar, in our story',
+    resume:
+      'In our story, small offline kiosks share local stories in text, sign language and multiple tongues.',
+  },
+  'atelier-protheses': {
+    nom: 'The workshop of growing prosthetics',
+    inventeur: 'Patients and makers imagined by the team',
+    lieu: 'Lyon, in our story',
+    resume:
+      'We imagine modular parts adjusted and repaired together to grow with a child rather than replace everything.',
+  },
+  'batterie-villages': {
+    nom: 'The shared village battery',
+    inventeur: 'An alliance of villages imagined by the team',
+    lieu: 'The Cévennes, in our story',
+    resume:
+      'In this invented memory, repairable batteries pool solar surplus and explain how they work to everyone.',
+  },
+  'tram-reparable': {
+    nom: 'The modular, repairable tram',
+    inventeur: 'A workshop of transport engineers imagined by the team',
+    lieu: 'Nantes, in our story',
+    resume:
+      'We imagine a quiet tram built from standard parts designed to stay serviceable for decades.',
+  },
+  'beton-respirant': {
+    nom: 'Breathable concrete',
+    inventeur: 'A collective of masons and biologists imagined by the team',
+    lieu: 'Marseille, in our story',
+    resume: 'In this imagined future, porous, repairable walls cool down cities during heatwaves.',
+  },
+  'cinema-tactile': {
+    nom: 'Tactile and audio-described cinema',
+    inventeur: 'An association of sound designers and audiences imagined by the team',
+    lieu: 'Montreal, in our story',
+    resume:
+      'In our story, gentle vibrations and live description let every viewer feel the rhythm of a film.',
+  },
+  'atlas-partage': {
+    nom: 'The open-access climate atlas',
+    inventeur: 'An international network of citizen observatories imagined by the team',
+    lieu: 'Online and in public libraries, in our story',
+    resume:
+      'In this invented memory, open maps gather water and soil observations readable without specialist tools.',
+  },
+  'atlas-2046': {
+    nom: 'The living climate atlas',
+    inventeur: 'A citizen collective imagined by the team',
+    lieu: 'Everywhere, in our story',
+    resume:
+      'An open, shared memory of local climate actions carried out across twenty years of cooperation.',
+  },
 }
 
 // Lieux et décor du plan « Le Grand Palais » (src/casino/plan.js), indexés par leur texte
@@ -188,6 +303,7 @@ export const LIEUX_EN = {
   'Salle de la Roulette →': 'Roulette room →',
   '▲ Bar & Salon VIP ▲': '▲ Bar & VIP lounge ▲',
   Accueil: 'Reception',
+  'Wagon-musée de la navette': 'Shuttle museum car',
   'Bar Lounge': 'Lounge bar',
   'Claire, hôtesse': 'Claire, host',
   'Marc, croupier': 'Marc, dealer',

@@ -73,8 +73,9 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
   await favicon.arrayBuffer()
 
   for (const [chemin, attendu, illustration] of [
-    ['inventions', /Le World Wide Web/, /VITRINE DU MUSÉE/],
-    ['inventions/web', /Tim Berners-Lee/, /CARTEL DU MUSÉE/],
+    ['inventions', /Les premières images scientifiques de Webb/, /VITRINE DU MUSÉE/],
+    ['inventions/images-webb', /NASA, ESA/, /CARTEL DU MUSÉE/],
+    ['inventions/atlas-partage', /Souvenir du futur/, /CARTEL DU MUSÉE/],
     ['souvenirs', /Aucun souvenir/, /ÉPINGLES/],
     ['palais', /Bar Lounge & Machines à sous/, /BAR LOUNGE/],
     ['palais/accueil', /Claire, hôtesse/, /RÉCEPTION/],
@@ -100,8 +101,8 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
 
   for (const [id, statut] of [
     ['inconnu', 404],
-    ['web', 201],
-    ['web', 200],
+    ['images-webb', 201],
+    ['images-webb', 200],
   ]) {
     const reponse = await fetch(new URL('souvenirs', url), {
       method: 'POST',
@@ -112,9 +113,9 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
     await reponse.text()
   }
   const mur = await fetch(new URL('souvenirs', url), { headers: curl })
-  assert.match(await mur.text(), /Le World Wide Web/)
+  assert.match(await mur.text(), /Les premières images scientifiques de Webb/)
   const api = await fetch(new URL('api/souvenirs', url))
-  assert.deepEqual(await api.json(), ['web'])
+  assert.deepEqual(await api.json(), ['images-webb'])
 
   for (const id of ['jackpot', 'cartes', 'roulette', 'roue']) {
     const chemin = new URL(`jeux/${id}`, url)
@@ -131,8 +132,13 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
     let [action] = enCours.choix[0]
     const invention =
       id === 'roulette' &&
-      INVENTIONS.find((item) => enCours.lignes.includes(`Invention tirée : ${item.nom}`))
-    if (invention) action = String(invention.annee < 2006 ? 1 : invention.annee <= 2026 ? 2 : 3)
+      INVENTIONS.find((item) =>
+        enCours.lignes.some((ligne) => ligne.startsWith(`Invention tirée : ${item.nom}`)),
+      )
+    if (invention)
+      action = enCours.choix.find(([, libelle]) =>
+        libelle.startsWith(invention.annee <= 2026 ? 'Réussites' : 'Souvenirs fictifs'),
+      )[0]
     const reponse = await fetch(chemin, {
       method: 'POST',
       headers: curl,

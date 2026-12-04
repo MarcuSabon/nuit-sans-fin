@@ -4,10 +4,10 @@
 // Tout est immobile : rien à redessiner tant que le visiteur ne bouge pas.
 import { useEffect, useMemo } from 'react'
 import { BackSide, BufferGeometry, Float32BufferAttribute } from 'three'
-import { useLiberer } from './atelier'
-import Lot from './Lot'
-import { Z_TRAIN } from './plan'
-import { hasard, nuance, textureCiel } from './textures'
+import { useLiberer } from '../atelier'
+import Lot from '../Lot'
+import { Z_TRAIN } from '../plan'
+import { hasard, nuance, textureCiel } from '../textures'
 
 const RAYON_CIEL = 190
 const X_PORTAIL = 62

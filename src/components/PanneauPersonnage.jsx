@@ -87,7 +87,7 @@ function Anecdote() {
 function Bilan() {
   const { jetons, decouvertes } = useProgression()
   const { t } = useTraduction(TEXTES)
-  const nb = Object.keys(decouvertes).length
+  const nb = INVENTIONS.filter((inv) => decouvertes[inv.id]).length
   return <p className="pnj-bilan">{t('bilan', { jetons, nb, total: INVENTIONS.length })}</p>
 }
 

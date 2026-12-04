@@ -58,6 +58,8 @@ const fr = {
 
   'annonce.region': 'Annonce de la traversée',
   'annonce.fermer': 'Fermer l’annonce',
+  'annonce.famille': 'Rejoindre la table',
+  'annonce.plusTard': 'Plus tard',
 
   'indicateur.nom': ({ etat, simule, marche }) => `Réseau : ${etat}${simule}. ${marche}`,
   'indicateur.etat.en-ligne': 'en ligne',
@@ -156,6 +158,8 @@ const en = {
 
   'annonce.region': 'Crossing announcement',
   'annonce.fermer': 'Close the announcement',
+  'annonce.famille': 'Join the table',
+  'annonce.plusTard': 'Later',
 
   'indicateur.nom': ({ etat, simule, marche }) => `Network: ${etat}${simule}. ${marche}`,
   'indicateur.etat.en-ligne': 'online',

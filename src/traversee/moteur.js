@@ -147,17 +147,6 @@ export function palettesTraitees() {
   }
 }
 
-/**
- * Demande le tableau à palettes hors scénario (fin de l'arrivée en navette).
- * fondu : version courte en fondu, mots déjà traduits (arrivée sans 3D).
- */
-export function jouerPalettes(vers, { fondu = false } = {}) {
-  mettreAJour({
-    ...etat,
-    palettes: { vers, n: (etat.palettes?.n ?? 0) + 1, quand: Date.now(), traite: false, fondu },
-  })
-}
-
 // Déclenche tous les événements dont l'heure (t, en ms) est passée. Après un long
 // rechargement, plusieurs événements peuvent tomber d'un coup : tous leurs effets
 // s'appliquent, seule la dernière annonce s'affiche.

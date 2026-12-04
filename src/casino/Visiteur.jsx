@@ -18,6 +18,7 @@ import {
   LONGUEUR_PAS,
   machineRegardee,
   personnageRegarde,
+  porteRegardee,
   placeDevant,
   SENSIBILITE_DOIGT,
   SENSIBILITE_SOURIS,
@@ -27,6 +28,8 @@ import {
   VITESSE_ROTATION,
 } from './deplacement'
 import { toucheHorsVisite } from './clavier'
+import { creerVerrou, mouvementAberrant } from '../lib/verrouSouris'
+import { feeRegardee } from './fee'
 import { usePrefereMoinsDeMouvement } from '../hooks/usePrefereMoinsDeMouvement'
 import { MACHINES } from './machines/registre'
 import { zoneA } from './plan'
@@ -90,7 +93,9 @@ function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
 
   useEffect(() => {
     const surface = gl.domElement
-    const verrouille = () => document.pointerLockElement === surface
+    // Relance après Échap, mouvements bruts, sauts aberrants : voir src/lib/verrouSouris.js.
+    const verrou = creerVerrou(surface, { onChange: (v) => immersion(v) })
+    const verrouille = verrou.verrouille
     let doigt = null // dernière position du doigt pendant un glissé tactile
 
     function tourner(dx, dy, sensibilite) {
@@ -101,10 +106,7 @@ function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
       invalidate()
     }
 
-    function verrouiller() {
-      // Peut échouer (navigateur qui refuse, ou Échap pressé il y a moins d'une seconde).
-      Promise.resolve(surface.requestPointerLock?.()).catch(() => {})
-    }
+    const verrouiller = verrou.verrouiller
     function clic() {
       if (verrouille()) return clicVerrouille()
       verrouiller()
@@ -112,10 +114,8 @@ function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
     // La page peut relancer la visite (bouton « Retour dans la salle » d'un jeu).
     if (entrerRef) entrerRef.current = verrouiller
     function souris(e) {
-      if (verrouille()) tourner(e.movementX, e.movementY, SENSIBILITE_SOURIS)
-    }
-    function changementVerrou() {
-      immersion(verrouille())
+      if (verrouille() && !mouvementAberrant(e))
+        tourner(e.movementX, e.movementY, SENSIBILITE_SOURIS)
     }
     function doigtPose(e) {
       if (e.pointerType === 'touch') doigt = { x: e.clientX, y: e.clientY }
@@ -133,7 +133,6 @@ function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
     window.addEventListener('pointerup', doigtLeve)
     window.addEventListener('pointercancel', doigtLeve)
     document.addEventListener('mousemove', souris)
-    document.addEventListener('pointerlockchange', changementVerrou)
     return () => {
       surface.removeEventListener('click', clic)
       surface.removeEventListener('pointerdown', doigtPose)
@@ -141,9 +140,8 @@ function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
       window.removeEventListener('pointerup', doigtLeve)
       window.removeEventListener('pointercancel', doigtLeve)
       document.removeEventListener('mousemove', souris)
-      document.removeEventListener('pointerlockchange', changementVerrou)
       if (entrerRef) entrerRef.current = null
-      if (verrouille()) document.exitPointerLock()
+      verrou.detacher()
     }
   }, [gl, invalidate, etat, entrerRef])
 }
@@ -159,6 +157,9 @@ export default function Visiteur({
   suiviRef,
   onPersonnage,
   onParler,
+  onFeeRegardee,
+  onParlerFee,
+  feePosRef,
   positionRef,
 }) {
   const invalidate = useThree((s) => s.invalidate)
@@ -175,18 +176,21 @@ export default function Visiteur({
   const regardee = useRef(undefined)
   const zoneActuelle = useRef(undefined)
   const personnage = useRef(undefined)
+  const feeVisee = useRef(false)
   useRegard(etat, {
     bloque,
-    // Clic : jouer à la machine visée, sinon parler au personnage visé.
+    // Clic : jouer à la machine visée, discuter avec la fée visée, sinon parler au personnage visé.
     onClic: () =>
       regardee.current
         ? onJouer(regardee.current)
-        : personnage.current && onParler?.(personnage.current),
+        : feeVisee.current
+          ? onParlerFee?.()
+          : personnage.current && onParler?.(personnage.current),
     onImmersion,
     entrerRef,
   })
 
-  // Machine choisie (« Faites vos jeux ») : le visiteur s'y rend s'il ne la regarde pas déjà.
+  // Machine choisie (lien /?machine=…) : le visiteur s'y rend s'il ne la regarde pas déjà.
   useEffect(() => {
     const machine = MACHINES.find((m) => m.id === focus)
     const { x, z, cap } = etat.current
@@ -239,7 +243,16 @@ export default function Visiteur({
       regardee.current = id
       onRegardee(id)
     }
-    const pnj = id ? null : personnageRegarde(e.x, e.z, e.cap) // une machine passe avant
+    const regardeFee = !id && feeRegardee(e.x, e.z, e.cap, feePosRef?.current)
+    if (regardeFee !== feeVisee.current) {
+      feeVisee.current = regardeFee
+      onFeeRegardee?.(regardeFee)
+    }
+    // Une machine et la fée passent avant un personnage, qui passe avant la porte du wagon-musée.
+    const pnj =
+      id || regardeFee
+        ? null
+        : (personnageRegarde(e.x, e.z, e.cap) ?? porteRegardee(e.x, e.z, e.cap))
     if (pnj !== personnage.current) {
       personnage.current = pnj
       onPersonnage?.(pnj)
@@ -252,7 +265,7 @@ export default function Visiteur({
       onZone?.(zone)
     }
     suiviRef?.current?.(e.x, e.z, e.cap)
-    if (positionRef) positionRef.current = { x: e.x, z: e.z }
+    if (positionRef) positionRef.current = { x: e.x, z: e.z, cap: e.cap }
 
     const enMouvement = deplacement || rotation || e.hauteur > 0 || e.vitesseVerticale
     if (enMouvement || e.intensitePas || e.yeux !== yeuxVises) invalidate()

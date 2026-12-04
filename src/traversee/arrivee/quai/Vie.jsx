@@ -4,10 +4,10 @@
 // continue) et restent immobiles si le visiteur préfère réduire les animations.
 import { useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
-import { useModele } from '../../casino/modeles'
-import { placer } from './atelier'
-import Lot from './Lot'
-import { PIGEONS, PLANTES, VALISES, VOYAGEURS } from './plan'
+import { useModele } from '../../../casino/modeles'
+import { placer } from '../atelier'
+import Lot from '../Lot'
+import { PIGEONS, PLANTES, VALISES, VOYAGEURS } from '../plan'
 
 const PAS_PIGEONS = 450
 

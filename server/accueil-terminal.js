@@ -3,6 +3,9 @@ import { ZONES } from '../src/casino/plan.js'
 import { MACHINES, VUES_SALLES, contenuPalais, dessinerPalais } from './plan-terminal.js'
 import { creerJeux } from './jeux-terminal.js'
 
+const libelleInvention = (inv) =>
+  inv.fiction ? `${inv.nom} — Souvenir du futur (fiction)` : inv.nom
+
 // Or, néon et tapis rouge reprennent les couleurs de la salle 3D dans theme.css.
 const OR = '48;2;20;12;16;38;2;212;175;55'
 const NEON = '48;2;20;12;16;38;2;255;63;164'
@@ -40,12 +43,12 @@ Explorez le casino et jouez pour redécouvrir les réussites de l'humanité.
 ${peindre(NEON, ' Commandes disponibles ')}
   Définissez URL avec l’adresse du serveur local (npm run dev ou preview) :
   le site en ligne (fichiers statiques) ne sert pas ce mode texte.
-  curl -sL --max-time 10 "$URL/"                 Accueil
-  curl -sL --max-time 10 "$URL/palais"           Plan et visites
-  curl -sL --max-time 10 "$URL/jeux"             Machines jouables
-  curl -sL --max-time 10 "$URL/inventions"       Catalogue
-  curl -sL --max-time 10 "$URL/inventions/webb"  Exemple de fiche
-  curl -sL --max-time 10 "$URL/souvenirs"        Mur des souvenirs
+  curl -sL --max-time 10 "$URL/"                     Accueil
+  curl -sL --max-time 10 "$URL/palais"               Plan et visites
+  curl -sL --max-time 10 "$URL/jeux"                 Machines jouables
+  curl -sL --max-time 10 "$URL/inventions"           Catalogue
+  curl -sL --max-time 10 "$URL/inventions/crispr"    Exemple de fiche
+  curl -sL --max-time 10 "$URL/souvenirs"            Mur des souvenirs
 `
 
 function ecran(titre, contenu, illustration = []) {
@@ -204,7 +207,7 @@ function accueilTerminal(req, res, next, souvenirs, consulter) {
         ...[...INVENTIONS]
           .reverse()
           .flatMap((inv) => [
-            `${formaterAnnee(inv.annee, inv.environ).padEnd(20)}| ${inv.nom}`,
+            `${formaterAnnee(inv.annee, inv.environ).padEnd(20)}| ${libelleInvention(inv)}`,
             `  /inventions/${inv.id}`,
           ]),
         '',
@@ -221,7 +224,7 @@ function accueilTerminal(req, res, next, souvenirs, consulter) {
     const inv = getInvention(fiche[1])
     if (!inv) return repondre(res, 'Invention introuvable.\nCatalogue : /inventions\n', 404)
     corps = ecran(
-      inv.nom,
+      libelleInvention(inv),
       [
         `${formaterAnnee(inv.annee, inv.environ)} | ${inv.inventeur} | ${inv.lieu}`,
         '',
@@ -247,7 +250,7 @@ function accueilTerminal(req, res, next, souvenirs, consulter) {
         `${souvenirs.size} / ${INVENTIONS.length} souvenirs épinglés`,
         '',
         ...(souvenirs.size
-          ? [...souvenirs].map((id) => getInvention(id).nom)
+          ? [...souvenirs].map((id) => libelleInvention(getInvention(id)))
           : ['Aucun souvenir épinglé.']),
         '',
         'Catalogue : /inventions   Plan : /palais',

@@ -151,7 +151,10 @@ besoin dans sa PR ou son résumé. Pour cadrer un agent, commence ta demande par
 - `prefers-reduced-motion` respecté : pas d'animation de caméra, de rouleaux ni de balancement
   de marche.
 - Contraste ≥ 4.5:1, cibles cliquables ≥ 44 px, jamais d'information portée par la couleur seule.
-- Sons coupés par défaut, avec un bouton visible. Aucun flash de plus de 3 fois par seconde.
+- Ambiance sonore (musique lofi, bruits de casino) activée par défaut, choix de l'équipe : elle
+  ne démarre qu'au premier geste du visiteur, et un bouton « Son » toujours visible la coupe (choix
+  retenu). Les autres sons (ex. Casse-site) restent coupés par défaut. Aucun flash de plus de
+  3 fois par seconde.
 - Pas de limite de temps imposée. Règles et probabilités affichées avant de jouer.
 - Tester à 375 px de large, au zoom 200 %, au clavier seul.
 
@@ -245,8 +248,9 @@ La progression (jetons, découvertes) est stockée dans le navigateur (`localSto
   `public/modeles/CREDITS.md`, une entrée dans `MODELES` (`src/casino/modeles.js`, avec son
   échelle), puis `useModele(nom)`. Les couleurs de sa palette sont adaptées à la charte
   automatiquement.
-- **Bonus casino visés** : 404 « Rien ne va plus » et mode aléatoire « Faites vos jeux »
-  (faits sur `dev`), sons, avatars-jetons, code Konami → jackpot, favicon en jeton.
+- **Bonus casino visés** : 404 « Rien ne va plus », musique et bruits de casino (faits sur
+  `dev`), avatars-jetons, code Konami → jackpot, favicon en jeton. Le mode aléatoire « Faites vos
+  jeux » a été retiré avec la barre du casino.
 
 ## 12. Avant de dire « terminé »
 

@@ -1,7 +1,7 @@
 // Menu affiché à l'arrivée et à chaque Échap : rappelle les touches et relance la visite.
 import { useEffect, useRef } from 'react'
 import { useTraduction } from '../i18n/useTraduction'
-import { ouvrirRegie } from '../traversee/ouvertureRegie'
+import Mascotte from './mascotte/Mascotte.jsx'
 
 // Clés du dictionnaire (src/i18n/dictionnaire.js). Les lettres restent telles quelles :
 // ZQSD est la position des touches sur un clavier AZERTY (WASD en QWERTY).
@@ -12,14 +12,11 @@ const TOUCHES = [
   { touches: ['touche.espace'], action: 'menu.sauter' },
   { touches: ['E'], action: 'menu.accroupir' },
   { touches: ['touche.clic', 'F'], action: 'menu.jouer' },
+  { touches: ['M'], action: 'menu.fee' },
   { touches: ['touche.echap'], action: 'menu.ouvrir' },
 ]
 
-/**
- * onArriver : à la première ouverture, propose l'arrivée en navette à côté de « Entrer ».
- * onRevoirArrivee : ensuite, propose de revoir l'arrivée.
- */
-export default function MenuPause({ premiereFois, onEntrer, onRevoirArrivee, onArriver }) {
+export default function MenuPause({ premiereFois, onEntrer }) {
   const bouton = useRef(null)
   const { t, langue } = useTraduction()
   // Une lettre seule s'affiche telle quelle ; un nom de touche est traduit.
@@ -45,32 +42,8 @@ export default function MenuPause({ premiereFois, onEntrer, onRevoirArrivee, onA
           <button ref={bouton} className="btn" onClick={onEntrer}>
             {premiereFois ? t('menu.entrer') : t('menu.reprendre')}
           </button>
-          {onArriver && (
-            <button
-              className="btn btn-secondary"
-              onClick={onArriver}
-              aria-describedby="menu-arriver-aide"
-            >
-              <span aria-hidden="true">🚆</span> {t('menu.arriverNavette')}
-            </button>
-          )}
         </div>
-        {onArriver && (
-          <p id="menu-arriver-aide" className="hint">
-            {t('menu.arriverAide')}
-          </p>
-        )}
-        <h3>{t('menu.traversee')}</h3>
-        <div className="row">
-          <button className="btn btn-secondary btn-small" onClick={ouvrirRegie}>
-            <span aria-hidden="true">🚆</span> {t('menu.tableau')}
-          </button>
-          {onRevoirArrivee && !onArriver && (
-            <button className="btn btn-secondary btn-small" onClick={onRevoirArrivee}>
-              <span aria-hidden="true">🚉</span> {t('menu.revoirArrivee')}
-            </button>
-          )}
-        </div>
+        <Mascotte />
         <h3>{t('menu.touches')}</h3>
         <dl className="casino-menu-touches">
           {TOUCHES.map(({ touches, action }) => (

@@ -12,6 +12,7 @@ import {
   MACHINES_DECOR,
   PERSONNAGES,
   PLANTES,
+  PORTE_MUSEE,
   TABLES_BLACKJACK,
   TABLES_ROULETTE,
   TABLES_VIP,
@@ -123,6 +124,33 @@ function Personnage({ nom, x, z, rotation, modele, rehausseur = 0 }) {
 const milieu = (b) => (b.x1 + b.x2) / 2
 const BAR_HAUTEUR = 1.18 // dessus des comptoirs (bar, accueil)
 
+/** Porte dorée du mur sud : retour au wagon-musée de la navette (lumière derrière le cadre). */
+function PorteMusee({ texte }) {
+  const c = useCouleursCasino()
+  const { x, z, largeur } = PORTE_MUSEE
+  const h = 2.6
+  return (
+    <group position={[x, 0, z - 0.02]}>
+      <mesh position={[0, h / 2, 0]} rotation-y={Math.PI}>
+        <planeGeometry args={[largeur, h]} />
+        <meshBasicMaterial color={c.or} toneMapped={false} />
+      </mesh>
+      {[-1, 1].map((cote) => (
+        <mesh key={cote} position={[(cote * (largeur + 0.2)) / 2, h / 2, -0.05]}>
+          <boxGeometry args={[0.2, h + 0.2, 0.2]} />
+          <meshStandardMaterial color={c.or} metalness={0.6} roughness={0.35} />
+        </mesh>
+      ))}
+      <mesh position={[0, h + 0.1, -0.05]}>
+        <boxGeometry args={[largeur + 0.4, 0.2, 0.2]} />
+        <meshStandardMaterial color={c.or} metalness={0.6} roughness={0.35} />
+      </mesh>
+      <pointLight position={[0, 2, -0.8]} intensity={4} distance={6} color={c.or} />
+      <Etiquette texte={texte} position={[0, h + 0.55, -0.1]} hauteur={0.26} />
+    </group>
+  )
+}
+
 export default function Decor() {
   const c = useCouleursCasino()
   const { lieu } = useContenus()
@@ -131,6 +159,8 @@ export default function Decor() {
       {MACHINES_DECOR.map(({ x, z, rotation }, i) => (
         <Objet key={i} nom="machineASous" x={x} z={z} rotation={rotation} />
       ))}
+
+      <PorteMusee texte={lieu('Wagon-musée de la navette').texte} />
 
       {TABLES_BLACKJACK.map((t, i) => (
         <Table key={`bj${i}`} zone={t} tapis={c.tapis} />

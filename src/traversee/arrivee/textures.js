@@ -1,4 +1,4 @@
-// Textures du quai dessinées dans de petits canvas 2D (≤ 512 px) : aucun fichier image à
+// Textures du quai et du wagon dessinées dans de petits canvas 2D (≤ 512 px) : aucun fichier image à
 // télécharger, et toutes les couleurs viennent de la charte (couleurs passées en paramètre).
 // Chaque fonction renvoie une CanvasTexture neuve ; le composant qui la crée la libère.
 import { CanvasTexture, Color, RepeatWrapping, SRGBColorSpace } from 'three'
@@ -14,14 +14,14 @@ export function melange(a, b, t) {
   return `#${new Color(a).lerp(new Color(b), t).getHexString()}`
 }
 
-function toile(largeur, hauteur) {
+export function toile(largeur, hauteur) {
   const canvas = document.createElement('canvas')
   canvas.width = largeur
   canvas.height = hauteur
   return { canvas, ctx: canvas.getContext('2d') }
 }
 
-function texture(canvas, { repetition } = {}) {
+export function texture(canvas, { repetition } = {}) {
   const t = new CanvasTexture(canvas)
   t.colorSpace = SRGBColorSpace
   t.anisotropy = 4
@@ -42,7 +42,7 @@ export function hasard(graine) {
   }
 }
 
-const police = (graisse, taille) =>
+export const police = (graisse, taille) =>
   `${graisse} ${taille}px ${getComputedStyle(document.body).fontFamily}`
 
 /** Carrelage discret du quai : 4 × 4 dalles de 50 cm par motif (2 m). */
@@ -271,6 +271,164 @@ export function textureDistributeur({ fond, or, rouge, creme, violet }) {
       ctx.fillStyle = couleurs[(i + rang) % couleurs.length]
       ctx.fillRect(12 + i * 22, 14 + rang * 40, 12, 26)
     }
+  }
+  return texture(canvas)
+}
+
+// --- Wagon ---
+
+/** Tissu des sièges : trame serrée et petits losanges dorés (motif de 128 px, répété). */
+export function textureTissu(base, motif, repetition) {
+  const { canvas, ctx } = toile(128, 128)
+  ctx.fillStyle = base
+  ctx.fillRect(0, 0, 128, 128)
+  const r = hasard(11)
+  for (let y = 0; y < 128; y += 2) {
+    ctx.fillStyle = nuance(base, (r() - 0.5) * 0.18)
+    ctx.fillRect(0, y, 128, 1)
+  }
+  ctx.fillStyle = motif
+  for (let i = 0; i < 4; i++) {
+    for (let j = 0; j < 4; j++) {
+      const x = 16 + i * 32 + (j % 2) * 16
+      const y = 16 + j * 32
+      ctx.beginPath()
+      ctx.moveTo(x, y - 4)
+      ctx.lineTo(x + 4, y)
+      ctx.lineTo(x, y + 4)
+      ctx.lineTo(x - 4, y)
+      ctx.fill()
+    }
+  }
+  return texture(canvas, { repetition })
+}
+
+/** Moquette de l'allée : fond rouge, liseré doré sur les bords, petits jetons. */
+export function textureMoquette(rouge, or, repetition) {
+  const { canvas, ctx } = toile(128, 128)
+  ctx.fillStyle = nuance(rouge, -0.2)
+  ctx.fillRect(0, 0, 128, 128)
+  const r = hasard(5)
+  for (let k = 0; k < 400; k++) {
+    ctx.fillStyle = nuance(rouge, (r() - 0.5) * 0.3)
+    ctx.fillRect(r() * 128, r() * 128, 2, 2)
+  }
+  ctx.fillStyle = or
+  ctx.fillRect(0, 0, 128, 8)
+  ctx.fillRect(0, 120, 128, 8)
+  ctx.strokeStyle = nuance(or, -0.2)
+  ctx.lineWidth = 3
+  ctx.beginPath()
+  ctx.arc(64, 64, 18, 0, Math.PI * 2)
+  ctx.stroke()
+  return texture(canvas, { repetition })
+}
+
+/** Plaque au-dessus de la porte du casino : deux lignes, FR et EN, avec une flèche. */
+export function texturePlaque({ fond, or, creme }, lignes) {
+  const { canvas, ctx } = toile(512, 160)
+  ctx.fillStyle = fond
+  ctx.fillRect(0, 0, 512, 160)
+  ctx.strokeStyle = or
+  ctx.lineWidth = 6
+  ctx.strokeRect(6, 6, 500, 148)
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = or
+  ctx.font = police(800, 40)
+  ctx.fillText(lignes[0], 256, 58, 470)
+  ctx.fillStyle = creme
+  ctx.font = police('italic 600', 32)
+  ctx.fillText(lignes[1], 256, 112, 470)
+  return texture(canvas)
+}
+
+/** Plateau du jeu de la table familiale : un tunnel en cases, de la France à l'Angleterre. */
+export function texturePlateau({ creme, or, rouge, violet, mer, fond }) {
+  const { canvas, ctx } = toile(256, 256)
+  ctx.fillStyle = creme
+  ctx.fillRect(0, 0, 256, 256)
+  ctx.fillStyle = mer
+  ctx.fillRect(16, 16, 224, 224)
+  ctx.strokeStyle = or
+  ctx.lineWidth = 6
+  ctx.strokeRect(16, 16, 224, 224)
+  // Chemin en spirale carrée : 12 cases.
+  const cases = [
+    [40, 200],
+    [80, 200],
+    [120, 200],
+    [160, 200],
+    [200, 200],
+    [200, 160],
+    [200, 120],
+    [200, 80],
+    [200, 40],
+    [160, 40],
+    [120, 40],
+    [80, 40],
+  ]
+  cases.forEach(([x, y], i) => {
+    ctx.fillStyle = i < 6 ? rouge : violet
+    ctx.fillRect(x - 16, y - 16, 32, 32)
+    ctx.fillStyle = creme
+    ctx.font = police(700, 16)
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(String(i + 1), x, y + 1)
+  })
+  ctx.fillStyle = fond
+  ctx.font = police(800, 22)
+  ctx.fillText('FR ⇄ UK', 120, 120)
+  return texture(canvas)
+}
+
+/** Découpe un texte en lignes d'au plus `largeur` pixels (police déjà choisie). */
+function couper(ctx, texte, largeur) {
+  const lignes = []
+  let ligne = ''
+  for (const mot of texte.split(' ')) {
+    const essai = ligne ? `${ligne} ${mot}` : mot
+    if (ctx.measureText(essai).width > largeur && ligne) {
+      lignes.push(ligne)
+      ligne = mot
+    } else ligne = essai
+  }
+  lignes.push(ligne)
+  return lignes
+}
+
+/** Cartel d'une vitrine du wagon-musée : symbole, année, nom, résumé, mention. */
+export function textureCartel(
+  { fond, or, creme },
+  { symbole, annee, nom, resume, mention, fiction },
+) {
+  const { canvas, ctx } = toile(320, 420)
+  ctx.fillStyle = fond
+  ctx.fillRect(0, 0, 320, 420)
+  ctx.strokeStyle = or
+  ctx.lineWidth = 5
+  ctx.strokeRect(8, 8, 304, 404)
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.font = police(400, 60)
+  ctx.fillText(symbole, 160, 62)
+  ctx.fillStyle = or
+  ctx.font = police(800, 34)
+  ctx.fillText(annee, 160, 126)
+  ctx.fillStyle = creme
+  ctx.font = police(700, 24)
+  const titre = couper(ctx, nom, 280).slice(0, 3)
+  titre.forEach((l, i) => ctx.fillText(l, 160, 170 + i * 28, 290))
+  ctx.font = police(400, 17)
+  const y = 186 + titre.length * 28
+  couper(ctx, resume, 280)
+    .slice(0, 6)
+    .forEach((l, i) => ctx.fillText(l, 160, y + i * 22, 290))
+  if (mention) {
+    ctx.fillStyle = fiction ? or : creme
+    ctx.font = police('italic 700', 17)
+    ctx.fillText(mention, 160, 390, 290)
   }
   return texture(canvas)
 }

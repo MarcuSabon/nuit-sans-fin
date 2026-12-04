@@ -12,17 +12,19 @@ const fr = {
   'layout.lienSouvenirs': 'Le mur des souvenirs',
   'layout.langue': 'English',
   'layout.langueAide': 'Switch to English',
-  'layout.outils': 'Réseau et langue',
+  'layout.outils': 'Réseau, langue et son',
+  'son.coupe': 'Son coupé',
+  'son.actif': 'Son activé',
+  'son.activer': 'Activer la musique et les bruits du casino',
+  'son.couper': 'Couper la musique et les bruits du casino',
   'erreur.page':
     "Cette page n'a pas pu s'afficher. Le reste du site reste disponible : essaie de recharger la page.",
   'erreur.recharger': 'Recharger la page',
   chargement: 'Chargement…',
 
-  // Barre du casino
+  // Casino : titre de la page (lecteurs d'écran) et compteur de jetons
   'barre.titre': 'Le Casino des Inventions',
   'barre.motJetons': ({ n }) => `jeton${n > 1 ? 's' : ''}`,
-  'barre.decouvertes': ({ n, total }) => `${n} / ${total} inventions découvertes`,
-  'barre.aleatoire': 'Faites vos jeux',
 
   // Casino
   'casino.ouverture': 'Ouverture du casino…',
@@ -33,6 +35,7 @@ const fr = {
   'casino.reessayer3D': 'Réessayer la 3D',
   'casino.jouer': 'Jouer',
   'casino.parler': 'Parler',
+  'casino.versMusee': 'Retourner au wagon-musée',
   'casino.toucheClic': 'clic',
   'casino.menuTouches': 'menu et touches',
 
@@ -40,9 +43,6 @@ const fr = {
   'menu.bienvenue': 'Bienvenue au Casino des Inventions',
   'menu.pause': 'Pause',
   'menu.entrer': 'Entrer dans le casino',
-  'menu.arriverNavette': 'Arriver en navette (2 min)',
-  'menu.arriverAide':
-    'Une courte balade en 3D : le quai de Coquelles, la navette, puis le tunnel sous la Manche. Le site passe ensuite en anglais.',
   'menu.reprendre': 'Reprendre la visite',
   'menu.touches': 'Les touches',
   'menu.deplacer': 'Se déplacer (ou flèches ↑ ↓)',
@@ -50,15 +50,17 @@ const fr = {
   'menu.courir': 'Courir',
   'menu.sauter': 'Sauter',
   'menu.accroupir': "S'accroupir (maintenir)",
-  'menu.jouer': 'Jouer à la machine visée, parler à un personnage',
+  'menu.jouer': 'Jouer à la machine visée, discuter avec Mémo ou un personnage',
+  'menu.fee': 'Appeler Mémo (fée guide) devant soi / discuter',
+  'fee.nom': 'Mémo (fée guide)',
+  'fee.discuter': 'Discuter',
+  'fee.appelerCourt': 'appeler Mémo',
+  'fee.appel': 'Hé, écoute ! Mémo flotte devant toi. Appuie sur F, Clic ou M pour discuter.',
   'guide.depart': ({ nom }) => `Claire t'emmène : ${nom}. Suis-la, ou suis la ligne dorée au sol.`,
   'guide.arrivee': ({ nom }) => `Te voici devant ${nom}. Clic ou F pour jouer.`,
   'menu.ouvrir': 'Ouvrir ce menu',
-  'menu.traversee': 'Traversée sous la Manche',
-  'menu.tableau': 'Tableau de bord de la traversée',
-  'menu.revoirArrivee': 'Revoir l’arrivée en navette',
 
-  // Liste des machines (menu Échap, lien d'évitement, secours si la 3D est en panne)
+  // Liste des machines (écran de secours si la 3D est en panne)
   'liste.titre': 'Machines du musée',
   'liste.dejaJouee': 'Déjà jouée',
   'touche.souris': 'Souris',
@@ -112,7 +114,11 @@ const en = {
   'layout.lienSouvenirs': 'The memory wall',
   'layout.langue': 'Français',
   'layout.langueAide': 'Passer en français',
-  'layout.outils': 'Network and language',
+  'layout.outils': 'Network, language and sound',
+  'son.coupe': 'Sound off',
+  'son.actif': 'Sound on',
+  'son.activer': 'Turn on the music and casino sounds',
+  'son.couper': 'Turn off the music and casino sounds',
   'erreur.page':
     'This page could not be displayed. The rest of the site is still available: try reloading the page.',
   'erreur.recharger': 'Reload the page',
@@ -120,8 +126,6 @@ const en = {
 
   'barre.titre': 'The Casino of Inventions',
   'barre.motJetons': ({ n }) => `token${n === 1 ? '' : 's'}`,
-  'barre.decouvertes': ({ n, total }) => `${n} / ${total} inventions discovered`,
-  'barre.aleatoire': 'Place your bets',
 
   'casino.ouverture': 'Opening the casino…',
   'casino.sansWebgl': 'The 3D room is not available on this device: choose a machine below.',
@@ -129,15 +133,13 @@ const en = {
   'casino.reessayer3D': 'Retry 3D',
   'casino.jouer': 'Play',
   'casino.parler': 'Talk',
+  'casino.versMusee': 'Back to the museum car',
   'casino.toucheClic': 'click',
   'casino.menuTouches': 'menu and keys',
 
   'menu.bienvenue': 'Welcome to the Casino of Inventions',
   'menu.pause': 'Paused',
   'menu.entrer': 'Enter the casino',
-  'menu.arriverNavette': 'Arrive by shuttle (2 min)',
-  'menu.arriverAide':
-    'A short 3D walk: the Coquelles platform, the shuttle, then the Channel Tunnel. The site then switches to English.',
   'menu.reprendre': 'Resume the visit',
   'menu.touches': 'Keys',
   'menu.deplacer': 'Move (or arrows ↑ ↓)',
@@ -145,14 +147,16 @@ const en = {
   'menu.courir': 'Run',
   'menu.sauter': 'Jump',
   'menu.accroupir': 'Crouch (hold)',
-  'menu.jouer': 'Play the machine you are facing, talk to a character',
+  'menu.jouer': 'Play the machine you are facing, talk to Mémo or a character',
+  'menu.fee': 'Call Mémo (fairy guide) in front of you / talk',
+  'fee.nom': 'Mémo (fairy guide)',
+  'fee.discuter': 'Talk',
+  'fee.appelerCourt': 'call Mémo',
+  'fee.appel': 'Hey, listen! Mémo is hovering right in front of you. Press F, Click or M to talk.',
   'guide.depart': ({ nom }) =>
     `Claire is taking you to: ${nom}. Follow her, or follow the golden line on the floor.`,
   'guide.arrivee': ({ nom }) => `Here you are at ${nom}. Click or press F to play.`,
   'menu.ouvrir': 'Open this menu',
-  'menu.traversee': 'Channel crossing',
-  'menu.tableau': 'Crossing dashboard',
-  'menu.revoirArrivee': 'Replay the shuttle arrival',
 
   'liste.titre': 'Museum machines',
   'liste.dejaJouee': 'Already played',

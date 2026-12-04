@@ -195,30 +195,29 @@ select {
   flex-direction: column;
 }
 
-.barre-casino {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.barre-titre {
-  font-size: 1.1rem;
+/* Solde de jetons : en haut à gauche de la salle, par-dessus la 3D */
+.compteur-jetons {
+  position: absolute;
+  z-index: 2;
+  top: var(--space-3);
+  left: var(--space-3);
   margin: 0;
+  padding: var(--space-1) var(--space-3);
+  font-size: 1.05rem;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 2px solid var(--casino-or);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  pointer-events: none;
 }
 
-.barre-info {
-  margin: 0;
-}
-
-.barre-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-left: auto;
+/* Sans 3D : en tête de la liste des machines */
+.casino-scene-sans3d .compteur-jetons {
+  position: static;
+  justify-self: start;
+  margin: var(--space-3) var(--space-3) 0;
+  width: fit-content;
 }
 
 .casino-scene {
@@ -788,11 +787,12 @@ a.btn {
 
 /* ---------- Traversée sous la Manche ---------- */
 
-/* Transition douce des couleurs à l'entrée et à la sortie du tunnel */
+/* Les bordures accompagnent le changement de thème ; texte et fond basculent ensemble
+   pour conserver leur contraste pendant l'entrée et la sortie du tunnel. */
 @media (prefers-reduced-motion: no-preference) {
   body,
   .site-header,
-  .barre-casino,
+  .compteur-jetons,
   .liste-laterale,
   .carte-machine,
   .btn,
@@ -800,10 +800,7 @@ a.btn {
   .regie-traversee,
   .fenetre-reseau,
   .annonce-traversee {
-    transition:
-      background-color var(--traversee-duree-couleurs) ease,
-      color var(--traversee-duree-couleurs) ease,
-      border-color var(--traversee-duree-couleurs) ease;
+    transition: border-color var(--traversee-duree-couleurs) ease;
   }
 }
 
@@ -1156,12 +1153,12 @@ a.btn {
   touch-action: none;
 }
 
-/* Panneaux posés sur la 3D : fond plein, contraste assuré */
+/* Panneaux posés sur la 3D : fond plein, contraste assuré. Jamais plus de deux à la fois :
+   l'en-tête (replié en une ligne après quelques secondes) et une chose en bas (.arrivee-bas). */
 .arrivee-entete,
 .arrivee-conversation:not(:empty),
 .arrivee-touches,
 .arrivee-sous-titre:not(:empty) {
-  position: absolute;
   margin: 0;
   padding: var(--space-2) var(--space-3);
   color: var(--color-text);
@@ -1172,6 +1169,7 @@ a.btn {
 }
 
 .arrivee-entete {
+  position: absolute;
   top: var(--space-3);
   left: var(--space-3);
   display: grid;
@@ -1180,9 +1178,30 @@ a.btn {
   max-width: min(24rem, calc(100vw - 2 * var(--space-3)));
 }
 
+.arrivee-entete.replie {
+  padding-block: var(--space-1);
+}
+
+.arrivee-entete-ligne {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .arrivee-entete h2 {
   margin: 0;
   font-size: 1.1rem;
+}
+
+.arrivee-aide-bouton {
+  min-width: 2.75rem;
+  padding: 0;
+}
+
+.arrivee-entete-aide:not([hidden]) {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
 }
 
 .arrivee-entete p {
@@ -1196,9 +1215,46 @@ a.btn {
   right: var(--space-3);
 }
 
+/* Bas de l'écran : le rappel de la souris (petit), puis une seule chose à la fois. Le clic
+   traverse la zone jusqu'à la scène, sauf sur un bouton. */
+.arrivee-bas {
+  position: absolute;
+  bottom: var(--space-3);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(36rem, calc(100vw - 2 * var(--space-3)));
+  pointer-events: none;
+}
+
+.arrivee-bas button {
+  pointer-events: auto;
+}
+
+/* Rappel « Clique pour regarder » : petit, en bas, jamais devant le viseur. */
+.arrivee-cliquer {
+  margin: 0;
+  padding: 0.1rem var(--space-2);
+  font-size: 0.8rem;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Écran tactile : on regarde au doigt, pas de souris à verrouiller. */
+@media (hover: none) {
+  .arrivee-cliquer {
+    display: none;
+  }
+}
+
 .arrivee-bulle {
   position: absolute;
-  top: calc(50% + 2.5rem);
+  top: calc(50% + 4.5rem);
   left: 50%;
   transform: translateX(-50%);
 }
@@ -1213,12 +1269,9 @@ a.btn {
 }
 
 .arrivee-conversation:not(:empty) {
-  bottom: 5.5rem;
-  left: 50%;
-  transform: translateX(-50%);
   display: grid;
   gap: var(--space-2);
-  width: min(32rem, calc(100vw - 2 * var(--space-3)));
+  width: min(32rem, 100%);
 }
 
 .arrivee-conversation p {
@@ -1231,20 +1284,13 @@ a.btn {
 }
 
 .arrivee-touches {
-  bottom: var(--space-3);
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100vw - 2 * var(--space-3));
+  max-width: 100%;
   font-size: 0.85rem;
   text-align: center;
 }
 
 .arrivee-sous-titre:not(:empty) {
-  bottom: var(--space-4);
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(36rem, calc(100vw - 2 * var(--space-3)));
+  width: 100%;
   font-weight: 600;
   text-align: center;
 }
@@ -1320,6 +1366,135 @@ a.btn {
   .arrivee-touches {
     font-size: 0.75rem;
   }
+}
+
+.arrivee-entete .row {
+  gap: var(--space-2);
+}
+
+/* « Que faire ici ? » : toutes les actions du lieu, en boutons */
+.arrivee-que-faire {
+  width: min(26rem, calc(100vw - 2 * var(--space-3)));
+  padding: var(--space-4);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 2px solid var(--casino-or);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.arrivee-que-faire::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.arrivee-que-faire h2 {
+  margin: 0 0 var(--space-1);
+  font-size: 1.2rem;
+}
+
+.arrivee-que-faire ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arrivee-que-faire-touches {
+  margin: 0 0 var(--space-1);
+  font-size: 1rem;
+}
+
+.arrivee-que-faire ul .btn {
+  width: 100%;
+  min-height: 2.75rem;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+/* Pause en famille : La Jonction, jeu coopératif bilingue (table de jeu du wagon) */
+.jonction {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.jonction p {
+  margin: 0;
+}
+
+.jonction-illustration {
+  margin: 0;
+  font-size: 4rem;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.jonction-reglages {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.jonction-reglages fieldset {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.jonction .champ {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+.jonction .champ input {
+  min-height: 2.75rem;
+  max-width: 24rem;
+}
+
+.jonction-coupe {
+  margin: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.coupe-tunnel {
+  width: 100%;
+  max-width: 32rem;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.coupe-tunnel-texte {
+  font-size: 14px;
+}
+
+.jonction-tour {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.jonction-indice,
+.jonction .savais {
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border-left: 4px solid var(--casino-or);
+  border-radius: calc(var(--radius) / 2);
+}
+
+.jonction-indice ul {
+  margin: var(--space-1) 0 0;
+}
+
+.jonction .savais {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.jonction-resultat {
+  font-weight: 700;
 }
 
 /* ---------- Tableau à palettes (passage de la frontière) ---------- */
@@ -1610,10 +1785,6 @@ a.btn {
     padding: var(--space-2) var(--space-3);
   }
 
-  .barre-casino {
-    gap: var(--space-1) var(--space-3);
-  }
-
   /* Un seul lien de navigation, vers l'accueil : la marque y mène déjà. */
   .site-header nav {
     display: none;
@@ -1655,5 +1826,35 @@ a.btn {
     left: var(--space-2);
     bottom: var(--space-2);
     width: calc(100vw - 2 * var(--space-2));
+  }
+}
+
+/* Wagon-musée : pop-up « Vous avez tout débloqué ! » */
+.arrivee-tout-debloque {
+  text-align: center;
+}
+
+.arrivee-tout-debloque-symbole {
+  margin: 0;
+  font-size: 3rem;
+  line-height: 1.2;
+}
+
+.arrivee-tout-debloque h2 {
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+/* Arrivée en navette : le solde de jetons en haut au centre (l'aide est à gauche) */
+.compteur-jetons.arrivee-jetons {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  /* Sur mobile, l'aide descend sous la ligne du haut : le solde prend le coin gauche. */
+  .compteur-jetons.arrivee-jetons {
+    left: var(--space-3);
+    transform: none;
   }
 }

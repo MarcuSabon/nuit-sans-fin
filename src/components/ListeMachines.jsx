@@ -17,8 +17,14 @@ export const ID_LISTE_MACHINES = 'machines-du-musee'
  * le titre de la liste reçoit alors le focus.
  * Titre : niveau de titre (h2 par défaut, h3 dans le menu).
  */
-export default function ListeMachines({ onChoisir, focusDemande = 0, Titre = 'h2' }) {
+export default function ListeMachines({
+  onChoisir,
+  focusDemande = 0,
+  Titre = 'h2',
+  retourMachineId,
+}) {
   const titre = useRef(null)
+  const retour = useRef(null)
   const { t } = useTraduction()
   const { machine: traduire } = useContenus()
   const { jouees } = useMachinesJouees()
@@ -26,6 +32,10 @@ export default function ListeMachines({ onChoisir, focusDemande = 0, Titre = 'h2
   useEffect(() => {
     if (focusDemande) titre.current?.focus()
   }, [focusDemande])
+
+  useEffect(() => {
+    if (retourMachineId && !focusDemande) retour.current?.focus()
+  }, [retourMachineId, focusDemande])
 
   return (
     <nav
@@ -47,12 +57,22 @@ export default function ListeMachines({ onChoisir, focusDemande = 0, Titre = 'h2
           const jouee = jouees.includes(m.id)
           return (
             <li key={m.id}>
-              <button className="carte-machine" onClick={() => onChoisir(m.id)}>
+              <button
+                ref={m.id === retourMachineId ? retour : undefined}
+                aria-label={tm.nom.texte}
+                aria-describedby={`${m.id}-accroche${jouee ? ` ${m.id}-jouee` : ''}`}
+                className="carte-machine"
+                onClick={() => onChoisir(m.id)}
+              >
                 <Traduit valeur={tm.mecanique} className="carte-machine-mecanique" />
                 <Traduit valeur={tm.nom} className="carte-machine-nom" />
-                <Traduit valeur={tm.accroche} className="carte-machine-accroche" />
+                <Traduit
+                  id={`${m.id}-accroche`}
+                  valeur={tm.accroche}
+                  className="carte-machine-accroche"
+                />
                 {jouee && (
-                  <span className="carte-machine-jouee">
+                  <span id={`${m.id}-jouee`} className="carte-machine-jouee">
                     <span aria-hidden="true">✓</span> {t('liste.dejaJouee')}
                   </span>
                 )}
