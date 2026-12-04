@@ -8,6 +8,20 @@ Avant d'entrer dans le casino, le visiteur prend la navette sous la Manche. La t
 continue ensuite pendant qu'il joue : tunnel, réseau qui faiblit, passage de la frontière,
 petites surprises de bord. Le site doit rester agréable et utilisable quand le réseau disparaît.
 
+## Les événements demandés par la consigne
+
+| Événement de la consigne  | Ce qui se passe dans le Casino des Inventions                                           |
+| ------------------------- | --------------------------------------------------------------------------------------- |
+| 🌊 Remous sous la Manche  | L'écran (et la caméra dans le wagon) tremble légèrement ; rien en mouvement réduit      |
+| 🌑 Passage dans le tunnel | Mode sombre de toute l'interface, lumières tamisées dans le wagon, réseau simulé faible |
+| 🇬🇧 Contrôle britannique   | L'écran du wagon bascule ses palettes FR → EN et l'interface passe en anglais           |
+| 🇫🇷 Retour côté français   | Retour automatique au français                                                          |
+| 🎲 Pause en famille       | « La Jonction », jeu bilingue à deux équipes qui marche sans réseau (table du wagon)    |
+
+Hors connexion : le casino et ses jeux restent utilisables réseau coupé (service worker,
+« Préparer le voyage »), et chaque changement d'état est annoncé par une carte claire, lue par
+les lecteurs d'écran.
+
 ## Démo en deux minutes
 
 1. **Quai de Coquelles** : marcher (ZQSD), parler à l'agent, au douanier (tampon 🛂) et à
