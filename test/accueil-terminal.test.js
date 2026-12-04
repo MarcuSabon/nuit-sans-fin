@@ -116,7 +116,7 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
   const api = await fetch(new URL('api/souvenirs', url))
   assert.deepEqual(await api.json(), ['web'])
 
-  for (const id of ['jackpot', 'cartes', 'roulette', 'roue', 'navette']) {
+  for (const id of ['jackpot', 'cartes', 'roulette', 'roue']) {
     const chemin = new URL(`jeux/${id}`, url)
     const entree = await fetch(chemin, { headers: curl })
     assert.equal(entree.status, 200)

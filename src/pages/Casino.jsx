@@ -1,16 +1,18 @@
 // Page principale : le musée est un casino en 3D, visité à la première personne.
 // Le menu (à l'arrivée et sur Échap) fait « entrer » : la souris tourne alors le regard
 // (verrouillage du pointeur), ZQSD déplace, un clic ou F sur la machine visée ouvre son jeu.
-// La 3D est l'interface du jeu (règle 2 d'AGENTS.md). La liste des machines n'est pas une vue
-// 2D : c'est un raccourci du menu Échap (clavier, lecteur d'écran) et un écran de secours quand
-// la 3D est en panne (pas de WebGL, fichier 3D qui ne se charge pas), avec « Réessayer ».
+// La 3D est l'interface du jeu (règle 2 d'AGENTS.md). La liste des machines n'est qu'un écran
+// de secours quand la 3D est en panne (pas de WebGL, fichier 3D qui ne se charge pas), avec
+// « Réessayer ». Pour aller à une machine sans viser : Claire, l'hôtesse (« Suis-moi »).
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
-import { useLocation, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import BarreCasino from '../components/BarreCasino'
 import ErreurBoundary from '../components/ErreurBoundary'
-import ListeMachines, { ID_LISTE_MACHINES } from '../components/ListeMachines'
+import ListeMachines from '../components/ListeMachines'
 import MenuPause from '../components/MenuPause'
 import MiniCarte from '../components/MiniCarte'
+import MiniNavette from '../traversee/MiniNavette'
+import { finirArrivee } from '../traversee/arrivee/souvenir'
 import PanneauMachine from '../components/PanneauMachine'
 import PanneauPersonnage from '../components/PanneauPersonnage'
 import { PERSONNAGES } from '../casino/plan'
@@ -25,23 +27,56 @@ import { webglDisponible } from '../lib/webgl'
 // La 3D (three.js) est téléchargée à part, pour un premier affichage rapide.
 // Un nouveau lazy() à chaque essai : React garde en mémoire un chargement raté.
 const charger3D = () => lazy(() => import('../casino/Casino'))
+// L'arrivée en navette (3D) n'est téléchargée que si on la voit.
+const Arrivee = lazy(() => import('../traversee/arrivee/Arrivee'))
+
+const mouvementReduit = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+// L'arrivée en 3D se joue seulement avec WebGL et sans mouvement réduit ; sinon on passe
+// directement au tableau à palettes (version fondu), puis au casino.
+const arrivee3DPossible = () => webglDisponible() && !mouvementReduit()
 
 export default function Casino() {
   const [webgl] = useState(webglDisponible)
+  // L'arrivée en navette n'est plus imposée : le menu de bienvenue la propose à côté de
+  // « Entrer dans le casino ». Lien direct pour le jury Eurotunnel : /?arrivee.
+  const [parametres, setParametres] = useSearchParams()
+  const arriveeDemandee = parametres.has('arrivee')
+  const [arrivee, setArrivee] = useState(() => arriveeDemandee && arrivee3DPossible())
+  const [arriveeFaite, setArriveeFaite] = useState(arriveeDemandee)
+  useEffect(() => {
+    if (!arriveeDemandee) return
+    if (!arrivee3DPossible()) finirArrivee({ sans3D: true })
+    setParametres(
+      (p) => {
+        p.delete('arrivee')
+        return p
+      },
+      { replace: true },
+    )
+  }, [arriveeDemandee, setParametres])
+  // Fin de l'arrivée : le menu s'ouvre (« Entrer dans le casino » ou « Reprendre »), car
+  // c'est un clic qui verrouille la souris pour regarder.
+  function finDeLArrivee() {
+    setArrivee(false)
+    setMenuOuvert(true)
+    finirArrivee()
+  }
+  function revoirArrivee() {
+    setMenuOuvert(false)
+    setArriveeFaite(true)
+    if (arrivee3DPossible()) setArrivee(true)
+    else finirArrivee({ sans3D: true })
+  }
   const [erreur3D, setErreur3D] = useState(false)
   const [Casino3D, setCasino3D] = useState(charger3D)
   const [focus, setFocus] = useState(null) // machine choisie (le visiteur s'y rend)
   const { t } = useTraduction()
-  const { machine: traduire } = useContenus()
+  const { machine: traduire, lieu } = useContenus()
   const [ouvert, setOuvert] = useState(false) // panneau de jeu ouvert
   const [regardee, setRegardee] = useState(null) // machine visée et à portée
   const [menuOuvert, setMenuOuvert] = useState(true) // menu des touches (à l'arrivée, sur Échap)
   const [dejaEntre, setDejaEntre] = useState(false)
   const entrer = useRef(null) // fonction fournie par la scène pour reverrouiller la souris
-  const [focusListe, setFocusListe] = useState(0) // augmente à chaque lien d'évitement suivi
-  const [versListe, setVersListe] = useState(false) // menu ouvert par le lien d'évitement
-  const boutonJouer = useRef(null)
-  const focusDevantMachine = useRef(false) // après un choix dans la liste du menu
   const { marquerJouee } = useMachinesJouees()
   const suivi = useRef(null) // fonction de la mini-carte, appelée quand le visiteur bouge
   const [zone, setZone] = useState('') // lieu actuel (nom de la zone du plan)
@@ -54,62 +89,22 @@ export default function Casino() {
   const machineRegardee = MACHINES.find((m) => m.id === regardee) ?? null
   const sans3D = !webgl || erreur3D
 
-  // Le menu se referme : la prochaine ouverture (Échap) remet le focus sur « Reprendre ».
-  if (!menuOuvert && versListe) setVersListe(false)
   const personnageVise = PERSONNAGES.find((p) => p.id === pnjVise) ?? null
   const dialogueOuvert = ouvert || Boolean(pnjOuvert) // un jeu ou une conversation
 
+  // Peut être appelé pendant le rendu (lien /?machine=…) : seulement des changements d'état.
   function choisir(id) {
     setFocus(id)
     setOuvert(Boolean(id))
-    if (id) marquerJouee(id)
   }
 
-  // Choix dans la liste du menu : la scène place le visiteur face à la machine (Visiteur.jsx,
-  // instantané : aucune animation), puis le jeu s'ouvre. En le fermant, on est devant elle.
-  function choisirDansLeMenu(id) {
-    setMenuOuvert(false)
-    setDejaEntre(true)
-    focusDevantMachine.current = true
-    choisir(id)
-  }
-
-  // Jeu fermé après un choix dans le menu : le bouton qui l'ouvrait a disparu avec le menu,
-  // le focus va donc sur « Jouer » de la machine qu'on a devant soi.
+  // Une machine ouverte est notée « jouée » (stockage du navigateur) après le rendu.
   useEffect(() => {
-    if (ouvert || !focusDevantMachine.current) return
-    focusDevantMachine.current = false
-    boutonJouer.current?.focus()
-  }, [ouvert])
-
-  // Lien d'évitement « Aller à la liste des machines » (Layout.jsx) : #machines-du-musee.
-  // Avec la 3D, il ouvre le menu Échap sur la liste ; 3D en panne, la liste de secours est là.
-  // On repère chaque suivi du lien par la clé de navigation (le fragment peut rester le même).
-  const { hash, key } = useLocation()
-  const [navigationTraitee, setNavigationTraitee] = useState(null)
-  const versLaListe = hash === `#${ID_LISTE_MACHINES}`
-  if (versLaListe && key !== navigationTraitee) {
-    setNavigationTraitee(key)
-    setFocusListe((n) => n + 1)
-    if (!sans3D) {
-      setMenuOuvert(true)
-      setVersListe(true)
-    }
-  }
-  // Le fragment est retiré de l'adresse affichée (un rechargement ne rouvre pas la liste).
-  useEffect(() => {
-    if (versLaListe) {
-      window.history.replaceState(
-        window.history.state,
-        '',
-        window.location.pathname + window.location.search,
-      )
-    }
-  }, [versLaListe, key])
+    if (ouvert && focus) marquerJouee(focus)
+  }, [ouvert, focus, marquerJouee])
 
   // Lien direct vers une machine : /?machine=<id> l'ouvre, puis le paramètre est retiré
-  // (ex. « Jouer en famille » pendant la traversée → /?machine=navette).
-  const [parametres, setParametres] = useSearchParams()
+  // (ex. /?machine=jackpot).
   const demandee = parametres.get('machine')
   const [traitee, setTraitee] = useState(null)
   if (demandee !== traitee) {
@@ -229,26 +224,31 @@ export default function Casino() {
                 </button>
               )}
             </div>
-            <ListeMachines onChoisir={choisir} focusDemande={focusListe} />
+            <ListeMachines onChoisir={choisir} />
           </div>
         ) : (
           <ErreurBoundary onErreur={quandErreur3D}>
             <Suspense fallback={<p className="casino-chargement">{t('casino.ouverture')}</p>}>
-              <Casino3D
-                focus={focus}
-                regardee={regardee}
-                bloque={dialogueOuvert || menuOuvert}
-                onRegardee={setRegardee}
-                onJouer={choisir}
-                onImmersion={quandImmersion}
-                entrerRef={entrer}
-                onZone={setZone}
-                suiviRef={suivi}
-                onPersonnage={setPnjVise}
-                onParler={setPnjOuvert}
-                guide={guide}
-                onArriveeGuide={arriveeGuide}
-              />
+              {arrivee ? (
+                // Une seule scène 3D à la fois : le casino s'ouvre à la fin de l'arrivée.
+                <p className="casino-chargement">{t('casino.ouverture')}</p>
+              ) : (
+                <Casino3D
+                  focus={focus}
+                  regardee={regardee}
+                  bloque={dialogueOuvert || menuOuvert}
+                  onRegardee={setRegardee}
+                  onJouer={choisir}
+                  onImmersion={quandImmersion}
+                  entrerRef={entrer}
+                  onZone={setZone}
+                  suiviRef={suivi}
+                  onPersonnage={setPnjVise}
+                  onParler={setPnjOuvert}
+                  guide={guide}
+                  onArriveeGuide={arriveeGuide}
+                />
+              )}
             </Suspense>
           </ErreurBoundary>
         )}
@@ -259,26 +259,26 @@ export default function Casino() {
             <p className="casino-annonce" aria-live="polite">
               {annonce}
             </p>
-            <MiniCarte zone={zone} suiviRef={suivi} />
+            {/* Coin haut droit : la mini-carte et, pendant une traversée, la mini-navette. */}
+            <div className="casino-coin">
+              <MiniCarte zone={zone} suiviRef={suivi} />
+              <MiniNavette />
+            </div>
             {/* Annoncée aux lecteurs d'écran : la 3D elle-même est aria-hidden. */}
             <div className="casino-bulle" aria-live="polite">
               {!dialogueOuvert && !menuOuvert && machineRegardee && (
                 <>
                   <Traduit valeur={traduire(machineRegardee).nom} />
-                  <button
-                    ref={boutonJouer}
-                    className="btn btn-small"
-                    onClick={() => choisir(machineRegardee.id)}
-                  >
+                  <button className="btn btn-small" onClick={() => choisir(machineRegardee.id)}>
                     {t('casino.jouer')} <kbd>{t('casino.toucheClic')}</kbd> <kbd>F</kbd>
                   </button>
                 </>
               )}
               {!dialogueOuvert && !menuOuvert && !machineRegardee && personnageVise && (
                 <>
-                  <span>{personnageVise.nom}</span>
+                  <Traduit valeur={lieu(personnageVise.nom)} />
                   <button className="btn btn-small" onClick={() => setPnjOuvert(personnageVise.id)}>
-                    Parler <kbd>clic</kbd> <kbd>F</kbd>
+                    {t('casino.parler')} <kbd>{t('casino.toucheClic')}</kbd> <kbd>F</kbd>
                   </button>
                 </>
               )}
@@ -292,14 +292,22 @@ export default function Casino() {
               <MenuPause
                 premiereFois={!dejaEntre}
                 onEntrer={entrerDansLaSalle}
-                onChoisir={choisirDansLeMenu}
-                versListe={versListe}
-                focusListe={focusListe}
+                onRevoirArrivee={revoirArrivee}
+                onArriver={!dejaEntre && !arriveeFaite ? revoirArrivee : undefined}
               />
             )}
           </>
         )}
       </div>
+
+      {arrivee && (
+        // Hors ligne sans le code de l'arrivée : on passe directement au casino.
+        <ErreurBoundary repli={null} onErreur={finDeLArrivee}>
+          <Suspense fallback={null}>
+            <Arrivee onFin={finDeLArrivee} />
+          </Suspense>
+        </ErreurBoundary>
+      )}
 
       <PanneauMachine
         machine={machine}

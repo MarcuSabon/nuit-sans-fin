@@ -1,6 +1,6 @@
 // La traversée sous la Manche, découpée en événements placés en fraction du trajet (0 → 1).
 // Démo : 90 s par trajet et 10 s d'escale (le jury voit tout en 1 min 30).
-// Temps réel : 35 min par trajet, comme une vraie navette Le Shuttle.
+// Temps réel : 35 min par trajet, comme une vraie navette.
 
 export const VITESSES = {
   demo: { trajet: 90_000, escale: 10_000 },
@@ -8,6 +8,9 @@ export const VITESSES = {
 }
 
 export const DUREE_REELLE_MIN = 35
+
+// Parcours par défaut : l'aller-retour (arrivée à Folkestone, escale, puis retour).
+export const PARCOURS_DEFAUT = 'aller-retour'
 
 export const PARCOURS = {
   aller: ['aller'],
@@ -22,8 +25,9 @@ export const TRAJETS = {
 }
 
 // Les contrôles britanniques ont lieu à Coquelles AVANT l'embarquement (contrôles
-// juxtaposés) : l'interface passe en anglais dès le quai. Au retour, ce sont les contrôles
-// français qui ont lieu à Folkestone ; le français revient au passage de la frontière.
+// juxtaposés). L'interface passe en anglais au passage de la frontière, au milieu du tunnel
+// (frontiere-uk), et revient au français au même endroit au retour (retour-fr). Au retour,
+// ce sont les contrôles français qui ont lieu à Folkestone.
 const ETAPES = {
   aller: [
     ['embarquement', 0],
@@ -31,7 +35,6 @@ const ETAPES = {
     ['entree-tunnel', 0.14],
     ['coupure', 0.22],
     ['remous', 0.32],
-    ['pause-famille', 0.42],
     ['frontiere-uk', 0.53],
     ['remous', 0.68],
     ['sortie-tunnel', 0.86],
@@ -44,7 +47,6 @@ const ETAPES = {
     ['entree-tunnel', 0.14],
     ['coupure', 0.22],
     ['remous', 0.32],
-    ['pause-famille', 0.42],
     ['retour-fr', 0.53],
     ['remous', 0.68],
     ['sortie-tunnel', 0.86],

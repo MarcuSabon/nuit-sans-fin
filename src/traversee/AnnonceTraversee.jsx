@@ -1,78 +1,119 @@
-// Carte d'annonce non modale, une par événement : gros symbole, titre, une phrase qui dit ce
-// qui change ET ce qui continue de marcher.
-//  - Affichée en portail ; si un <dialog> modal est ouvert, elle va DANS ce dialog (sinon son
-//    fond la cacherait et elle serait inerte). Détection : MutationObserver sur l'attribut open.
-//  - Ne vole jamais le focus. Se ferme seule après 9 s, sauf au survol, au focus, ou si elle
-//    propose une action. Échap la ferme (avant le dialog qui est dessous).
-//  - Lue par les lecteurs d'écran via une zone aria-live séparée (fixe dans body, doublée
-//    dans le dialog ouvert, car le reste de la page y est inerte).
-//  - Un changement de langue est annoncé dans les deux langues.
+// Petite carte d'événement, en bas à gauche : symbole, titre, une phrase qui dit ce qui
+// change ET ce qui continue de marcher. Discrète et non modale :
+//  - une seule à la fois : l'annonce du scénario passe avant les surprises (aleatoires.js) ;
+//  - jamais pendant qu'un jeu (ou une conversation) est ouvert : elle attend sa fermeture.
+//  - si un autre <dialog> modal est ouvert (tableau de bord), elle va dedans (sinon son fond
+//    la cacherait et elle serait inerte). Détection : MutationObserver sur l'attribut open ;
+//  - ne vole jamais le focus. Se ferme seule après 6 s, sauf si elle propose une action, et
+//    pas pendant le survol ou quand le focus est dedans. Échap la ferme quand le focus y est ;
+//  - lue par les lecteurs d'écran via une zone aria-live séparée (fixe dans body, doublée
+//    dans le dialog ouvert, car le reste de la page y est inerte). Un changement de langue
+//    est annoncé dans les deux langues.
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useNavigate } from 'react-router'
+import { useProgression } from '../hooks/useProgression'
 import { useTraduction } from '../i18n/useTraduction'
+import {
+  ANNONCES_CONDUCTEUR,
+  DEVINETTES,
+  EVENEMENTS_ALEATOIRES,
+  fermerAleatoire,
+  repondreDevinette,
+  useAleatoires,
+} from './aleatoires'
+import { useEcran } from './ecran'
 import { EVENEMENTS } from './evenements'
 import { fermerAnnonce, useTraversee } from './moteur'
 import { TEXTES_TRAVERSEE } from './textes'
 
-const DUREE_AFFICHAGE = 9000
+const DUREE_AFFICHAGE = 6000
 
-function dialogModalOuvert() {
-  try {
-    return document.querySelector('dialog:modal')
-  } catch {
-    return document.querySelector('dialog[open]')
+const phrase = (titre) => (/[.!?…]$/.test(titre) ? titre : `${titre}.`)
+
+// Contenu d'une carte, quelle que soit son origine (scénario ou surprise).
+function contenuScenario(annonce) {
+  const ev = EVENEMENTS[annonce.id]
+  return {
+    cle: `s${annonce.n}`,
+    symbole: ev.symbole,
+    action: ev.action ?? null,
+    bilingue: Boolean(ev.bilingue),
+    langueAnnonce: annonce.langue ?? 'fr',
+    texte: (langue) => ev[langue] ?? ev.fr,
+    fermer: fermerAnnonce,
   }
 }
 
-// Élément où afficher la carte : le dialog modal ouvert, sinon <body>.
-function useCible() {
-  const [cible, setCible] = useState(() => dialogModalOuvert() ?? document.body)
-  useEffect(() => {
-    const observateur = new MutationObserver(() => setCible(dialogModalOuvert() ?? document.body))
-    observateur.observe(document.body, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['open'],
-    })
-    return () => observateur.disconnect()
-  }, [])
-  return cible
-}
-
-// Texte lu par les lecteurs d'écran, dans la langue du moment de l'annonce (il n'est pas
-// relu si le visiteur change de langue ensuite).
-const phrase = (titre) => (/[.!?]$/.test(titre) ? titre : `${titre}.`)
-
-function texteParle(ev, langue) {
-  const principal = ev[langue] ?? ev.fr
-  const autre = ev[langue === 'fr' ? 'en' : 'fr']
-  const texte = `${phrase(principal.titre)} ${principal.texte}`
-  return ev.bilingue ? `${texte} ${phrase(autre.titre)} ${autre.texte}` : texte
+function contenuSurprise(courant) {
+  const ev = EVENEMENTS_ALEATOIRES[courant.id]
+  return {
+    cle: `a${courant.n}`,
+    symbole: ev.symbole,
+    action: ev.action ?? null,
+    bilingue: false,
+    surprise: courant,
+    texte: (langue) => {
+      const base = ev[langue] ?? ev.fr
+      if (courant.id === 'conducteur') {
+        return { titre: base.titre, texte: ANNONCES_CONDUCTEUR[courant.variante][langue] }
+      }
+      return base
+    },
+    fermer: fermerAleatoire,
+  }
 }
 
 export default function AnnonceTraversee() {
   const { annonce } = useTraversee()
-  const cible = useCible()
-  const ev = annonce ? EVENEMENTS[annonce.id] : null
+  const { courant } = useAleatoires()
+  const { langue } = useTraduction()
+  const ecran = useEcran()
 
-  // Échap ferme la carte en premier (phase de capture, avant le <dialog> qui est dessous).
+  const contenu =
+    annonce && EVENEMENTS[annonce.id]
+      ? contenuScenario(annonce)
+      : courant
+        ? contenuSurprise(courant)
+        : null
+  // Pendant un jeu, l'annonce attend sa fermeture.
+  const enAttente = contenu && ecran.jeu
+  const visible = contenu && !enAttente ? contenu : null
+  // Un dialog fermé ou retiré entre-temps ne compte plus.
+  const cible = ecran.modal?.isConnected && ecran.modal.open ? ecran.modal : document.body
+
+  // Échap ferme la carte quand le focus y est (phase de capture, avant le <dialog> dessous).
   useEffect(() => {
-    if (!ev) return undefined
+    if (!visible) return undefined
     const quandTouche = (e) => {
       if (e.key !== 'Escape') return
+      if (!(e.target instanceof Element && e.target.closest('.annonce-traversee'))) return
       e.preventDefault()
       e.stopPropagation()
-      fermerAnnonce()
+      visible.fermer()
     }
     window.addEventListener('keydown', quandTouche, true)
     return () => window.removeEventListener('keydown', quandTouche, true)
-  }, [ev])
+  }, [visible])
 
-  // Le contenu de la zone live est remplacé (clé = n° d'annonce) : chaque annonce est lue.
+  // Texte lu, dans la langue du moment de l'annonce (pas relu si la langue change ensuite).
+  let parle = ''
+  if (visible) {
+    const l = visible.langueAnnonce ?? langue
+    const principal = visible.texte(l)
+    parle = `${phrase(principal.titre)} ${principal.texte}`
+    if (visible.bilingue) {
+      const autre = visible.texte(l === 'fr' ? 'en' : 'fr')
+      parle += ` ${phrase(autre.titre)} ${autre.texte}`
+    }
+    if (visible.surprise?.id === 'friandises') {
+      parle += ` ${DEVINETTES[visible.surprise.variante][l].question}`
+    }
+  }
+
+  // Le contenu de la zone live est remplacé (clé = n° de carte) : chaque carte est lue.
   const zoneLive = (
     <div className="visually-hidden" aria-live="polite">
-      {ev && <p key={annonce.n}>{texteParle(ev, annonce.langue ?? 'fr')}</p>}
+      {visible && <p key={visible.cle}>{parle}</p>}
     </div>
   )
 
@@ -80,30 +121,32 @@ export default function AnnonceTraversee() {
     <>
       {createPortal(zoneLive, document.body)}
       {cible !== document.body && createPortal(zoneLive, cible)}
-      {ev && createPortal(<CarteAnnonce key={annonce.n} ev={ev} />, cible)}
+      {visible && createPortal(<CarteAnnonce key={visible.cle} contenu={visible} />, cible)}
     </>
   )
 }
 
-function CarteAnnonce({ ev }) {
+function CarteAnnonce({ contenu }) {
   const { t, langue } = useTraduction(TEXTES_TRAVERSEE)
-  const navigate = useNavigate()
   const [survol, setSurvol] = useState(false)
   const [focusDedans, setFocusDedans] = useState(false)
   const autre = langue === 'fr' ? 'en' : 'fr'
-  const principal = ev[langue] ?? ev.fr
-  const secondaire = ev.bilingue ? ev[autre] : null
+  const principal = contenu.texte(langue)
+  const secondaire = contenu.bilingue ? contenu.texte(autre) : null
+  const devinette = contenu.surprise?.id === 'friandises' ? contenu.surprise : null
+  const repondu = devinette && devinette.reponse !== null
+  // Une devinette sans réponse garde la carte ouverte.
+  const attendUneAction = Boolean(devinette && !repondu)
 
-  // Fermeture automatique (pas si la carte propose une action, ni pendant survol ou focus).
   useEffect(() => {
-    if (ev.action || survol || focusDedans) return undefined
-    const minuterie = setTimeout(fermerAnnonce, DUREE_AFFICHAGE)
+    if (attendUneAction || survol || focusDedans) return undefined
+    const minuterie = setTimeout(contenu.fermer, DUREE_AFFICHAGE)
     return () => clearTimeout(minuterie)
-  }, [ev, survol, focusDedans])
+  }, [contenu, attendUneAction, survol, focusDedans])
 
   return (
     <section
-      className={`annonce-traversee${ev.action ? ' annonce-action' : ''}`}
+      className={`annonce-traversee${attendUneAction ? ' annonce-action' : ''}`}
       aria-labelledby="annonce-traversee-titre"
       onMouseEnter={() => setSurvol(true)}
       onMouseLeave={() => setSurvol(false)}
@@ -113,7 +156,7 @@ function CarteAnnonce({ ev }) {
       }}
     >
       <p className="annonce-symbole" aria-hidden="true">
-        {ev.symbole}
+        {contenu.symbole}
       </p>
       <div className="annonce-corps">
         <h2 id="annonce-traversee-titre" className="annonce-titre">
@@ -131,31 +174,57 @@ function CarteAnnonce({ ev }) {
             {secondaire.texte}
           </p>
         )}
-        {ev.action === 'famille' && (
-          <div className="row">
-            <button
-              className="btn btn-small"
-              onClick={() => {
-                fermerAnnonce()
-                navigate('/?machine=navette')
-              }}
-            >
-              <span aria-hidden="true">🎲</span> {t('annonce.jouer')}
-            </button>
-            <button className="btn btn-secondary btn-small" onClick={fermerAnnonce}>
-              {t('annonce.plusTard')}
-            </button>
-          </div>
-        )}
+        {devinette && <Devinette devinette={devinette} />}
       </div>
       <button
         className="annonce-fermer"
-        onClick={fermerAnnonce}
+        onClick={contenu.fermer}
         aria-label={t('annonce.fermer')}
         title={t('annonce.fermer')}
       >
         <span aria-hidden="true">✕</span>
       </button>
     </section>
+  )
+}
+
+// Devinette du chariot de friandises : trois choix, +1 jeton si c'est juste.
+function Devinette({ devinette }) {
+  const { t, langue } = useTraduction(TEXTES_TRAVERSEE)
+  const { gagnerJetons } = useProgression()
+  const d = DEVINETTES[devinette.variante]
+  const texte = d[langue] ?? d.fr
+  const repondu = devinette.reponse !== null
+  const juste = repondu && devinette.reponse === d.bonne
+
+  function repondre(i) {
+    if (repondreDevinette(i)) gagnerJetons(1)
+  }
+
+  return (
+    <div className="annonce-devinette">
+      <p className="annonce-question">{texte.question}</p>
+      <div className="row">
+        {texte.choix.map((choix, i) => (
+          <button
+            key={choix}
+            className={`btn btn-small${repondu && i === d.bonne ? '' : ' btn-secondary'}`}
+            aria-disabled={repondu}
+            onClick={() => !repondu && repondre(i)}
+          >
+            {repondu && i === d.bonne && <span aria-hidden="true">✓ </span>}
+            {choix}
+          </button>
+        ))}
+      </div>
+      <p className="annonce-texte" role="status">
+        {repondu && (
+          <>
+            <strong>{juste ? t('devinette.bravo') : t('devinette.rate')}</strong>{' '}
+            {texte.explication}
+          </>
+        )}
+      </p>
+    </div>
   )
 }

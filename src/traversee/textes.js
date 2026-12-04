@@ -1,32 +1,10 @@
-// Textes de l'interface de la traversée (bandeau, tableau de bord, annonces), en FR et en EN.
+// Textes de l'interface de la traversée (indicateur de réseau, mini-navette, tableau de bord,
+// annonces), en FR et en EN.
 // Utilisation : const { t } = useTraduction(TEXTES_TRAVERSEE)
 
 const fr = {
-  'bouton.traversee': 'Traversée',
-  'bouton.traverseeAide': 'Ouvrir le tableau de bord de la traversée sous la Manche',
-
   'gare.coquelles': 'Coquelles',
   'gare.folkestone': 'Folkestone',
-
-  'bandeau.titre': 'Traversée sous la Manche',
-  'bandeau.trajet': ({ depart, arrivee }) => `${depart} → ${arrivee}`,
-  'bandeau.arrivee': ({ min }) => `Arrivée dans ~${min} min`,
-  'bandeau.arrive': ({ gare }) => `Arrivé à ${gare}`,
-  'bandeau.escale': ({ min }) => `Escale, départ du retour dans ~${min} min`,
-  'bandeau.demo': 'démo accélérée',
-  'bandeau.pause': 'en pause',
-  'bandeau.famille': 'Pause en famille',
-  'bandeau.tableau': 'Tableau de bord',
-  'bandeau.courtArrivee': 'Arrivée dans',
-  'bandeau.courtEscale': 'Départ du retour dans',
-  'bandeau.details': 'Détails',
-  'bandeau.replier': 'Masquer',
-  'bandeau.position': ({ pourcent, lieu }) =>
-    `Le train a parcouru ${pourcent} % du trajet ${lieu}.`,
-  'lieu.quai': '(sur le quai)',
-  'lieu.terre': '(sur terre)',
-  'lieu.tunnelFr': '(dans le tunnel, côté France)',
-  'lieu.tunnelUk': '(dans le tunnel, côté Royaume-Uni)',
 
   'reseau.en-ligne': 'En ligne',
   'reseau.faible': 'Réseau faible',
@@ -34,13 +12,8 @@ const fr = {
   'reseau.simule': '(simulé)',
   'reseau.libelle': 'Réseau :',
   'marche.en-ligne': 'Tout fonctionne.',
-  'marche.faible':
-    'Le casino et les jeux marchent normalement ; les cartes postales peuvent mettre du temps à partir.',
-  'marche.hors-ligne':
-    'Ce qui marche encore : tout le casino, tes jetons et les jeux en famille. Les cartes postales partiront au retour du réseau.',
-  'cartes.attente': ({ n }) =>
-    `${n} carte${n > 1 ? 's' : ''} postale${n > 1 ? 's' : ''} en attente`,
-
+  'marche.faible': 'Le casino et les jeux marchent normalement.',
+  'marche.hors-ligne': 'Ce qui marche encore : tout le casino, tes jetons et les jeux.',
   'regie.titre': 'Tableau de bord de la traversée',
   'regie.intro':
     'Simule une traversée Coquelles ⇄ Folkestone : le site réagit à chaque événement (tunnel, réseau coupé, remous, langue…).',
@@ -85,36 +58,50 @@ const fr = {
 
   'annonce.region': 'Annonce de la traversée',
   'annonce.fermer': 'Fermer l’annonce',
-  'annonce.jouer': 'Jouer en famille',
-  'annonce.plusTard': 'Plus tard',
+
+  'indicateur.nom': ({ etat, simule, marche }) => `Réseau : ${etat}${simule}. ${marche}`,
+  'indicateur.etat.en-ligne': 'en ligne',
+  'indicateur.etat.faible': 'faible',
+  'indicateur.etat.hors-ligne': 'hors ligne',
+  'indicateur.marche.en-ligne': 'Tout fonctionne.',
+  'indicateur.marche.faible': 'Tout le casino marche sur cet appareil.',
+  'indicateur.marche.hors-ligne': 'Tout le casino marche sur cet appareil.',
+  'fenetre.titre': ({ etat }) => `Réseau : ${etat}`,
+  'fenetre.phrase.en-ligne': 'Internet marche normalement.',
+  'fenetre.phrase.faible': 'Internet est très lent en ce moment, comme dans un tunnel.',
+  'fenetre.phrase.hors-ligne': 'Plus d’internet pour l’instant, comme sous la mer.',
+  'fenetre.enTraversee':
+    'Une traversée de la Manche est en cours : le réseau change avec le trajet.',
+  'fenetre.tableau': 'Tableau de bord de la traversée',
+
+  'navette.depart': ({ depart, arrivee, min }) =>
+    `Navette au départ de ${depart}, arrivée à ${arrivee} dans environ ${min} minutes.`,
+  'navette.debut': ({ arrivee, min }) =>
+    `Navette sous la mer, côté départ. Arrivée à ${arrivee} dans environ ${min} minutes.`,
+  'navette.milieu': ({ arrivee, min }) =>
+    `Navette à mi-chemin, arrivée à ${arrivee} dans environ ${min} minutes.`,
+  'navette.fin': ({ arrivee, min }) =>
+    `Navette sous la mer, côté arrivée. Arrivée à ${arrivee} dans environ ${min} minutes.`,
+  'navette.arrivee': ({ gare }) => `Navette arrivée à ${gare}.`,
+  'navette.escale': ({ gare, min }) =>
+    `Navette en escale à ${gare}, départ du retour dans environ ${min} minutes.`,
+
+  'devinette.bravo': 'Bravo, +1 jeton !',
+  'devinette.rate': 'Raté !',
+  'regie.surprise': 'Surprise au hasard',
+  'palettes.son': 'Son des palettes',
+  'palettes.passer': 'Passer',
+
+  'palettes.annonce.fr.en':
+    'Frontière franchie : l’interface passe en anglais. Le bouton « Français », en haut, la remet en français.',
+  'palettes.annonce.en.en': 'Border crossed: the interface is now in English.',
+  'palettes.annonce.fr.fr': 'Frontière franchie : l’interface repasse en français.',
+  'palettes.annonce.en.fr': 'Border crossed: the interface is back in French.',
 }
 
 const en = {
-  'bouton.traversee': 'Crossing',
-  'bouton.traverseeAide': 'Open the Channel crossing dashboard',
-
   'gare.coquelles': 'Coquelles',
   'gare.folkestone': 'Folkestone',
-
-  'bandeau.titre': 'Channel crossing',
-  'bandeau.trajet': ({ depart, arrivee }) => `${depart} → ${arrivee}`,
-  'bandeau.arrivee': ({ min }) => `Arriving in ~${min} min`,
-  'bandeau.arrive': ({ gare }) => `Arrived in ${gare}`,
-  'bandeau.escale': ({ min }) => `Stopover, return trip leaves in ~${min} min`,
-  'bandeau.demo': 'fast demo',
-  'bandeau.pause': 'paused',
-  'bandeau.famille': 'Family break',
-  'bandeau.tableau': 'Dashboard',
-  'bandeau.courtArrivee': 'Arriving in',
-  'bandeau.courtEscale': 'Return trip leaves in',
-  'bandeau.details': 'Details',
-  'bandeau.replier': 'Hide',
-  'bandeau.position': ({ pourcent, lieu }) =>
-    `The train has covered ${pourcent}% of the trip ${lieu}.`,
-  'lieu.quai': '(on the platform)',
-  'lieu.terre': '(on land)',
-  'lieu.tunnelFr': '(in the tunnel, French side)',
-  'lieu.tunnelUk': '(in the tunnel, UK side)',
 
   'reseau.en-ligne': 'Online',
   'reseau.faible': 'Weak network',
@@ -122,10 +109,8 @@ const en = {
   'reseau.simule': '(simulated)',
   'reseau.libelle': 'Network:',
   'marche.en-ligne': 'Everything works.',
-  'marche.faible': 'The casino and games work as usual; postcards may take a while to send.',
-  'marche.hors-ligne':
-    'Still working: the whole casino, your tokens and the family games. Postcards will be sent when the network is back.',
-  'cartes.attente': ({ n }) => `${n} postcard${n === 1 ? '' : 's'} waiting`,
+  'marche.faible': 'The casino and games work as usual.',
+  'marche.hors-ligne': 'Still working: the whole casino, your tokens and the games.',
 
   'regie.titre': 'Crossing dashboard',
   'regie.intro':
@@ -171,8 +156,44 @@ const en = {
 
   'annonce.region': 'Crossing announcement',
   'annonce.fermer': 'Close the announcement',
-  'annonce.jouer': 'Play as a family',
-  'annonce.plusTard': 'Later',
+
+  'indicateur.nom': ({ etat, simule, marche }) => `Network: ${etat}${simule}. ${marche}`,
+  'indicateur.etat.en-ligne': 'online',
+  'indicateur.etat.faible': 'weak',
+  'indicateur.etat.hors-ligne': 'offline',
+  'indicateur.marche.en-ligne': 'Everything works.',
+  'indicateur.marche.faible': 'The whole casino works on this device.',
+  'indicateur.marche.hors-ligne': 'The whole casino works on this device.',
+  'fenetre.titre': ({ etat }) => `Network: ${etat}`,
+  'fenetre.phrase.en-ligne': 'The internet is working normally.',
+  'fenetre.phrase.faible': 'The internet is very slow right now, like in a tunnel.',
+  'fenetre.phrase.hors-ligne': 'No internet for now, like under the sea.',
+  'fenetre.enTraversee': 'A Channel crossing is in progress: the network changes along the way.',
+  'fenetre.tableau': 'Crossing dashboard',
+
+  'navette.depart': ({ depart, arrivee, min }) =>
+    `Shuttle leaving ${depart}, arriving in ${arrivee} in about ${min} minutes.`,
+  'navette.debut': ({ arrivee, min }) =>
+    `Shuttle under the sea, near the start. Arriving in ${arrivee} in about ${min} minutes.`,
+  'navette.milieu': ({ arrivee, min }) =>
+    `Shuttle halfway there, arriving in ${arrivee} in about ${min} minutes.`,
+  'navette.fin': ({ arrivee, min }) =>
+    `Shuttle under the sea, nearly there. Arriving in ${arrivee} in about ${min} minutes.`,
+  'navette.arrivee': ({ gare }) => `Shuttle arrived in ${gare}.`,
+  'navette.escale': ({ gare, min }) =>
+    `Shuttle stopping in ${gare}, return trip leaves in about ${min} minutes.`,
+
+  'devinette.bravo': 'Well done, +1 token!',
+  'devinette.rate': 'Not quite!',
+  'regie.surprise': 'Random surprise',
+  'palettes.son': 'Flap sound',
+  'palettes.passer': 'Skip',
+
+  'palettes.annonce.fr.en':
+    'Frontière franchie : l’interface passe en anglais. Le bouton « Français », en haut, la remet en français.',
+  'palettes.annonce.en.en': 'Border crossed: the interface is now in English.',
+  'palettes.annonce.fr.fr': 'Frontière franchie : l’interface repasse en français.',
+  'palettes.annonce.en.fr': 'Border crossed: the interface is back in French.',
 }
 
 export const TEXTES_TRAVERSEE = { fr, en }

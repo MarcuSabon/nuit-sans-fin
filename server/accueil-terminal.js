@@ -38,7 +38,8 @@ Le croupier vous ouvre les portes d'un musée de ${INVENTIONS.length} inventions
 Explorez le casino et jouez pour redécouvrir les réussites de l'humanité.
 
 ${peindre(NEON, ' Commandes disponibles ')}
-  Définissez URL avec l’adresse du site avant de copier une commande.
+  Définissez URL avec l’adresse du serveur local (npm run dev ou preview) :
+  le site en ligne (fichiers statiques) ne sert pas ce mode texte.
   curl -sL --max-time 10 "$URL/"                 Accueil
   curl -sL --max-time 10 "$URL/palais"           Plan et visites
   curl -sL --max-time 10 "$URL/jeux"             Machines jouables
@@ -106,10 +107,6 @@ const ART_JEUX = {
   cartes: VUES_SALLES.blackjack,
   roulette: VUES_SALLES.roulette,
   roue: VUES_SALLES.vip,
-  navette: [
-    '        COQUELLES                        FOLKESTONE',
-    '        [FR]====\\_____[= NAVETTE =]_____/====[UK]',
-  ],
 }
 
 async function repondreJeu(req, res, id, consulter) {

@@ -1,6 +1,12 @@
 // Le bâtiment : sols des zones, tapis rouge, murs, plafond, panneaux et lumières.
 // Tout est construit depuis plan.js. Formes simples = rendu léger.
+// Pendant une traversée, l'« éclairage de secours » (surprise de aleatoires.js) baisse
+// doucement les lumières de la salle pendant 5 s, sans clignoter (rien en mouvement réduit).
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useRef } from 'react'
+import { usePrefereMoinsDeMouvement } from '../hooks/usePrefereMoinsDeMouvement'
 import { useContenus } from '../i18n/contenus'
+import { DUREE_ECLAIRAGE, useAleatoires } from '../traversee/aleatoires'
 import Etiquette from './Etiquette'
 import {
   ENCEINTE,
@@ -56,13 +62,53 @@ function Tapis({ largeur, hauteur, couleur }) {
   )
 }
 
+const BAISSE = 0.65 // les lumières descendent à 35 %
+const FONDU = 1500 // ms pour descendre, puis pour remonter
+
+// Facteur d'éclairage (1 = normal) à t ms du début de l'éclairage de secours.
+function facteurSecours(t) {
+  if (t < 0 || t >= DUREE_ECLAIRAGE) return 1
+  const k = Math.min(1, t / FONDU, (DUREE_ECLAIRAGE - t) / FONDU)
+  const doux = k * k * (3 - 2 * k) // départ et arrivée en douceur
+  return 1 - BAISSE * doux
+}
+
+/** Applique l'éclairage de secours aux lumières d'un groupe (rendu demandé seulement pendant 5 s). */
+function useEclairageSecours(groupe) {
+  const { eclairageDepuis } = useAleatoires()
+  const mouvementReduit = usePrefereMoinsDeMouvement()
+  const invalidate = useThree((s) => s.invalidate)
+  const dernier = useRef(1)
+
+  useEffect(() => {
+    if (eclairageDepuis) invalidate()
+  }, [eclairageDepuis, invalidate])
+
+  useFrame(() => {
+    const t = Date.now() - eclairageDepuis
+    const enCours = !mouvementReduit && eclairageDepuis > 0 && t < DUREE_ECLAIRAGE
+    const f = enCours ? facteurSecours(t) : 1
+    // Des images seulement pendant ces 5 s (puis une dernière, au retour à la normale).
+    if (enCours) invalidate()
+    if (f === dernier.current) return
+    dernier.current = f
+    groupe.current?.traverse((objet) => {
+      if (!objet.isLight) return
+      objet.userData.intensiteNormale ??= objet.intensity
+      objet.intensity = objet.userData.intensiteNormale * f
+    })
+  })
+}
+
 export default function Salle() {
   const c = useCouleursCasino()
   const { lieu } = useContenus()
   const enceinte = dimensions(ENCEINTE)
+  const groupe = useRef(null)
+  useEclairageSecours(groupe)
 
   return (
-    <group>
+    <group ref={groupe}>
       {/* Lumière d'ambiance chaude et lumière principale */}
       <hemisphereLight args={[c.creme, c.fond, 0.9]} />
       <directionalLight position={[6, 14, 10]} intensity={1.1} color={c.creme} />

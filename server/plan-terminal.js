@@ -69,7 +69,6 @@ export const MACHINES = {
   cartes: ['C', 'Cartes · Plus tôt ou plus tard ?'],
   roulette: ['R', 'Roulette du temps'],
   roue: ['F', 'Roue de la fortune'],
-  navette: ['N', 'Navette sous la Manche'],
 }
 
 function grille(x, z) {
@@ -155,7 +154,6 @@ export function contenuPalais(zone) {
     'SUD / ENTRÉE',
     '@ Vous êtes ici   : Tapis rouge   # Mur   + Meuble   o Personnage',
     'J Jackpot   C Cartes   R Roulette   F Roue de la fortune',
-    'N Navette sous la Manche',
     ...(zone ? ['', ...machines, ...personnages.map(({ nom }) => nom)] : []),
     '',
     'Visiter une salle',
