@@ -7,6 +7,13 @@ Défi visé : **CGI — « All in sur l'expérience utilisateur »** (ergonomie 
 Le musée est un casino en 3D dans le navigateur : chaque machine est une salle du musée.
 On joue pour découvrir des inventions, on apprend pour gagner des jetons. Aucun argent réel.
 
+**Le site : <https://nuit-sans-fin.web.app>**
+
+La visite commence normalement sur le quai de Coquelles, avant de monter dans la navette. Si
+ton appareil demande de réduire les animations, le site ouvre directement le hall et propose
+**« Commencer sur le quai »** : choisis ce bouton de préférence, pour vivre l'arrivée en
+entier (quai, wagon, puis casino).
+
 - **Règles pour toute l'équipe et toutes les IA** : [AGENTS.md](AGENTS.md) — à lire en premier
 - **Un README par défi** (CGI, Eurotunnel, Othila, mascotte, Casse-site) : [docs/defis](docs/defis/README.md)
 - **Défi mascotte CESI Arras** : [cahier des charges et plan incrémental](docs/mascotte/README.md)
