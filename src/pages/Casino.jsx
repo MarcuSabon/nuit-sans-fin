@@ -7,6 +7,7 @@
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import CompteurJetons from '../components/CompteurJetons'
+import { reglerAmbiance } from '../lib/ambianceSonore'
 import ErreurBoundary from '../components/ErreurBoundary'
 import ListeMachines from '../components/ListeMachines'
 import MenuPause from '../components/MenuPause'
@@ -46,6 +47,11 @@ export default function Casino() {
   useEffect(() => {
     if (!arrivee3DPossible()) finirArrivee()
   }, [])
+  // Bruits de salle (machines, jetons, bille) dans le casino, pas pendant l'arrivée.
+  useEffect(() => {
+    reglerAmbiance({ casino: !arrivee })
+    return () => reglerAmbiance({ casino: false })
+  }, [arrivee])
   // Fin de l'arrivée : le menu s'ouvre (« Entrer dans le casino »), car c'est un clic qui
   // verrouille la souris pour regarder.
   function finDeLArrivee() {
