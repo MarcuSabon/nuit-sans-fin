@@ -1,0 +1,218 @@
+.casse-site {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.casse-site p,
+.casse-site h3 {
+  margin: 0;
+}
+
+.casse-site-etat {
+  font-weight: 700;
+}
+
+.casse-site-terrain {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--casino-fond);
+}
+
+.casse-site-terrain[data-interactif='true'] {
+  touch-action: none;
+}
+
+/* Les fenêtres et les plantations forment une seule façade sous les 24 plaques. */
+.casse-site-souvenir {
+  position: absolute;
+  inset: 7.5% 5% 45%;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--casino-tapis);
+}
+
+.casse-site-souvenir::before {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 11%, var(--casino-fond) 11% 12.5%),
+    repeating-linear-gradient(
+      0deg,
+      var(--casino-tapis) 0 12%,
+      var(--casino-or) 12% 16%,
+      var(--casino-bois) 16% 43%,
+      var(--casino-creme) 43% 50%
+    );
+  content: '';
+}
+
+.casse-site-souvenir::after {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 12% 35%, var(--casino-tapis) 0 14%, transparent 14.5%),
+    radial-gradient(ellipse at 83% 66%, var(--casino-tapis) 0 20%, transparent 20.5%),
+    radial-gradient(ellipse at 51% 85%, var(--casino-tapis) 0 13%, transparent 13.5%);
+  content: '';
+}
+
+.casse-site-plaque,
+.casse-site-balle,
+.casse-site-raquette {
+  position: absolute;
+  pointer-events: none;
+}
+
+.casse-site-plaque {
+  border: 1px solid var(--casino-fond);
+  background: var(--casino-metal);
+  box-shadow:
+    inset 0 1px var(--casino-creme),
+    inset 0 -2px var(--color-text-muted);
+}
+
+/* Renforcée : bordure épaisse (2 coups). Explosive : symbole ✸. Jamais la couleur seule. */
+.casse-site-plaque--renforcee {
+  border: 3px solid var(--casino-bois);
+  background: var(--casino-or);
+}
+
+/* Rouge sur fond sombre = 2,9:1 seulement : la bordure crème (≥ 5,5:1) découpe la plaque. */
+.casse-site-plaque--explosive {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--casino-creme);
+  background: var(--casino-rouge);
+}
+
+.casse-site-plaque--explosive::after {
+  color: var(--casino-creme);
+  font-weight: 700;
+  content: '✸';
+}
+
+.casse-site-plaque--fissuree {
+  background-image:
+    linear-gradient(115deg, transparent 46%, var(--casino-fond) 47% 50%, transparent 51%),
+    linear-gradient(65deg, transparent 30%, var(--casino-fond) 31% 33%, transparent 34%);
+}
+
+.casse-site-eclat {
+  position: absolute;
+  pointer-events: none;
+  border: 2px dashed var(--casino-creme);
+  animation: casse-site-eclat 300ms ease-out forwards;
+}
+
+@keyframes casse-site-eclat {
+  to {
+    opacity: 0;
+    transform: scale(1.5) rotate(8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .casse-site-eclat {
+    display: none;
+  }
+}
+
+.casse-site-indice small {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+/* La balle est un soleil : des rayons (::before) qui tournent lentement autour d'un cœur
+   (::after). L'anneau sombre du cœur le garde visible sur les bandes crème et or du souvenir. */
+.casse-site-balle::before,
+.casse-site-balle::after {
+  position: absolute;
+  border-radius: 50%;
+  content: '';
+}
+
+.casse-site-balle::before {
+  inset: -75%;
+  background: repeating-conic-gradient(var(--casino-or) 0 14deg, transparent 14deg 36deg);
+  mask: radial-gradient(circle, #000 0 68%, transparent 70%);
+  animation: casse-site-soleil 8s linear infinite;
+}
+
+.casse-site-balle::after {
+  inset: 0;
+  background: radial-gradient(circle at 38% 35%, var(--casino-creme) 0 35%, var(--casino-or) 75%);
+  box-shadow: 0 0 0 2px var(--casino-fond);
+}
+
+@keyframes casse-site-soleil {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .casse-site-balle::before {
+    animation: none;
+  }
+}
+
+/* Capsules : bonus en pilule crème, malus rectangle rouge à bord pointillé ; le symbole dit l'effet. */
+.casse-site-capsule {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.casse-site-capsule--bonus {
+  border: 2px solid var(--casino-fond);
+  border-radius: 999px;
+  background: var(--casino-creme);
+  color: var(--casino-fond);
+}
+
+.casse-site-capsule--malus {
+  border: 2px dashed var(--casino-creme);
+  border-radius: 2px;
+  background: var(--casino-rouge);
+  color: var(--casino-creme);
+}
+
+.casse-site-raquette {
+  border-radius: var(--radius);
+  background: var(--casino-or);
+}
+
+.casse-site-fiche {
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.casse-site-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.casse-site-actions button,
+.casse-site-actions select {
+  min-height: 44px;
+}
+
+.casse-site-actions select {
+  max-width: 100%;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}

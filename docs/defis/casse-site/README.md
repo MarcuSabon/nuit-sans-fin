@@ -3,10 +3,9 @@
 Revisiter le casse-briques : les briques peuvent être des éléments du site ou des données, mais
 **on doit casser quelque chose**.
 
-**État** : développé sur la branche `dev-cgemini`, **pas encore fusionné dans `dev`** (ni donc
-dans le site en ligne). Une fois fusionné, lien direct :
-<https://nuit-sans-fin.web.app/?machine=casse-site> (ou, dans le casino 3D, la borne d'arcade
-« Casse-site » du bar, touche F).
+**Essayer** : <https://nuit-sans-fin.web.app/?machine=casse-site>, ou dans le casino 3D : la borne
+d'arcade « Casse-site » dans la rangée de machines à sous, touche F. La machine est intégrée au
+casino (`dev`, puis `main`) ; son historique complet est sur la branche `dev-cgemini`.
 
 ## Notre réponse : on casse pour se souvenir
 
@@ -32,7 +31,7 @@ doigt ; score, vies et bonus annoncés aux lecteurs d'écran ; **mode tour par t
 plaque dans une liste), activé d'office si le système demande moins d'animations ; sons
 synthétisés coupés par défaut ; français et anglais.
 
-## Pour aller plus loin (sur la branche `dev-cgemini`)
+## Pour aller plus loin
 
 - Code : `src/casino/machines/casse-site/`.
 - [Suivi du défi](https://github.com/MarcuSabon/nuit-sans-fin/blob/dev-cgemini/docs/TODO-casse-site.md)
