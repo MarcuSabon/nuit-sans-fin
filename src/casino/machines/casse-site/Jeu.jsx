@@ -2,7 +2,7 @@
 //  - Le souvenir caché est choisi par l'IA (inventions jamais vues privilégiées).
 //  - Trois murs aux dispositions différentes, joués l'un après l'autre.
 //  - Plaques renforcées (2 coups), plaques explosives (réaction en chaîne),
-//    balle qui accélère à chaque plaque cassée.
+//    soleil (la balle) qui accélère à chaque plaque cassée.
 //  - Capsules de bonus (raquette large, multi-balles, balle ralentie) et de malus
 //    (raquette réduite).
 //  - Mur complet : +GAIN_MUR jetons et le souvenir est enregistré dans la progression.
