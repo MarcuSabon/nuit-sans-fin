@@ -6,7 +6,7 @@
 // « Réessayer ». Pour aller à une machine sans viser : Claire, l'hôtesse (« Suis-moi »).
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import BarreCasino from '../components/BarreCasino'
+import CompteurJetons from '../components/CompteurJetons'
 import ErreurBoundary from '../components/ErreurBoundary'
 import ListeMachines from '../components/ListeMachines'
 import MenuPause from '../components/MenuPause'
@@ -190,11 +190,6 @@ export default function Casino() {
     return () => window.removeEventListener('keydown', interagir)
   }, [machineRegardee, personnageVise, porteVisee, dialogueOuvert, menuOuvert])
 
-  // Bonus casino : « Faites vos jeux » envoie vers une machine au hasard.
-  function auHasard() {
-    choisir(MACHINES[Math.floor(Math.random() * MACHINES.length)].id)
-  }
-
   // « Réessayer la 3D » : nouveau chargement de la scène. Chrome garde en mémoire un import
   // raté et ne le retélécharge pas : si c'est ce qui bloque et que le réseau est revenu,
   // on recharge la page (la progression est gardée dans le navigateur).
@@ -214,9 +209,8 @@ export default function Casino() {
 
   return (
     <div className="casino">
-      <BarreCasino onAleatoire={auHasard} />
-
       <div className={`casino-scene${sans3D ? ' casino-scene-sans3d' : ''}`}>
+        <CompteurJetons />
         {sans3D ? (
           <div className="casino-sans3d">
             <div className="casino-sans3d-cause">

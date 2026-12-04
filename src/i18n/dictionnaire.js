@@ -18,11 +18,9 @@ const fr = {
   'erreur.recharger': 'Recharger la page',
   chargement: 'Chargement…',
 
-  // Barre du casino
+  // Casino : titre de la page (lecteurs d'écran) et compteur de jetons
   'barre.titre': 'Le Casino des Inventions',
   'barre.motJetons': ({ n }) => `jeton${n > 1 ? 's' : ''}`,
-  'barre.decouvertes': ({ n, total }) => `${n} / ${total} inventions découvertes`,
-  'barre.aleatoire': 'Faites vos jeux',
 
   // Casino
   'casino.ouverture': 'Ouverture du casino…',
@@ -115,8 +113,6 @@ const en = {
 
   'barre.titre': 'The Casino of Inventions',
   'barre.motJetons': ({ n }) => `token${n === 1 ? '' : 's'}`,
-  'barre.decouvertes': ({ n, total }) => `${n} / ${total} inventions discovered`,
-  'barre.aleatoire': 'Place your bets',
 
   'casino.ouverture': 'Opening the casino…',
   'casino.sansWebgl': 'The 3D room is not available on this device: choose a machine below.',

@@ -95,7 +95,6 @@ Chaque jeu affiche ses vraies probabilités avant de jouer et n'a aucune limite 
 
 ## 7. Accessibilité (thème du défi)
 
-- « Faites vos jeux » téléporte devant une machine au hasard et ouvre son jeu.
 - `prefers-reduced-motion` : aucun mouvement de caméra automatique ; on ne bouge que si on
   appuie sur une touche, sans inertie.
 - La bulle « Jouer » est aussi annoncée en `aria-live` (« Machine Jackpot à portée »).
