@@ -58,6 +58,11 @@ export const MESSAGES_MASCOTTE = {
       'Compare chaque nouvelle carte-invention avec la précédente : plus ancienne ou plus récente ? Les chances exactes sont affichées avant chaque choix (+1 jeton par bonne réponse, +3 en bonus pour un sans-faute).',
     expression: 'accueil',
   },
+  'casse-site': {
+    texte:
+      'Lance le soleil contre les plaques du musée pour dévoiler un souvenir caché (+3 jetons par mur complété). Déplace la raquette aux flèches ou Q/D, Espace pour lancer, ou utilise le mode tour par tour.',
+    expression: 'accueil',
+  },
   construction: {
     texte:
       'Cette machine se prépare encore. Les autres machines du Grand Palais sont déjà jouables !',
@@ -70,6 +75,7 @@ export function messageAide(contexte) {
   if (contexte.machineId === 'roue') return MESSAGES_MASCOTTE.roue
   if (contexte.machineId === 'roulette') return MESSAGES_MASCOTTE.roulette
   if (contexte.machineId === 'cartes') return MESSAGES_MASCOTTE.cartes
+  if (contexte.machineId === 'casse-site') return MESSAGES_MASCOTTE['casse-site']
   if (contexte.machineId !== 'jackpot') return MESSAGES_MASCOTTE.construction
   if (['rouleaux', 'question'].includes(contexte.phase)) return MESSAGES_MASCOTTE[contexte.phase]
   if (contexte.secoursDisponible) return MESSAGES_MASCOTTE.secours
