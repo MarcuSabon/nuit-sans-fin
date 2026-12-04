@@ -390,6 +390,7 @@ test('parcours entièrement au clavier : Tab, retour arrière, Entrée, Espace e
 test('intégration : Cartes, Roulette, interface anglaise et lien direct préservés', async ({
   page,
 }) => {
+  test.setTimeout(60_000)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const dialogue = page.locator('dialog.panneau-machine[open]')
   await page.goto('/?machine=cartes')

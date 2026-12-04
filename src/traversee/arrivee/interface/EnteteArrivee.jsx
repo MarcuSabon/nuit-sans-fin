@@ -4,6 +4,7 @@
 // il se redéplie quand la consigne change (nouvelle phase, tunnel…) ou avec « ? ».
 // Pas de repli tant que le focus ou la souris est dedans.
 import { useEffect, useState } from 'react'
+import BoutonSon from '../../../components/BoutonSon'
 import { useTraduction } from '../../../i18n/useTraduction'
 import { TEXTES_ARRIVEE } from '../textes'
 
@@ -64,6 +65,8 @@ export default function EnteteArrivee({ lieu, aide, onEmbarquer, onQueFaire }) {
         >
           <span aria-hidden="true">{deplie ? '▴' : '?'}</span>
         </button>
+        {/* La page dessous est inerte pendant l'arrivée : le bouton son est aussi ici. */}
+        <BoutonSon />
       </div>
       <div id="arrivee-aide" className="arrivee-entete-aide" hidden={!deplie}>
         <p>{t(aide)}</p>

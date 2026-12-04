@@ -18,7 +18,7 @@ export const MACHINES_EN = {
       'The ball stops on an invention: bet on its era. Luck picks the invention, your knowledge places the chip.',
     mecanique: 'Roulette',
     probabilites:
-      'guessing, 1 chance in 4 to find the right era (+3 tokens for 1 bet); each era holds as many inventions. No real money.',
+      'guessing, 1 chance in 4 to find the right era (+3 tokens for 1 bet); each era holds roughly as many inventions. No real money.',
   },
   cartes: {
     nom: 'Earlier or later?',

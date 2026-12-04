@@ -112,7 +112,7 @@ const fr = {
     'Marche dans l’allée. Au bout du wagon, la porte dorée mène au wagon-musée, puis au casino ; reviens à ta place pour te rasseoir.',
   'arrivee.musee': 'Wagon-musée',
   'musee.aide':
-    'Une vitrine par invention : approche-toi et appuie sur F pour lire son cartel. Tout au bout, la porte dorée du casino.',
+    'Les grandes réussites de 2006 à 2046, dans l’ordre du temps : approche-toi d’une vitrine et appuie sur F pour lire son cartel. Les souvenirs du futur se débloquent avec des jetons. Tout au bout, la porte dorée du casino.',
   'musee.retourAide':
     'De retour dans le wagon-musée. La traversée continue : la porte dorée derrière toi ramène au casino.',
   'train.musee': 'Wagon-musée',
@@ -123,6 +123,14 @@ const fr = {
   'cible.porte-casino': 'Entrer dans le casino',
   'cible.lire': ({ nom }) => `Lire le cartel : ${nom}`,
   'cible.cartels': 'Lire les cartels du wagon-musée',
+  'cible.debloquer': ({ nom, prix, jetons }) =>
+    `Débloquer le souvenir du futur « ${nom} » : ${prix} jetons (tu en as ${jetons})`,
+  'musee.verrouCartel': ({ prix }) =>
+    `Souvenir encore flou… ${prix} jetons pour le faire ressurgir. Les jetons se gagnent en apprenant, aux machines du casino.`,
+  'musee.toutTitre': 'Vous avez tout débloqué !',
+  'musee.toutTexte': ({ n }) =>
+    `Les ${n} souvenirs du futur du wagon-musée sont revenus, du plus proche au plus lointain. Le musée des réussites de l’Humanité, de 2006 à 2046, est complet : à vous de construire cet avenir !`,
+  'musee.toutFermer': 'Continuer la visite',
   'perso.cartel': 'Cartel',
   'wagon.tunnelAide': 'Dans le tunnel, les lumières baissent. La traversée continue.',
   'wagon.touches':
@@ -196,7 +204,7 @@ const en = {
     'Walk down the aisle. At the end of the carriage, the golden door leads to the museum car, then to the casino; go back to your seat to sit down.',
   'arrivee.musee': 'Museum car',
   'musee.aide':
-    'One display case per invention: walk up to one and press F to read its label. At the very end, the golden casino door.',
+    'The great achievements from 2006 to 2046, in time order: walk up to a display case and press F to read its label. Memories from the future are unlocked with tokens. At the very end, the golden casino door.',
   'musee.retourAide':
     'Back in the museum car. The crossing goes on: the golden door behind you leads back to the casino.',
   'train.musee': 'Museum car',
@@ -207,6 +215,14 @@ const en = {
   'cible.porte-casino': 'Enter the casino',
   'cible.lire': ({ nom }) => `Read the label: ${nom}`,
   'cible.cartels': 'Read the museum car labels',
+  'cible.debloquer': ({ nom, prix, jetons }) =>
+    `Unlock the memory from the future “${nom}”: ${prix} tokens (you have ${jetons})`,
+  'musee.verrouCartel': ({ prix }) =>
+    `A memory still blurred… ${prix} tokens to bring it back. Tokens are earned by learning, at the casino machines.`,
+  'musee.toutTitre': 'You have unlocked everything!',
+  'musee.toutTexte': ({ n }) =>
+    `All ${n} memories from the future in the museum car are back, from the nearest to the furthest. The museum of humanity’s achievements, from 2006 to 2046, is complete: now it’s your turn to build that future!`,
+  'musee.toutFermer': 'Continue the visit',
   'perso.cartel': 'Label',
   'wagon.tunnelAide': 'In the tunnel, the lights dim. The crossing goes on.',
   'wagon.touches':

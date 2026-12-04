@@ -8,6 +8,7 @@ Le musée est un casino en 3D dans le navigateur : chaque machine est une salle 
 On joue pour découvrir des inventions, on apprend pour gagner des jetons. Aucun argent réel.
 
 - **Règles pour toute l'équipe et toutes les IA** : [AGENTS.md](AGENTS.md) — à lire en premier
+- **Un README par défi** (CGI, Eurotunnel, Othila, mascotte, Casse-site) : [docs/defis](docs/defis/README.md)
 - **Défi mascotte CESI Arras** : [cahier des charges et plan incrémental](docs/mascotte/README.md)
   pour « Faire revenir une mascotte d'antan » (distinct du défi CGI décrit ci-dessus).
 - **Travail à réaliser pour la mascotte** : [TODO détaillé](TODO.md), avec dépendances,

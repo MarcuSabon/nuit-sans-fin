@@ -232,18 +232,23 @@ export const PASSAGERS = [
 
 // --- Soufflet et wagon-musée (idée et décor de mpsabon) ---
 // Accrochés derrière la porte du vestibule : on y passe à pied, le train roule toujours.
-// Une vitrine par invention (les plus récentes du catalogue), des deux côtés de l'allée,
-// et tout au bout la porte dorée du casino.
+// Les inventions les plus importantes du catalogue (`vedette`), dans l'ordre du temps : en
+// avançant vers le casino, on remonte de 2006 à 2046, une vitrine à gauche, une à droite.
+// Les souvenirs du futur (fiction) se débloquent avec des jetons (musee/deblocages.js).
+// Tout au bout, la porte dorée du casino.
 export const SOUFFLET = { x1: -10.2, x2: WAGON.avant, demi: 0.7 }
 export const MUSEE = { x1: -25.4, x2: SOUFFLET.x1, z1: -2, z2: 2, hauteur: 2.8 }
 export const PORTE_CASINO = { x: MUSEE.x1, demi: 0.85 }
-export const VITRINES = [-12.6, -16.1, -19.6, -23.1].flatMap((x) =>
-  [-1, 1].map((cote) => ({ x, z: cote * (MUSEE.z2 - 0.5), cote })),
-)
-export const EXPOSITION = [...INVENTIONS]
-  .sort((a, b) => b.annee - a.annee)
-  .slice(0, VITRINES.length)
-  .map((inv, i) => ({ inv, vitrine: VITRINES[i] }))
+const ECART_VITRINES = 2 // mètres entre deux vitrines d'un même côté
+export const EXPOSITION = INVENTIONS.filter((inv) => inv.vedette)
+  .sort((a, b) => a.annee - b.annee)
+  .slice(0, 14)
+  .map((inv, i) => {
+    const cote = i % 2 ? 1 : -1
+    const x = MUSEE.x2 - 1.4 - Math.floor(i / 2) * ECART_VITRINES
+    return { inv, vitrine: { x, z: cote * (MUSEE.z2 - 0.5), cote } }
+  })
+export const VITRINES = EXPOSITION.map(({ vitrine }) => vitrine)
 // Revenu du casino par sa porte dorée : juste devant elle, tourné vers les vitrines.
 export const DEPART_MUSEE = { x: MUSEE.x1 + 1.6, z: 0, cap: Math.PI / 2, inclinaison: 0 }
 

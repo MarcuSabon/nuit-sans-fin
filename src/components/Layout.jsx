@@ -7,6 +7,7 @@ import MoteurTraversee from '../traversee/MoteurTraversee'
 import { fermerRegie, useRegieOuverte } from '../traversee/ouvertureRegie'
 import TableauPalettes from '../traversee/TableauPalettes'
 import { TEXTES_TRAVERSEE } from '../traversee/textes'
+import BoutonSon from './BoutonSon'
 import ErreurBoundary from './ErreurBoundary'
 
 // Le tableau de bord de la traversée n'est téléchargé qu'à la première ouverture.
@@ -54,6 +55,7 @@ export default function Layout() {
         </nav>
         <div className="entete-outils" role="group" aria-label={t('layout.outils')}>
           <IndicateurReseau />
+          <BoutonSon />
           {/* Le libellé est écrit dans l'autre langue : il est lisible par celui qui la cherche. */}
           <button
             className="btn btn-secondary btn-small"

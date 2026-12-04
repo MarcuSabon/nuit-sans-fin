@@ -20,7 +20,7 @@ export const TEXTES = {
     'roulette.enSavoirPlus': 'En savoir plus',
     'roulette.enSavoirPlusSur': ({ nom }) => ` sur ${nom} (nouvel onglet)`,
     'roulette.epoques':
-      'Les époques coupent le musée en parts égales : chacune contient autant d’inventions.',
+      'Les époques coupent le musée en parts à peu près égales (le nombre d’inventions est indiqué).',
   },
   en: {
     'roulette.regle': ({ mise, gain, n }) =>
@@ -41,6 +41,6 @@ export const TEXTES = {
     'roulette.enSavoirPlus': 'Learn more',
     'roulette.enSavoirPlusSur': ({ nom }) => ` about ${nom} (new tab, in French)`,
     'roulette.epoques':
-      'The eras split the museum into equal shares: each holds as many inventions.',
+      'The eras split the museum into roughly equal shares (the number of inventions is shown).',
   },
 }

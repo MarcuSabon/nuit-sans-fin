@@ -3,6 +3,7 @@
 // depuis « Que faire ici ? »). Chaque page est une paire [français, anglais].
 import { useState } from 'react'
 import { inventionTraduite } from '../../../i18n/contenus'
+import { estVerrouillee, prixSuivant } from '../musee/deblocages'
 import { EXPOSITION } from '../plan'
 import { REPLIQUES } from '../textes'
 
@@ -27,11 +28,20 @@ function cartel(inv) {
   })
 }
 
+/** Le cartel d'un souvenir du futur encore verrouillé (au prix du prochain déblocage). */
+const verrou = (prix = prixSuivant()) => [
+  `Souvenir du futur encore flou : il faut ${prix} jetons pour le débloquer. Gagne-les en apprenant aux machines du casino, tout au bout du wagon-musée.`,
+  `A memory from the future, still blurred: it takes ${prix} tokens to unlock it. Earn them by learning at the casino machines, at the far end of the museum car.`,
+]
+
 /** Les pages d'une conversation : répliques d'un personnage ou cartels du musée. */
 export function repliquesDe(id) {
   if (REPLIQUES[id]) return REPLIQUES[id]
-  if (id === 'cartels') return EXPOSITION.map(({ inv }) => cartel(inv))
+  // Tous les cartels : seulement les vitrines visibles (souvenirs du futur débloqués).
+  if (id === 'cartels')
+    return EXPOSITION.filter(({ inv }) => !estVerrouillee(inv)).map(({ inv }) => cartel(inv))
   const inv = EXPOSEES.get(id)
+  if (inv && estVerrouillee(inv)) return [verrou()]
   return inv ? [cartel(inv)] : []
 }
 
