@@ -1,9 +1,11 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { useTraduction } from '../i18n/useTraduction'
 import AnnonceTraversee from '../traversee/AnnonceTraversee'
-import BandeauTraversee from '../traversee/BandeauTraversee'
+import IndicateurReseau from '../traversee/IndicateurReseau'
 import MoteurTraversee from '../traversee/MoteurTraversee'
+import { fermerRegie, useRegieOuverte } from '../traversee/ouvertureRegie'
+import TableauPalettes from '../traversee/TableauPalettes'
 import { TEXTES_TRAVERSEE } from '../traversee/textes'
 import ErreurBoundary from './ErreurBoundary'
 
@@ -20,20 +22,15 @@ export default function Layout() {
   const { t, langue, basculerLangue } = useTraduction(TEXTES_TRAVERSEE)
   const autreLangue = langue === 'fr' ? 'en' : 'fr'
   const { pathname, search } = useLocation()
-  const [regieOuverte, setRegieOuverte] = useState(false)
+  // Le tableau de bord s'ouvre depuis la fenêtre du réseau ou le menu Échap.
+  const regieOuverte = useRegieOuverte()
   const [regieChargee, setRegieChargee] = useState(false)
-
-  function ouvrirRegie() {
-    setRegieChargee(true)
-    setRegieOuverte(true)
-  }
+  if (regieOuverte && !regieChargee) setRegieChargee(true)
 
   // Un lien suivi depuis le tableau de bord le referme.
-  const [adresse, setAdresse] = useState(pathname + search)
-  if (adresse !== pathname + search) {
-    setAdresse(pathname + search)
-    setRegieOuverte(false)
-  }
+  useEffect(() => {
+    fermerRegie()
+  }, [pathname, search])
 
   return (
     <div className="layout">
@@ -56,14 +53,7 @@ export default function Layout() {
           </ul>
         </nav>
         <div className="entete-outils" role="group" aria-label={t('layout.outils')}>
-          <button
-            className="btn btn-secondary btn-small"
-            onClick={ouvrirRegie}
-            aria-haspopup="dialog"
-            title={t('bouton.traverseeAide')}
-          >
-            <span aria-hidden="true">🚆</span> {t('bouton.traversee')}
-          </button>
+          <IndicateurReseau />
           {/* Le libellé est écrit dans l'autre langue : il est lisible par celui qui la cherche. */}
           <button
             className="btn btn-secondary btn-small"
@@ -76,7 +66,6 @@ export default function Layout() {
           </button>
         </div>
       </header>
-      <BandeauTraversee onOuvrirRegie={ouvrirRegie} />
       <main id="main" className="site-main">
         {/* Une page qui plante (ou dont le code manque hors ligne) n'emporte pas tout le site. */}
         <ErreurBoundary key={pathname} repli={<RepliPage />}>
@@ -85,10 +74,11 @@ export default function Layout() {
       </main>
       <MoteurTraversee />
       <AnnonceTraversee />
+      <TableauPalettes />
       {regieChargee && (
         <ErreurBoundary repli={null}>
           <Suspense fallback={null}>
-            <RegieTraversee ouvert={regieOuverte} onFermer={() => setRegieOuverte(false)} />
+            <RegieTraversee ouvert={regieOuverte} onFermer={fermerRegie} />
           </Suspense>
         </ErreurBoundary>
       )}

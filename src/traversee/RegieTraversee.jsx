@@ -3,6 +3,7 @@
 // événement à la main, lire le journal. Le jury peut tout montrer en une minute.
 import { useEffect, useRef, useState } from 'react'
 import { useTraduction } from '../i18n/useTraduction'
+import { declencherAleatoire } from './aleatoires'
 import { EVENEMENTS, EVENEMENTS_MANUELS, texteEvenement } from './evenements'
 import {
   declencher,
@@ -14,13 +15,13 @@ import {
   useTraversee,
 } from './moteur'
 import { preparerVoyage, usePreparation, verifierPreparation } from './preparation'
-import { chronologie } from './scenario'
+import { chronologie, PARCOURS_DEFAUT } from './scenario'
 import { TEXTES_TRAVERSEE } from './textes'
 
 const NOMS_PARCOURS = {
+  'aller-retour': 'regie.allerRetour',
   aller: 'regie.aller',
   retour: 'regie.retour',
-  'aller-retour': 'regie.allerRetour',
 }
 
 export default function RegieTraversee({ ouvert, onFermer }) {
@@ -30,7 +31,7 @@ export default function RegieTraversee({ ouvert, onFermer }) {
   const pause = useRef(null)
   const { t, langue } = useTraduction(TEXTES_TRAVERSEE)
   const traversee = useTraversee()
-  const [parcours, setParcours] = useState('aller')
+  const [parcours, setParcours] = useState(PARCOURS_DEFAUT)
   const [vitesse, setVitesse] = useState('demo')
 
   useEffect(() => {
@@ -171,6 +172,14 @@ export default function RegieTraversee({ ouvert, onFermer }) {
                   </button>
                 </li>
               ))}
+              <li>
+                <button
+                  className="btn btn-secondary btn-small"
+                  onClick={() => declencherAleatoire()}
+                >
+                  <span aria-hidden="true">🎁</span> {t('regie.surprise')}
+                </button>
+              </li>
             </ul>
           </section>
 
