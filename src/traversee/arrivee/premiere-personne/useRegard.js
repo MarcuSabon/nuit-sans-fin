@@ -31,6 +31,7 @@ export function useRegard(etat, { onVerrou, onTourne } = {}) {
   useEffect(() => {
     const surface = gl.domElement
     const verrou = creerVerrou(surface, { onChange: signalerVerrou })
+    signalerVerrou(verrou.verrouille()) // déjà verrouillée si l'on vient du quai
     let doigt = null
 
     function tourner(dx, dy, sensibilite) {
@@ -66,8 +67,10 @@ export function useRegard(etat, { onVerrou, onTourne } = {}) {
       window.removeEventListener('pointerup', leve)
       window.removeEventListener('pointercancel', leve)
       document.removeEventListener('mousemove', souris)
-      verrou.detacher()
-      signalerVerrou(false)
+      // Le Canvas est partagé par le quai et le wagon : la souris reste verrouillée quand on
+      // monte à bord. La fin de l'arrivée (Arrivee.jsx) la libère ; un canvas retiré du
+      // document la libère de lui-même.
+      verrou.detacher({ garder: true })
     }
   }, [gl, invalidate, etat])
 }

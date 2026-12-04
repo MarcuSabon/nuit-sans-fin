@@ -88,11 +88,12 @@ export function creerVerrou(surface, { onChange } = {}) {
     liberer() {
       if (verrouille()) document.exitPointerLock()
     },
-    detacher() {
+    /** garder : la souris reste verrouillée (la même surface sert à la scène suivante). */
+    detacher({ garder = false } = {}) {
       clearTimeout(relance)
       document.removeEventListener('pointerlockchange', changement)
       document.removeEventListener('pointerlockerror', echec)
-      if (verrouille()) document.exitPointerLock()
+      if (!garder && verrouille()) document.exitPointerLock()
     },
   }
 }

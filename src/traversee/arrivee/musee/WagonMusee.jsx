@@ -2,7 +2,7 @@
 // murs sombres à moulures dorées, tapis rouge, une vitrine par invention (socle, cloche de
 // verre, objet qui tourne, cartel éclairé au mur) et, tout au bout, la porte dorée du casino.
 // Les boîtes sont dessinées par lots (instancing, atelier partagé avec le wagon) : le musée
-// coûte une trentaine d'appels de dessin. Affiché seulement une fois la porte ouverte.
+// coûte une trentaine d'appels de dessin. Monté dès la montée à bord, derrière la porte.
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { IcosahedronGeometry, MeshBasicMaterial, MeshStandardMaterial } from 'three'
@@ -175,9 +175,13 @@ export default function WagonMusee({ c, atelier, reduit }) {
         scale={[PORTE_CASINO.demi * 2, HAUT_PORTE, 1]}
       />
       <pointLight position={[X1 + 0.8, 1.8, 0]} intensity={3} distance={5} color={c.or} />
-      {[-14.3, -21.4].map((x) => (
-        <pointLight key={x} position={[x, H - 0.3, 0]} intensity={5} distance={9} color={c.creme} />
-      ))}
+      {/* Une seule lumière au plafond : chaque lumière coûte sur tous les pixels du train. */}
+      <pointLight
+        position={[(X1 + X2) / 2, H - 0.3, 0]}
+        intensity={7}
+        distance={11}
+        color={c.creme}
+      />
 
       <Etiquette
         texte={t('train.musee')}

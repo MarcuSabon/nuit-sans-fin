@@ -47,7 +47,7 @@ import { useParcours } from './parcours'
 import { useToucheInteraction } from './premiere-personne/interaction'
 import { DEPART_QUAI } from './plan'
 import Quai from './quai/Quai'
-import { demarrerTraversee, preparerPendantLArrivee } from './souvenir'
+import { demarrerTraversee, oublierTraverseePrecedente, preparerPendantLArrivee } from './souvenir'
 import { PLAQUE, TEXTES_ARRIVEE } from './textes'
 import { ouvrirFamille, signalerDansLeTrain, signalerMessageArrivee, useTrain } from './train'
 import { useFrontiereDuTrain } from './useFrontiereDuTrain'
@@ -117,6 +117,10 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
     conteneur.current?.focus()
     preparerPendantLArrivee()
   }, [])
+  // Sur le quai, le train est en gare : une traversée d'une visite précédente est oubliée.
+  useEffect(() => {
+    if (lieu === 'quai') oublierTraverseePrecedente()
+  }, [lieu])
 
   // Le tableau à palettes et les annonces savent qu'on est dans le train.
   useEffect(() => {

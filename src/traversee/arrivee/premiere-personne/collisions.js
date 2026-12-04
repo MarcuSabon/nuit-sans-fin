@@ -31,9 +31,13 @@ function horsDuCercle(p, rayon, o) {
   return { x: o.x + ((p.x - o.x) / d) * min, z: o.z + ((p.z - o.z) / d) * min }
 }
 
-/** Position corrigée : dans les zones marchables, hors des obstacles. */
+/**
+ * Position corrigée : dans les zones marchables, hors des obstacles. Un obstacle peut
+ * repousser le visiteur hors de sa zone (vitrine ou chariot contre une paroi) : on l'y
+ * ramène à la fin, les murs passent avant (frôler un obstacle ne fait rien traverser).
+ */
 export function corriger(x, z, { zones, obstacles = [], rayon }) {
   let p = dansLesZones(x, z, zones)
   for (const o of obstacles) p = horsDuCercle(p, rayon, o)
-  return p
+  return dansLesZones(p.x, p.z, zones)
 }

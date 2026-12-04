@@ -1,7 +1,7 @@
 // Intérieur du wagon de la navette, cohérent avec la gare (mêmes couleurs, même bois, même
 // or) : Caisse (parois, fenêtres, porte-bagages), Mobilier (sièges, tables, lampes),
-// Vestibule (porte du wagon-musée), puis le wagon-musée lui-même une fois la porte ouverte
-// (musee/WagonMusee.jsx, avec la porte du casino au bout), Objets (écran d'information, chariot, table familiale),
+// Vestibule (porte du wagon-musée), puis derrière elle le wagon-musée (musee/WagonMusee.jsx,
+// avec la porte du casino au bout), Objets (écran d'information, chariot, table familiale),
 // Passagers. Dehors, le paysage défile des deux côtés (PaysageDefilant.jsx), puis le tunnel
 // et ses lampes qui filent : lumières tamisées. Rendu continu (frameloop « always »).
 import { useFrame } from '@react-three/fiber'
@@ -104,7 +104,9 @@ export default function Interieur({
         ouverture={ouverture}
         plaque={plaque}
       />
-      {ouverture && <WagonMusee c={c} atelier={atelier} reduit={reduit} />}
+      {/* Toujours là, derrière la porte fermée : le monter à l'ouverture de la porte ajoutait
+          des lumières, ce qui recompilait tous les matériaux de la scène (grosse saccade). */}
+      <WagonMusee c={c} atelier={atelier} reduit={reduit} />
       <Objets c={c} atelier={atelier} carte={carte} palettes={palettes} />
       <Suspense fallback={null}>
         <Passagers />

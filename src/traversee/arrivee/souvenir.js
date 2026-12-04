@@ -1,6 +1,6 @@
 // Arrivée en navette : préparation du voyage et fin de l'arrivée.
 // Ce fichier ne contient pas de 3D : la page peut décider sans rien télécharger.
-import { demarrer, lireTraversee } from '../moteur'
+import { demarrer, lireTraversee, terminer } from '../moteur'
 import { lirePreparation, preparerVoyage } from '../preparation'
 import { PARCOURS_DEFAUT } from '../scenario'
 
@@ -17,21 +17,31 @@ export function preparerPendantLArrivee() {
   if (statut !== 'pret' && statut !== 'en-cours') preparerVoyage().catch(() => {})
 }
 
+// Une traversée a-t-elle été lancée depuis l'ouverture de la page ? La visite commence
+// toujours sur le quai : celle gardée dans le navigateur vient d'une visite précédente
+// (finie, ou arrivée à quai : le train ne roulerait plus).
+let lanceeIci = false
+
+/** Sur le quai : la traversée d'une visite précédente est oubliée (ni tunnel ni réseau coupé). */
+export function oublierTraverseePrecedente() {
+  if (!lanceeIci && lireTraversee().active) terminer()
+}
+
 /**
- * Le train démarre (ou on passe l'arrivée) : la traversée commence au départ de Coquelles
- * (aller-retour, démo accélérée), sauf si elle est déjà en cours. Remous, tunnel, frontière
- * et surprises se vivent alors dans le train, ou dans le casino si l'on y est allé.
+ * Le train démarre : une NOUVELLE traversée commence au départ de Coquelles (aller-retour,
+ * démo accélérée). Remous, tunnel, frontière et surprises se vivent alors dans le train,
+ * ou dans le casino si l'on y est allé.
  */
 export function demarrerTraversee() {
-  if (lireTraversee().active) return
+  lanceeIci = true
   demarrer({ parcours: PARCOURS_DEFAUT, vitesse: 'demo' })
 }
 
 /**
- * Fin de l'arrivée (porte du casino, « Passer », ou pas de 3D) : la traversée continue, ou
- * commence si on n'a pas pris le train. La langue changera à la frontière, au milieu du
- * tunnel, avec le petit tableau à palettes dans un coin.
+ * Fin de l'arrivée (porte du casino, « Passer », ou pas de 3D) : la traversée prise dans le
+ * train continue ; si l'on n'a pas pris le train, elle commence. La langue changera à la
+ * frontière, au milieu du tunnel, avec le petit tableau à palettes dans un coin.
  */
 export function finirArrivee() {
-  demarrerTraversee()
+  if (!lanceeIci) demarrerTraversee()
 }
