@@ -17,6 +17,7 @@ import {
 import { useLocation, useSearchParams } from 'react-router'
 import FournisseurMascotte from '../components/mascotte/ContexteMascotte.jsx'
 import Mascotte from '../components/mascotte/Mascotte.jsx'
+import PanneauFee from '../components/mascotte/PanneauFee.jsx'
 import { useMascotte } from '../hooks/useMascotte.js'
 import BarreCasino from '../components/BarreCasino'
 import ErreurBoundary from '../components/ErreurBoundary'
@@ -47,7 +48,7 @@ export default function Casino() {
 }
 
 function VisiteCasino() {
-  const { controleur } = useMascotte()
+  const { controleur, preferences: preferencesMascotte } = useMascotte()
   const [ouvertureId, setOuvertureId] = useState(null)
   const [derniereMachine, setDerniereMachine] = useState(null)
   const [sceneDemandee, setSceneDemandee] = useState(false)
@@ -72,6 +73,10 @@ function VisiteCasino() {
   const [zone, setZone] = useState('') // lieu actuel (nom de la zone du plan)
   const [pnjVise, setPnjVise] = useState(null) // personnage visé et à portée
   const [pnjOuvert, setPnjOuvert] = useState(null) // personnage à qui l'on parle
+  const [feeRegardee, setFeeRegardee] = useState(false) // la fée Mémo est dans le viseur
+  const [feeAppelee, setFeeAppelee] = useState(false) // la fée vient droit devant le regard
+  const [feeAppelId, setFeeAppelId] = useState(0)
+  const [feeOuverte, setFeeOuverte] = useState(false) // dialogue avec la fée Mémo ouvert
   const [guide, setGuide] = useState(null) // machine vers laquelle l'hôtesse emmène le visiteur
   const [annonce, setAnnonce] = useState('') // message du guidage (lu par les lecteurs d'écran)
 
@@ -82,7 +87,7 @@ function VisiteCasino() {
   // Le menu se referme : la prochaine ouverture (Échap) remet le focus sur « Reprendre ».
   if (!menuOuvert && versListe) setVersListe(false)
   const personnageVise = PERSONNAGES.find((p) => p.id === pnjVise) ?? null
-  const dialogueOuvert = ouvert || Boolean(pnjOuvert) // un jeu ou une conversation
+  const dialogueOuvert = ouvert || Boolean(pnjOuvert) || feeOuverte // jeu ou conversation
 
   const choisir = useCallback(
     (id) => {
@@ -103,7 +108,7 @@ function VisiteCasino() {
 
   const surface = ouvert
     ? 'jeu'
-    : pnjOuvert
+    : pnjOuvert || feeOuverte
       ? 'personnage'
       : menuOuvert || sans3D
         ? 'accueil'
@@ -246,13 +251,38 @@ function VisiteCasino() {
     return () => window.removeEventListener('keydown', menu)
   }, [dialogueOuvert])
 
-  // F (ou Entrée hors d'un bouton) : jouer à la machine visée, ou parler au personnage visé.
+  // Appeler la fée Mémo (touche M) : elle vient droit devant le regard, ou ouvre la discussion
+  // si elle est déjà devant toi.
+  const appelerOuParlerFee = useEffectEvent(() => {
+    if (feeAppelee || feeRegardee) {
+      setFeeOuverte(true)
+      return
+    }
+    setFeeAppelee(true)
+    setFeeAppelId((n) => n + 1)
+    setAnnonce(t('fee.appel'))
+  })
+
+  useEffect(() => {
+    if (dialogueOuvert || menuOuvert || sans3D) return
+    function surToucheFee(e) {
+      if (e.repeat || e.code !== 'KeyM' || toucheHorsVisite(e)) return
+      e.preventDefault()
+      appelerOuParlerFee()
+    }
+    window.addEventListener('keydown', surToucheFee)
+    return () => window.removeEventListener('keydown', surToucheFee)
+  }, [dialogueOuvert, menuOuvert, sans3D])
+
+  // F (ou Entrée hors d'un bouton) : jouer à la machine visée, discuter avec la fée, ou parler au PNJ.
   const interagirAvecLaCible = useEffectEvent(() => {
     if (machineRegardee) choisir(machineRegardee.id)
-    else setPnjOuvert(personnageVise.id)
+    else if (feeRegardee) setFeeOuverte(true)
+    else if (personnageVise) setPnjOuvert(personnageVise.id)
   })
   useEffect(() => {
-    if ((!machineRegardee && !personnageVise) || dialogueOuvert || menuOuvert) return
+    if ((!machineRegardee && !feeRegardee && !personnageVise) || dialogueOuvert || menuOuvert)
+      return
     function interagir(e) {
       const surLaPage = e.target === document.body
       if (e.repeat || !(e.code === 'KeyF' || (e.key === 'Enter' && surLaPage))) return
@@ -263,7 +293,7 @@ function VisiteCasino() {
     }
     window.addEventListener('keydown', interagir)
     return () => window.removeEventListener('keydown', interagir)
-  }, [machineRegardee, personnageVise, dialogueOuvert, menuOuvert])
+  }, [machineRegardee, feeRegardee, personnageVise, dialogueOuvert, menuOuvert])
 
   // Bonus casino : « Faites vos jeux » envoie vers une machine au hasard.
   function auHasard() {
@@ -327,6 +357,12 @@ function VisiteCasino() {
                 onParler={setPnjOuvert}
                 guide={guide}
                 onArriveeGuide={arriveeGuide}
+                feeAppelee={feeAppelee}
+                feeAppelId={feeAppelId}
+                feeRegardee={feeRegardee}
+                onFeeRegardee={setFeeRegardee}
+                onParlerFee={() => setFeeOuverte(true)}
+                feeVisible={!preferencesMascotte.reduite || feeAppelee}
               />
             </Suspense>
           </ErreurBoundary>
@@ -357,18 +393,34 @@ function VisiteCasino() {
                   </button>
                 </>
               )}
-              {!dialogueOuvert && !menuOuvert && !machineRegardee && personnageVise && (
+              {!dialogueOuvert && !menuOuvert && !machineRegardee && feeRegardee && (
                 <>
-                  <span>{personnageVise.nom}</span>
-                  <button className="btn btn-small" onClick={() => setPnjOuvert(personnageVise.id)}>
-                    Parler <kbd>clic</kbd> <kbd>F</kbd>
+                  <span>{t('fee.nom')}</span>
+                  <button className="btn btn-small" onClick={() => setFeeOuverte(true)}>
+                    {t('fee.discuter')} <kbd>{t('casino.toucheClic')}</kbd> <kbd>F</kbd>
                   </button>
                 </>
               )}
+              {!dialogueOuvert &&
+                !menuOuvert &&
+                !machineRegardee &&
+                !feeRegardee &&
+                personnageVise && (
+                  <>
+                    <span>{personnageVise.nom}</span>
+                    <button
+                      className="btn btn-small"
+                      onClick={() => setPnjOuvert(personnageVise.id)}
+                    >
+                      Parler <kbd>clic</kbd> <kbd>F</kbd>
+                    </button>
+                  </>
+                )}
             </div>
             {!dialogueOuvert && !menuOuvert && (
               <p className="casino-entrer">
-                <kbd>{t('touche.echap')}</kbd> {t('casino.menuTouches')}
+                <kbd>M</kbd> {t('fee.appelerCourt')} · <kbd>{t('touche.echap')}</kbd>{' '}
+                {t('casino.menuTouches')}
               </p>
             )}
             {!dialogueOuvert && menuOuvert && (
@@ -399,6 +451,17 @@ function VisiteCasino() {
       <PanneauPersonnage
         id={pnjOuvert}
         onFermer={() => setPnjOuvert(null)}
+        onRetour={entrerDansLaSalle}
+        onJouer={choisir}
+        onGuider={guider}
+      />
+      <PanneauFee
+        ouvert={feeOuverte}
+        zone={zone}
+        onFermer={() => {
+          setFeeOuverte(false)
+          setFeeAppelee(false)
+        }}
         onRetour={entrerDansLaSalle}
         onJouer={choisir}
         onGuider={guider}

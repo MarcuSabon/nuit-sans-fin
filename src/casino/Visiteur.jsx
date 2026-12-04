@@ -27,6 +27,7 @@ import {
   VITESSE_ROTATION,
 } from './deplacement'
 import { toucheHorsVisite } from './clavier'
+import { feeRegardee } from './fee'
 import { usePrefereMoinsDeMouvement } from '../hooks/usePrefereMoinsDeMouvement'
 import { MACHINES } from './machines/registre'
 import { zoneA } from './plan'
@@ -159,6 +160,9 @@ export default function Visiteur({
   suiviRef,
   onPersonnage,
   onParler,
+  onFeeRegardee,
+  onParlerFee,
+  feePosRef,
   positionRef,
 }) {
   const invalidate = useThree((s) => s.invalidate)
@@ -175,13 +179,16 @@ export default function Visiteur({
   const regardee = useRef(undefined)
   const zoneActuelle = useRef(undefined)
   const personnage = useRef(undefined)
+  const feeVisee = useRef(false)
   useRegard(etat, {
     bloque,
-    // Clic : jouer à la machine visée, sinon parler au personnage visé.
+    // Clic : jouer à la machine visée, discuter avec la fée visée, sinon parler au personnage visé.
     onClic: () =>
       regardee.current
         ? onJouer(regardee.current)
-        : personnage.current && onParler?.(personnage.current),
+        : feeVisee.current
+          ? onParlerFee?.()
+          : personnage.current && onParler?.(personnage.current),
     onImmersion,
     entrerRef,
   })
@@ -239,7 +246,12 @@ export default function Visiteur({
       regardee.current = id
       onRegardee(id)
     }
-    const pnj = id ? null : personnageRegarde(e.x, e.z, e.cap) // une machine passe avant
+    const regardeFee = !id && feeRegardee(e.x, e.z, e.cap, feePosRef?.current)
+    if (regardeFee !== feeVisee.current) {
+      feeVisee.current = regardeFee
+      onFeeRegardee?.(regardeFee)
+    }
+    const pnj = id || regardeFee ? null : personnageRegarde(e.x, e.z, e.cap) // machine et fée passent avant
     if (pnj !== personnage.current) {
       personnage.current = pnj
       onPersonnage?.(pnj)
@@ -252,7 +264,7 @@ export default function Visiteur({
       onZone?.(zone)
     }
     suiviRef?.current?.(e.x, e.z, e.cap)
-    if (positionRef) positionRef.current = { x: e.x, z: e.z }
+    if (positionRef) positionRef.current = { x: e.x, z: e.z, cap: e.cap }
 
     const enMouvement = deplacement || rotation || e.hauteur > 0 || e.vitesseVerticale
     if (enMouvement || e.intensitePas || e.yeux !== yeuxVises) invalidate()

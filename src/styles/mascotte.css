@@ -74,23 +74,59 @@
   height: var(--memo-taille);
   flex-shrink: 0;
 }
-.memo-bord {
+.memo-halo {
   fill: var(--casino-or);
+  opacity: 0.22;
+}
+.memo-ailes {
+  fill: var(--casino-creme);
+  stroke: var(--casino-or);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.memo-mur {
+  fill: var(--casino-rouge);
   stroke: var(--casino-fond);
   stroke-width: var(--memo-trait);
 }
-.memo-disque {
-  fill: var(--casino-creme);
-}
-.memo-signet {
-  fill: var(--casino-fond);
+.memo-joints {
+  fill: none;
+  stroke: var(--casino-creme);
+  stroke-width: 2px;
+  opacity: 0.55;
 }
 .memo-traits {
   fill: none;
-  stroke: var(--casino-fond);
+  stroke: var(--casino-creme);
   stroke-width: var(--memo-trait);
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.memo-traits circle {
+  fill: var(--casino-creme);
+}
+.fee-entete-identite {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.fee-sujets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+}
+.fee-reponse {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.fee-reponse h3 {
+  margin-top: 0;
+}
+.fee-pied {
+  margin-top: var(--space-3);
 }
 .memo-conseil {
   margin-top: var(--space-3);

@@ -1,9 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="titre">
-  <title id="titre">Mémo, le jeton des souvenirs, dessin original de l’équipe</title>
-  <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="80" cy="80" r="70"/><circle cx="80" cy="80" r="59"/>
-    <path d="M111 12h20v36l-10-8-10 8zM74 11v9h12v-9M11 74h9v12h-9M74 149v-9h12v9"/>
-    <circle cx="60" cy="70" r="4"/><circle cx="100" cy="70" r="4"/>
-    <path d="M55 96q25 34 50 0z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <circle cx="80" cy="84" r="64" fill="#d4af37" opacity="0.22"/>
+  <g fill="#f3e9d2" stroke="#d4af37" stroke-width="3" stroke-linejoin="round">
+    <path d="M46 72 L10 30 L8 68 L36 86 Z"/>
+    <path d="M44 90 L18 112 L34 128 L48 104 Z"/>
+    <path d="M114 72 L150 30 L152 68 L124 86 Z"/>
+    <path d="M116 90 L142 112 L126 128 L112 104 Z"/>
+  </g>
+  <rect x="44" y="42" width="72" height="84" rx="8" fill="#b3202a" stroke="#140c10" stroke-width="4"/>
+  <path fill="none" stroke="#f3e9d2" stroke-width="2" opacity="0.55" d="M44 63h72M44 84h72M44 105h72M68 42v21M92 42v21M56 63v21M104 63v21M80 84v21M64 105v21M96 105v21"/>
+  <g fill="none" stroke="#f3e9d2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="66" cy="74" r="4" fill="#f3e9d2"/>
+    <circle cx="94" cy="74" r="4" fill="#f3e9d2"/>
+    <path d="M64 95q16 20 32 0z" fill="#f3e9d2"/>
   </g>
 </svg>

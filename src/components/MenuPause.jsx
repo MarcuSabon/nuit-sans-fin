@@ -14,6 +14,7 @@ const TOUCHES = [
   { touches: ['touche.espace'], action: 'menu.sauter' },
   { touches: ['E'], action: 'menu.accroupir' },
   { touches: ['touche.clic', 'F'], action: 'menu.jouer' },
+  { touches: ['M'], action: 'menu.fee' },
   { touches: ['touche.echap'], action: 'menu.ouvrir' },
 ]
 

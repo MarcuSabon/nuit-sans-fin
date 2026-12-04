@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { cibleFee, feeRegardee } from '../src/casino/fee.js'
 import { creerControleurMascotte } from '../src/lib/controleurMascotte.js'
 import {
   normaliserPreferences,
@@ -150,4 +151,17 @@ test('réinitialiser préserve la progression et le démontage ne désinscrit pa
   controleur.reinitialiser()
   assert.deepEqual(sauvegardes.at(-1), PREFERENCES_MASCOTTE)
   assert.deepEqual(Object.keys(sauvegardes.at(-1)).sort(), Object.keys(PREFERENCES_MASCOTTE).sort())
+})
+
+test('la fée se place devant le visiteur à l’appel et répond à la visée', () => {
+  const appel = cibleFee(0, 0, 0, true)
+  assert.equal(feeRegardee(0, 0, 0, appel), true)
+  // Hors du cône de regard (derrière le visiteur) : non visée
+  assert.equal(feeRegardee(0, 0, Math.PI, appel), false)
+  // En suivi normal (décalée à droite), on la vise si on tourne le regard vers elle
+  const suivi = cibleFee(0, 0, 0, false)
+  const capVersFee = Math.atan2(suivi.x, suivi.z)
+  assert.equal(feeRegardee(0, 0, capVersFee, suivi), true)
+  // Trop loin : hors portée
+  assert.equal(feeRegardee(0, 0, 0, { x: 0, y: 1.5, z: 10 }), false)
 })

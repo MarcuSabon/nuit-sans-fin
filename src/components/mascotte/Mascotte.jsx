@@ -60,7 +60,7 @@ export default function Mascotte() {
         <VisageMemo expression={message?.expression} />
         <div className="memo-identite">
           <strong>Mémo</strong>
-          <span>Le jeton des souvenirs</span>
+          <span>La fée mur-de-briques</span>
         </div>
         <span className="memo-etat">
           {preferences.silencieuse

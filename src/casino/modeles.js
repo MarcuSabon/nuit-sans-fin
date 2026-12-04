@@ -30,6 +30,7 @@ export const MODELES = {
   tabouret: { url: 'kenney-meubles/stoolBar.glb', echelle: MEUBLE },
   canape: { url: 'kenney-meubles/loungeSofa.glb', echelle: MEUBLE },
   plante: { url: 'kenney-meubles/pottedPlant.glb', echelle: MEUBLE },
+  murBrique: { url: 'kenney-donjon/wall.glb', echelle: 0.16 },
   ...Object.fromEntries(
     [
       'female-b',
