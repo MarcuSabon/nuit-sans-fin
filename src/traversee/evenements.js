@@ -4,6 +4,8 @@
 // effets : { langue: 'fr'|'en', tunnel: bool, reseau: 'normal'|'faible'|'coupe', remous: true }
 // bilingue : la carte affiche les deux langues (changement de langue).
 // tableau : la langue change par le tableau à palettes (TableauPalettes.jsx), sans carte.
+// action : 'famille' → la carte propose « Rejoindre la table » (pause en famille).
+// dansLeTrain : la carte ne s'affiche que si l'on est dans le wagon (sinon, rien).
 
 export const EVENEMENTS = {
   embarquement: {
@@ -114,6 +116,22 @@ export const EVENEMENTS = {
       texte: 'The train shakes a little, and so does the screen. Nothing is lost: keep playing.',
     },
   },
+  'pause-famille': {
+    symbole: '🎲',
+    effets: {},
+    action: 'famille',
+    dansLeTrain: true,
+    fr: {
+      titre: 'Pause en famille',
+      texte:
+        'C’est le moment de jouer ensemble : la table de jeu du wagon vous attend pour La Jonction, un jeu à deux équipes qui marche sans réseau.',
+    },
+    en: {
+      titre: 'Family break',
+      texte:
+        'Time to play together: the games table in the carriage is waiting for The Breakthrough, a two-team game that works offline.',
+    },
+  },
   'frontiere-uk': {
     symbole: '🇬🇧',
     effets: { langue: 'en' },
@@ -209,6 +227,7 @@ export const EVENEMENTS_MANUELS = [
   'sortie-tunnel',
   'frontiere-uk',
   'retour-fr',
+  'pause-famille',
   'coupure',
   'reseau-faible',
   'reseau-retrouve',

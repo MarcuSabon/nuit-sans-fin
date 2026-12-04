@@ -44,7 +44,7 @@ export default function Casino() {
   const [arrivee, setArrivee] = useState(arrivee3DPossible)
   const [retourMusee, setRetourMusee] = useState(false) // revenu au wagon-musée par la porte
   useEffect(() => {
-    if (!arrivee3DPossible()) finirArrivee({ sans3D: true })
+    if (!arrivee3DPossible()) finirArrivee()
   }, [])
   // Fin de l'arrivée : le menu s'ouvre (« Entrer dans le casino »), car c'est un clic qui
   // verrouille la souris pour regarder.
@@ -307,7 +307,11 @@ export default function Casino() {
         // Hors ligne sans le code de l'arrivée : on passe directement au casino.
         <ErreurBoundary repli={null} onErreur={finDeLArrivee}>
           <Suspense fallback={null}>
-            <Arrivee onFin={finDeLArrivee} depuis={retourMusee ? 'musee' : 'quai'} />
+            <Arrivee
+              key={retourMusee ? 'musee' : 'quai'}
+              lieu={retourMusee ? 'musee' : 'quai'}
+              onFin={finDeLArrivee}
+            />
           </Suspense>
         </ErreurBoundary>
       )}

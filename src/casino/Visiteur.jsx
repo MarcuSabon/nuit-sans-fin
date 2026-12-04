@@ -28,6 +28,7 @@ import {
   VITESSE_ROTATION,
 } from './deplacement'
 import { toucheHorsVisite } from './clavier'
+import { creerVerrou, mouvementAberrant } from '../lib/verrouSouris'
 import { usePrefereMoinsDeMouvement } from '../hooks/usePrefereMoinsDeMouvement'
 import { MACHINES } from './machines/registre'
 import { zoneA } from './plan'
@@ -91,7 +92,9 @@ function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
 
   useEffect(() => {
     const surface = gl.domElement
-    const verrouille = () => document.pointerLockElement === surface
+    // Relance après Échap, mouvements bruts, sauts aberrants : voir src/lib/verrouSouris.js.
+    const verrou = creerVerrou(surface, { onChange: (v) => immersion(v) })
+    const verrouille = verrou.verrouille
     let doigt = null // dernière position du doigt pendant un glissé tactile
 
     function tourner(dx, dy, sensibilite) {
@@ -102,10 +105,7 @@ function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
       invalidate()
     }
 
-    function verrouiller() {
-      // Peut échouer (navigateur qui refuse, ou Échap pressé il y a moins d'une seconde).
-      Promise.resolve(surface.requestPointerLock?.()).catch(() => {})
-    }
+    const verrouiller = verrou.verrouiller
     function clic() {
       if (verrouille()) return clicVerrouille()
       verrouiller()
@@ -113,10 +113,8 @@ function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
     // La page peut relancer la visite (bouton « Retour dans la salle » d'un jeu).
     if (entrerRef) entrerRef.current = verrouiller
     function souris(e) {
-      if (verrouille()) tourner(e.movementX, e.movementY, SENSIBILITE_SOURIS)
-    }
-    function changementVerrou() {
-      immersion(verrouille())
+      if (verrouille() && !mouvementAberrant(e))
+        tourner(e.movementX, e.movementY, SENSIBILITE_SOURIS)
     }
     function doigtPose(e) {
       if (e.pointerType === 'touch') doigt = { x: e.clientX, y: e.clientY }
@@ -134,7 +132,6 @@ function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
     window.addEventListener('pointerup', doigtLeve)
     window.addEventListener('pointercancel', doigtLeve)
     document.addEventListener('mousemove', souris)
-    document.addEventListener('pointerlockchange', changementVerrou)
     return () => {
       surface.removeEventListener('click', clic)
       surface.removeEventListener('pointerdown', doigtPose)
@@ -142,9 +139,8 @@ function useRegard(etat, { bloque, onClic, onImmersion, entrerRef }) {
       window.removeEventListener('pointerup', doigtLeve)
       window.removeEventListener('pointercancel', doigtLeve)
       document.removeEventListener('mousemove', souris)
-      document.removeEventListener('pointerlockchange', changementVerrou)
       if (entrerRef) entrerRef.current = null
-      if (verrouille()) document.exitPointerLock()
+      verrou.detacher()
     }
   }, [gl, invalidate, etat, entrerRef])
 }

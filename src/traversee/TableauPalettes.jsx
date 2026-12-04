@@ -1,10 +1,12 @@
 // Tableau d'affichage de gare à palettes, joué au passage de la frontière (HTML et CSS, pas
 // de 3D). C'est LUI qui change la langue de l'interface :
-//  - aller (vers l'anglais) : grand tableau plein écran ; les mots français basculent lettre
-//    par lettre vers l'anglais, puis le tableau s'ouvre en deux comme des portes de wagon,
-//    sur le casino. 6 s au plus ;
-//  - retour (vers le français) : petit tableau dans un coin, moins de 3 s, sans couvrir le
-//    casino.
+//  - dans le train : rien ici, l'écran d'information du wagon s'en charge
+//    (arrivee/useFrontiereDuTrain.js) ;
+//  - dans le casino (et au retour vers le français) : petit tableau dans un coin, moins de
+//    3 s, sans couvrir le casino ;
+//  - ailleurs, vers l'anglais : grand tableau plein écran ; les mots français basculent
+//    lettre par lettre vers l'anglais, puis le tableau s'ouvre en deux comme des portes de
+//    wagon. 6 s au plus.
 // Bouton « Passer » et Échap à tout moment. Mouvement réduit : simple fondu, mots déjà
 // traduits. Son des palettes coupé par défaut (bouton visible pour l'activer).
 // Le tableau est aria-hidden : les lecteurs d'écran entendent UNE annonce, bilingue.
@@ -13,26 +15,13 @@ import { createPortal } from 'react-dom'
 import { usePrefereMoinsDeMouvement } from '../hooks/usePrefereMoinsDeMouvement'
 import { changerLangue } from '../i18n/langue'
 import { useTraduction } from '../i18n/useTraduction'
+import { useTrain } from './arrivee/train'
+import { LIGNES } from './lignesPalettes'
 import { occuper } from './aleatoires'
 import { useEcran } from './ecran'
 import { palettesTraitees, useTraversee } from './moteur'
 import { arreterClacs, basculerSonPalettes, jouerClacs, useSonPalettes } from './sonPalettes'
 import { TEXTES_TRAVERSEE } from './textes'
-
-// Lignes [avant, après] de chaque tableau.
-const LIGNES = {
-  en: [
-    ['BIENVENUE', 'WELCOME'],
-    ['DÉPART', 'DEPARTURE'],
-    ['VOIE 1', 'PLATFORM 1'],
-    ['BONNE ROUTE', 'SAFE TRAVELS'],
-    ['CASINO DES INVENTIONS', 'CASINO OF INVENTIONS'],
-  ],
-  fr: [
-    ['WELCOME BACK', 'BON RETOUR'],
-    ['TO FRANCE', 'EN FRANCE'],
-  ],
-}
 
 // Rythme (ms) : attente avant la bascule, décalage par colonne et par ligne, durée d'une
 // palette, pause une fois tout traduit, sortie (portes ou fondu).
@@ -67,9 +56,10 @@ function preparer(vers) {
 
 export default function TableauPalettes() {
   const { palettes } = useTraversee()
-  // Demande du moteur (frontière) ou de l'arrivée en navette, pas encore jouée. Une demande
-  // périmée (page rouverte bien après) est réglée par le moteur, sans tableau.
-  const enCours = palettes && !palettes.traite ? palettes : null
+  const { dansLeTrain } = useTrain()
+  // Demande du moteur (frontière), pas encore jouée. Une demande périmée (page rouverte bien
+  // après) est réglée par le moteur, sans tableau. Dans le train, c'est l'écran du wagon.
+  const enCours = palettes && !palettes.traite && !dansLeTrain ? palettes : null
   const [annonce, setAnnonce] = useState(null) // { vers, n } : annonce lue
   const ecran = useEcran()
 
@@ -109,7 +99,6 @@ export default function TableauPalettes() {
           <Animation
             key={enCours.n}
             vers={enCours.vers}
-            fondu={Boolean(enCours.fondu)}
             onBascule={quandBascule}
             onFin={quandFin}
           />,
@@ -130,12 +119,13 @@ function AnnonceFrontiere({ vers }) {
   )
 }
 
-function Animation({ vers, fondu, onBascule, onFin }) {
+function Animation({ vers, onBascule, onFin }) {
   const { t } = useTraduction(TEXTES_TRAVERSEE)
-  // Mouvement réduit, ou arrivée sans 3D : simple fondu, mots déjà traduits.
-  const reduit = usePrefereMoinsDeMouvement() || fondu
+  // Mouvement réduit : simple fondu, mots déjà traduits.
+  const reduit = usePrefereMoinsDeMouvement()
   const son = useSonPalettes()
-  const grand = vers === 'en'
+  // Dans le casino, le petit tableau dans un coin : la visite n'est pas interrompue.
+  const [grand] = useState(() => vers === 'en' && !document.querySelector('.casino'))
   const [{ cases, largeur, duree }] = useState(() => preparer(vers))
   const [phase, setPhase] = useState(reduit ? 'fixe' : 'avant') // avant | bascule | sortie
   const [sortie, setSortie] = useState(false)
