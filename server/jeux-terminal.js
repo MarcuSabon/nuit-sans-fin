@@ -1,7 +1,8 @@
 import { CATEGORIES, INVENTIONS, formaterAnnee, getInvention } from '../src/data/inventions.js'
 import { tirerInventions } from '../src/ia/index.js'
 
-const nom = (inv) => `${inv.nom} (${formaterAnnee(inv.annee, inv.environ)})`
+const intitule = (inv) => `${inv.nom}${inv.fiction ? ' — Souvenir du futur (fiction)' : ''}`
+const nom = (inv) => `${intitule(inv)} (${formaterAnnee(inv.annee, inv.environ)})`
 const choisir = (liste) => liste[Math.floor(Math.random() * liste.length)]
 const quiz = (lignes, libelles, bonne, explication, souvenirs) => ({
   lignes,
@@ -25,7 +26,7 @@ const JEUX = {
       const bonne = tirage.findIndex((inv) => inv.annee === Math.min(...tirage.map((i) => i.annee)))
       const jeu = quiz(
         ['Laquelle est la plus ancienne ?'],
-        tirage.map((inv) => inv.nom),
+        tirage.map(intitule),
         bonne,
         tirage.map(nom).join(' · '),
         [tirage[bonne].id],
@@ -43,7 +44,7 @@ const JEUX = {
       const [reference] = tirerInventions(1).map(getInvention)
       const cible = choisir(INVENTIONS.filter((inv) => inv.annee !== reference.annee))
       return quiz(
-        [`Carte visible : ${nom(reference)}`, `Carte à dater : ${cible.nom}`],
+        [`Carte visible : ${nom(reference)}`, `Carte à dater : ${intitule(cible)}`],
         ['Plus ancienne', 'Plus récente'],
         Number(cible.annee > reference.annee),
         nom(cible),
@@ -60,7 +61,7 @@ const JEUX = {
       const caseRoulette = choisir(cases)
       const cible = choisir(caseRoulette.inventions)
       return quiz(
-        [`Invention tirée : ${cible.nom}`],
+        [`Invention tirée : ${intitule(cible)}`],
         cases.map(({ libelle }) => libelle),
         cases.indexOf(caseRoulette),
         nom(cible),
@@ -83,7 +84,7 @@ const JEUX = {
       const choix = [...cartes.slice(decalage), ...cartes.slice(0, decalage)]
       return quiz(
         [`Thème : ${categorie.nom}`, 'Quelle invention correspond à ce thème ?'],
-        choix.map((inv) => inv.nom),
+        choix.map(intitule),
         choix.indexOf(cible),
         nom(cible),
         [cible.id],

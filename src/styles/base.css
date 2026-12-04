@@ -787,7 +787,8 @@ a.btn {
 
 /* ---------- Traversée sous la Manche ---------- */
 
-/* Transition douce des couleurs à l'entrée et à la sortie du tunnel */
+/* Les bordures accompagnent le changement de thème ; texte et fond basculent ensemble
+   pour conserver leur contraste pendant l'entrée et la sortie du tunnel. */
 @media (prefers-reduced-motion: no-preference) {
   body,
   .site-header,
@@ -799,10 +800,7 @@ a.btn {
   .regie-traversee,
   .fenetre-reseau,
   .annonce-traversee {
-    transition:
-      background-color var(--traversee-duree-couleurs) ease,
-      color var(--traversee-duree-couleurs) ease,
-      border-color var(--traversee-duree-couleurs) ease;
+    transition: border-color var(--traversee-duree-couleurs) ease;
   }
 }
 

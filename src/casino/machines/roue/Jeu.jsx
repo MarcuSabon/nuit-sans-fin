@@ -6,6 +6,7 @@
 //  - Mouvement réduit : la roue ne tourne pas, le thème s'affiche aussitôt.
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { CATEGORIES, getInvention, INVENTIONS } from '../../../data/inventions'
+import { useMascotte } from '../../../hooks/useMascotte.js'
 import { usePrefereMoinsDeMouvement } from '../../../hooks/usePrefereMoinsDeMouvement'
 import { useProgression } from '../../../hooks/useProgression'
 import { expliquerSelection } from '../../../ia'
@@ -26,12 +27,23 @@ const pourcent = (p, langue) =>
 
 export default function Jeu() {
   const { decouvertes, gagnerJetons, enregistrer } = useProgression()
+  const { controleur, contexte } = useMascotte()
   const reduit = usePrefereMoinsDeMouvement()
   const { t, langue } = useTraduction(TEXTES)
   const { invention: traduire, categorie: nomCategorie } = useContenus()
+  const ouvertureId = contexte.ouvertureId
 
   // phase : 'pret' → 'tourne' → 'visite' (un souvenir à la fois) → 'question' → 'fin'
   const [phase, setPhase] = useState('pret')
+
+  useEffect(() => {
+    controleur.publierEtatJeu({
+      ouvertureId,
+      phase,
+      partieId: null,
+      secoursDisponible: false,
+    })
+  }, [controleur, ouvertureId, phase])
   const partsActuelles = useMemo(
     () => partsDeLaRoue(INVENTIONS, CATEGORIES, decouvertes),
     [decouvertes],

@@ -8,6 +8,7 @@ Un modèle par ligne : fichier, auteur, licence, lien. Privilégier la licence C
 | `kenney-personnages/` (9 personnages)                           | Kenney | CC0 1.0 | <https://kenney.nl/assets/mini-characters> |
 | `kenney-nourriture/` (cocktail, verres, bouteilles)             | Kenney | CC0 1.0 | <https://kenney.nl/assets/food-kit>        |
 | `kenney-meubles/` (tabouret de bar, canapé, plante)             | Kenney | CC0 1.0 | <https://kenney.nl/assets/furniture-kit>   |
+| `kenney-donjon/` (mur en briques de la fée Mémo)                | Kenney | CC0 1.0 | <https://kenney.nl/assets/mini-dungeon>    |
 
 Les couleurs des palettes Kenney (`Textures/colormap.png`) sont adaptées à la charte au chargement
 (`src/casino/modeles.js`) : les fichiers restent tels quels.

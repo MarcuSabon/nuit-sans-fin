@@ -1,0 +1,209 @@
+.memo {
+  margin-block: var(--space-4);
+  padding: var(--space-3);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+.panneau-entete {
+  flex-wrap: wrap;
+}
+.btn {
+  min-height: 2.75rem;
+}
+.site-header a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+}
+:focus-visible {
+  outline-color: var(--color-primary);
+}
+.memo-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.memo-identite {
+  display: grid;
+}
+.memo[data-reduite='true'] .memo-visage {
+  width: 3rem;
+  height: 3rem;
+}
+.souvenir-futur {
+  display: inline-block;
+  font-weight: 700;
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  padding-inline: var(--space-1);
+}
+.table-themes {
+  border-collapse: collapse;
+  width: 100%;
+  margin-block: var(--space-3);
+}
+.table-themes th,
+.table-themes td {
+  padding: var(--space-2);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+.memo-identite strong {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+}
+.memo-identite span,
+.memo-etat {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+.memo-etat {
+  margin-inline-start: auto;
+}
+.memo-visage {
+  width: var(--memo-taille);
+  height: var(--memo-taille);
+  flex-shrink: 0;
+}
+.memo-halo {
+  fill: var(--casino-or);
+  opacity: 0.22;
+}
+.memo-ailes {
+  fill: var(--casino-creme);
+  stroke: var(--casino-or);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.memo-mur {
+  fill: var(--casino-rouge);
+  stroke: var(--casino-fond);
+  stroke-width: var(--memo-trait);
+}
+.memo-joints {
+  fill: none;
+  stroke: var(--casino-creme);
+  stroke-width: 2px;
+  opacity: 0.55;
+}
+.memo-traits {
+  fill: none;
+  stroke: var(--casino-creme);
+  stroke-width: var(--memo-trait);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.memo-traits circle {
+  fill: var(--casino-creme);
+}
+.fee-entete-identite {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.fee-sujets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+}
+.fee-reponse {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.fee-reponse h3 {
+  margin-top: 0;
+}
+.fee-pied {
+  margin-top: var(--space-3);
+}
+.memo-conseil {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border-radius: var(--radius);
+}
+.memo-conseil p {
+  margin-top: 0;
+}
+.memo-reglages {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.memo-reglages h3,
+.memo-reglages p {
+  margin: 0;
+}
+.memo-reglages select {
+  min-width: 0;
+  width: 100%;
+  min-height: 2.75rem;
+}
+.memo-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.memo-option input {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+}
+.menu-machines {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+.menu-machines button {
+  width: 100%;
+  text-align: left;
+}
+.menu-touches summary {
+  cursor: pointer;
+  min-height: 2.75rem;
+  padding-block: var(--space-2);
+}
+.menu-touches[open] summary {
+  margin-bottom: var(--space-2);
+}
+.fiches a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.memo summary,
+.panneau-machine summary {
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .memo-visage {
+    transition: transform var(--memo-duree) ease-out;
+  }
+  .memo:hover .memo-visage {
+    transform: rotate(-4deg);
+  }
+}
+@media (max-width: 40rem) {
+  .memo {
+    padding: var(--space-2);
+  }
+  .memo .row > button {
+    flex: 1 1 10rem;
+  }
+  .casino-menu-touches div {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+}

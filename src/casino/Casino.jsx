@@ -9,6 +9,7 @@ import { DEPART, HAUTEUR_YEUX } from './deplacement'
 import Decor from './Decor'
 import { prechargerModeles } from './modeles'
 import Etiquette from './Etiquette'
+import FeeMascotte from './FeeMascotte'
 import Hotesse from './Hotesse'
 import Salle from './Salle'
 import Visiteur from './Visiteur'
@@ -58,8 +59,15 @@ export default function Casino({
   onParler,
   guide,
   onArriveeGuide,
+  feeAppelee,
+  feeAppelId,
+  feeRegardee,
+  onFeeRegardee,
+  onParlerFee,
+  feeVisible,
 }) {
-  const positionVisiteur = useRef(null) // { x, z }, mis à jour par Visiteur
+  const positionVisiteur = useRef(null) // { x, z, cap }, mis à jour par Visiteur
+  const feePos = useRef(null) // { x, y, z }, mis à jour par FeeMascotte
   const c = useCouleursCasino()
   // Étiquettes dans la langue du visiteur (calculées hors du Canvas).
   const { machine: traduire } = useContenus()
@@ -77,6 +85,15 @@ export default function Casino({
         <Suspense fallback={null}>
           <Decor />
           <Hotesse guide={guide} positionRef={positionVisiteur} onArrivee={onArriveeGuide} />
+          <FeeMascotte
+            positionRef={positionVisiteur}
+            feePosRef={feePos}
+            appelee={feeAppelee}
+            appelId={feeAppelId}
+            survol={feeRegardee}
+            bloque={bloque}
+            visible={feeVisible}
+          />
         </Suspense>
         {MACHINES.map((m) => (
           <MachineDansLaSalle
@@ -98,6 +115,9 @@ export default function Casino({
           suiviRef={suiviRef}
           onPersonnage={onPersonnage}
           onParler={onParler}
+          onFeeRegardee={onFeeRegardee}
+          onParlerFee={onParlerFee}
+          feePosRef={feePos}
           positionRef={positionVisiteur}
         />
       </Canvas>

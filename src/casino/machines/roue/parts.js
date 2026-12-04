@@ -1,7 +1,7 @@
 // Les parts de la roue et la visite guidée (fonctions pures, sans React).
 // Repli heuristique de l'IA, dans l'esprit de src/ia : la roue grandit les thèmes aimés
 // (questions réussies), la visite privilégie les souvenirs jamais vus (poidsDeDecouverte).
-import { poidsDeDecouverte } from '../../../ia'
+import { poidsDeDecouverte } from '../../../ia/index.js'
 
 export const AGRANDISSEMENT_MAX = 2 // une part peut gagner jusqu'à 2 unités (3 fois sa taille)
 
