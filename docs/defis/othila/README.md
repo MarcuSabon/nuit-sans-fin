@@ -22,8 +22,8 @@ URL=http://localhost:5173
 curl -sL --max-time 10 "$URL/"                     # accueil : le Grand Palais en ASCII
 curl -sL --max-time 10 "$URL/palais/vip"           # une salle et ses personnages
 curl -sL --max-time 10 "$URL/inventions"           # le catalogue
-curl -sL --max-time 10 "$URL/inventions/webb"      # une fiche
-curl -sL --max-time 10 -d 'id=webb' "$URL/souvenirs"   # épingler un souvenir
+curl -sL --max-time 10 "$URL/inventions/images-webb"      # une fiche
+curl -sL --max-time 10 -d 'id=images-webb' "$URL/souvenirs"   # épingler un souvenir
 curl -sL --max-time 10 "$URL/souvenirs"            # le mur des souvenirs
 curl -sL --max-time 10 "$URL/jeux"                 # les machines jouables
 ```

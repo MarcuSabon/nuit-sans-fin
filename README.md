@@ -57,8 +57,8 @@ URL=http://localhost:5173
 curl -sL --max-time 10 "$URL/palais"
 curl -sL --max-time 10 "$URL/palais/vip"
 curl -sL --max-time 10 "$URL/inventions"
-curl -sL --max-time 10 "$URL/inventions/webb"
-curl -sL --max-time 10 -d 'id=webb' "$URL/souvenirs"
+curl -sL --max-time 10 "$URL/inventions/images-webb"
+curl -sL --max-time 10 -d 'id=images-webb' "$URL/souvenirs"
 curl -sL --max-time 10 "$URL/souvenirs"
 ```
 

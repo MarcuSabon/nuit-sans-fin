@@ -287,42 +287,6 @@ export const INVENTIONS = [
     vedette: true,
   },
   {
-    id: 'webb',
-    nom: 'Premières images du télescope James Webb',
-    annee: 2022,
-    inventeur: 'NASA, ESA et Agence spatiale canadienne',
-    lieu: 'Espace',
-    categorie: 'sciences',
-    resume:
-      'Le télescope dévoile en infrarouge des galaxies lointaines et des régions de formation d’étoiles.',
-    source: 'https://science.nasa.gov/mission/webb/webbs-first-images/',
-    en: {
-      nom: 'First images from the James Webb telescope',
-      inventeur: 'NASA, ESA and the Canadian Space Agency',
-      lieu: 'Space',
-      resume: 'The telescope reveals distant galaxies and star-forming regions in infrared.',
-    },
-  },
-  {
-    id: 'atlas-2046',
-    nom: 'Atlas des réparations (fiction)',
-    annee: 2046,
-    inventeur: 'Collectifs de réparateurs',
-    lieu: 'Monde',
-    categorie: 'informatique',
-    resume:
-      'Dans ce souvenir fictif de 2046, un atlas public rassemble des guides pour réparer les objets du quotidien.',
-    source: null,
-    fiction: true,
-    en: {
-      nom: 'Atlas of repairs (fiction)',
-      inventeur: 'Repair collectives',
-      lieu: 'World',
-      resume:
-        'In this fictional memory of 2046, a public atlas gathers guides for repairing everyday objects.',
-    },
-  },
-  {
     id: 'smartphone-tactile',
     nom: 'Le smartphone tactile grand public',
     annee: 2007,

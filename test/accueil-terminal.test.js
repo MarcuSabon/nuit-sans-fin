@@ -73,9 +73,9 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
   await favicon.arrayBuffer()
 
   for (const [chemin, attendu, illustration] of [
-    ['inventions', /Premières images du télescope James Webb/, /VITRINE DU MUSÉE/],
-    ['inventions/webb', /NASA, ESA/, /CARTEL DU MUSÉE/],
-    ['inventions/atlas-2046', /Souvenir du futur/, /CARTEL DU MUSÉE/],
+    ['inventions', /Les premières images scientifiques de Webb/, /VITRINE DU MUSÉE/],
+    ['inventions/images-webb', /NASA, ESA/, /CARTEL DU MUSÉE/],
+    ['inventions/atlas-partage', /Souvenir du futur/, /CARTEL DU MUSÉE/],
     ['souvenirs', /Aucun souvenir/, /ÉPINGLES/],
     ['palais', /Bar Lounge & Machines à sous/, /BAR LOUNGE/],
     ['palais/accueil', /Claire, hôtesse/, /RÉCEPTION/],
@@ -101,8 +101,8 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
 
   for (const [id, statut] of [
     ['inconnu', 404],
-    ['webb', 201],
-    ['webb', 200],
+    ['images-webb', 201],
+    ['images-webb', 200],
   ]) {
     const reponse = await fetch(new URL('souvenirs', url), {
       method: 'POST',
@@ -113,9 +113,9 @@ test('la racine sert le terminal à curl et le casino au navigateur', async (t) 
     await reponse.text()
   }
   const mur = await fetch(new URL('souvenirs', url), { headers: curl })
-  assert.match(await mur.text(), /Premières images du télescope James Webb/)
+  assert.match(await mur.text(), /Les premières images scientifiques de Webb/)
   const api = await fetch(new URL('api/souvenirs', url))
-  assert.deepEqual(await api.json(), ['webb'])
+  assert.deepEqual(await api.json(), ['images-webb'])
 
   for (const id of ['jackpot', 'cartes', 'roulette', 'roue']) {
     const chemin = new URL(`jeux/${id}`, url)

@@ -43,12 +43,12 @@ Explorez le casino et jouez pour redécouvrir les réussites de l'humanité.
 ${peindre(NEON, ' Commandes disponibles ')}
   Définissez URL avec l’adresse du serveur local (npm run dev ou preview) :
   le site en ligne (fichiers statiques) ne sert pas ce mode texte.
-  curl -sL --max-time 10 "$URL/"                 Accueil
-  curl -sL --max-time 10 "$URL/palais"           Plan et visites
-  curl -sL --max-time 10 "$URL/jeux"             Machines jouables
-  curl -sL --max-time 10 "$URL/inventions"       Catalogue
-  curl -sL --max-time 10 "$URL/inventions/webb"  Exemple de fiche
-  curl -sL --max-time 10 "$URL/souvenirs"        Mur des souvenirs
+  curl -sL --max-time 10 "$URL/"                     Accueil
+  curl -sL --max-time 10 "$URL/palais"               Plan et visites
+  curl -sL --max-time 10 "$URL/jeux"                 Machines jouables
+  curl -sL --max-time 10 "$URL/inventions"           Catalogue
+  curl -sL --max-time 10 "$URL/inventions/crispr"    Exemple de fiche
+  curl -sL --max-time 10 "$URL/souvenirs"            Mur des souvenirs
 `
 
 function ecran(titre, contenu, illustration = []) {

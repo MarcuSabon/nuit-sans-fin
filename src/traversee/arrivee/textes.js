@@ -125,6 +125,8 @@ const fr = {
   'cible.cartels': 'Lire les cartels du wagon-musée',
   'cible.debloquer': ({ nom, prix, jetons }) =>
     `Débloquer le souvenir du futur « ${nom} » : ${prix} jetons (tu en as ${jetons})`,
+  'cible.verrouillee': ({ nom, prix, jetons }) =>
+    `Souvenir du futur verrouillé « ${nom} » : ${prix} jetons, tu en as ${jetons}`,
   'musee.verrouCartel': ({ prix }) =>
     `Souvenir encore flou… ${prix} jetons pour le faire ressurgir. Les jetons se gagnent en apprenant, aux machines du casino.`,
   'musee.toutTitre': 'Vous avez tout débloqué !',
@@ -217,6 +219,8 @@ const en = {
   'cible.cartels': 'Read the museum car labels',
   'cible.debloquer': ({ nom, prix, jetons }) =>
     `Unlock the memory from the future “${nom}”: ${prix} tokens (you have ${jetons})`,
+  'cible.verrouillee': ({ nom, prix, jetons }) =>
+    `Locked memory from the future “${nom}”: ${prix} tokens, you have ${jetons}`,
   'musee.verrouCartel': ({ prix }) =>
     `A memory still blurred… ${prix} tokens to bring it back. Tokens are earned by learning, at the casino machines.`,
   'musee.toutTitre': 'You have unlocked everything!',

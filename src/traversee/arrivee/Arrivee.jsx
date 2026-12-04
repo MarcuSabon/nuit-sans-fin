@@ -236,8 +236,11 @@ export default function Arrivee({ lieu = 'quai', onFin }) {
     if (surLeQuai && id !== 'porte') return t('arrivee.parler', { nom: t(NOMS[id]) })
     if (id.startsWith('expo-')) {
       const nom = nomDe(id, t, langue)
-      if (estVerrouillee(EXPOSEES.get(id)) && jetons >= prixSuivant())
-        return t('cible.debloquer', { nom, prix: prixSuivant(), jetons })
+      if (estVerrouillee(EXPOSEES.get(id))) {
+        const prix = prixSuivant()
+        // Assez de jetons : F débloque. Sinon, la bulle dit le prix avant toute action.
+        return t(jetons >= prix ? 'cible.debloquer' : 'cible.verrouillee', { nom, prix, jetons })
+      }
       return t('cible.lire', { nom })
     }
     return t(`cible.${id}`)

@@ -2,7 +2,8 @@
 //  - Lancer la bille coûte 1 jeton. La roue compte une case par invention du musée ; l'IA
 //    choisit où la bille s'arrête (jamais vues d'abord, ratées ensuite).
 //  - On voit l'invention, pas son année : on mise sur son époque, parmi 4 parts égales du
-//    musée (epoques.js). Bonne époque : +3 jetons. Au hasard : 1 chance sur 4, toujours.
+//    musée (epoques.js). Bonne époque : +3 jetons. Au hasard : 1 chance sur le nombre
+//    d'époques du tapis (4 avec le catalogue actuel), affiché tel quel.
 //  - Puis la fiche : année, résumé, source. Mouvement réduit : la roue ne tourne pas.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CATEGORIES, getInvention, INVENTIONS } from '../../../data/inventions'
@@ -100,7 +101,7 @@ export default function Jeu() {
 
   return (
     <div className="roulette">
-      <p className="hint">{t('roulette.regle', { mise: MISE, gain: GAIN, n: NB_EPOQUES })}</p>
+      <p className="hint">{t('roulette.regle', { mise: MISE, gain: GAIN, n: epoques.length })}</p>
 
       <div className="roulette-plateau">
         <Roue angle={angle} reduit={reduit} />

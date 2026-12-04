@@ -183,7 +183,7 @@ export default function Visiteur({
     entrerRef,
   })
 
-  // Machine choisie (« Faites vos jeux ») : le visiteur s'y rend s'il ne la regarde pas déjà.
+  // Machine choisie (lien /?machine=…) : le visiteur s'y rend s'il ne la regarde pas déjà.
   useEffect(() => {
     const machine = MACHINES.find((m) => m.id === focus)
     const { x, z, cap } = etat.current
